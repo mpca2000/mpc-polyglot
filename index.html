@@ -446,7 +446,27 @@ liver|hígado
 kidneys|riñones
 bone|hueso
 skin|piel
-blood|sangre`),
+blood|sangre
+face|cara
+eye|ojo
+ear|oreja
+inner ear, hearing|oído
+nose|nariz
+mouth|boca
+tooth|diente
+molar|muela
+tongue|lengua
+elbow|codo
+wrist|muñeca
+finger|dedo
+hip|cadera
+ankle|tobillo
+muscle|músculo
+brain|cerebro
+spine|columna
+intestines|intestinos
+bladder|vejiga
+nail|uña`),
 T('med2','Symptoms',`
 pain|dolor
 fever|fiebre
@@ -467,7 +487,27 @@ swelling|hinchazón
 bleeding|sangrado
 high blood pressure|presión alta
 diabetes|diabetes
-asthma|asma`),
+asthma|asma
+tiredness|cansancio
+weakness|debilidad
+fainting|desmayo
+numbness|adormecimiento
+tingling|hormigueo
+burning when urinating|ardor al orinar
+constipation|estreñimiento
+heartburn|agrieras
+stomachache|dolor de estómago
+earache|dolor de oído
+toothache|dolor de muela
+back pain|dolor de espalda
+stuffy nose|nariz tapada
+runny nose|mocos
+wound|herida
+bruise|morado
+fracture|fractura
+sprain|esguince
+heart attack|infarto
+stroke|derrame cerebral`),
 T('med3','At the clinic',`
 medical appointment|cita médica
 emergency room|urgencias
@@ -488,7 +528,27 @@ ambulance|ambulancia
 vaccine|vacuna
 blood pressure|presión arterial
 temperature|temperatura
-sick leave|incapacidad`),
+sick leave|incapacidad
+general practitioner|médico general
+pediatrician|pediatra
+gynecologist|ginecólogo
+dentist|odontólogo
+psychologist|psicólogo
+health center|centro de salud
+referral to a specialist|remisión
+authorization (from the EPS)|autorización
+copay|cuota moderadora
+stretcher|camilla
+wheelchair|silla de ruedas
+stitches|puntos
+cast|yeso
+ultrasound|ecografía
+urine test|examen de orina
+IV drip|suero
+oxygen|oxígeno
+heart rate|pulso
+weight|peso
+discharge from hospital|alta médica`),
 T('med4','What the doctor asks',`
 What brings you here today?|¿Qué lo trae por aquí hoy?
 Where does it hurt?|¿Dónde le duele?
@@ -509,7 +569,27 @@ Open your mouth.|Abra la boca.
 Lie down, please.|Acuéstese, por favor.
 Roll up your sleeve.|Súbase la manga.
 I'm going to take your blood pressure.|Le voy a tomar la presión.
-Don't worry.|Tranquilo, no se preocupe.`),
+Don't worry.|Tranquilo, no se preocupe.
+How are you feeling?|¿Cómo se siente?
+What is your full name?|¿Cuál es su nombre completo?
+How old are you?|¿Cuántos años tiene?
+Which EPS are you with?|¿De qué EPS es usted?
+Do you have any chronic illness?|¿Tiene alguna enfermedad crónica?
+Have you had surgery before?|¿Lo han operado antes?
+Is the pain constant, or does it come and go?|¿El dolor es constante o va y viene?
+Does the pain spread anywhere?|¿El dolor se le corre a otra parte?
+Did you hit yourself?|¿Se golpeó?
+When was your last period?|¿Cuándo fue su última menstruación?
+Are your vaccines up to date?|¿Tiene las vacunas al día?
+Can you move your fingers?|¿Puede mover los dedos?
+Squeeze my hand.|Apriéteme la mano.
+Look at the light.|Mire la luz.
+Sit up, please.|Siéntese, por favor.
+Cough, please.|Tosa, por favor.
+Breathe normally.|Respire normal.
+Stand up slowly.|Levántese despacio.
+You need an X-ray.|Necesita una radiografía.
+We need to do a blood test.|Hay que hacerle un examen de sangre.`),
 T('med5','Medicines and instructions',`
 medicine|medicamento
 pill|pastilla
@@ -530,7 +610,27 @@ on an empty stomach|en ayunas
 Don't drink alcohol with this medicine.|No tome alcohol con este medicamento.
 Finish the whole treatment.|Termine todo el tratamiento.
 Drink plenty of water and rest.|Tome bastante agua y haga reposo.
-Come back if you get worse.|Vuelva si se empeora.`)
+Come back if you get worse.|Vuelva si se empeora.
+capsule|cápsula
+vitamin|vitamina
+inhaler|inhalador
+anti-inflammatory|antiinflamatorio
+antihistamine|antialérgico
+acetaminophen (paracetamol)|acetaminofén
+ibuprofen|ibuprofeno
+insulin|insulina
+bandage|venda
+adhesive bandage|curita
+gauze|gasa
+thermometer|termómetro
+in the morning|en la mañana
+at night|en la noche
+one teaspoon|una cucharadita
+for 7 days|por 7 días
+Take one pill every 12 hours.|Tómese una pastilla cada 12 horas.
+Take it with food.|Tómelo con comida.
+Keep it in the fridge.|Guárdelo en la nevera.
+Don't self-medicate.|No se automedique.`)
 ].map(t=>({...t,only:['es','en'],group:'med'}));
 TOPICS.push(...MED);
 const I=s=>s.trim().split('\n').map(r=>{const[t,tr,lit,b]=r.split('|').map(x=>x.trim());return{t,tr,lit,b}});

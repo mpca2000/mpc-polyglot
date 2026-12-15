@@ -1,5 +1,5 @@
 // Polyglot offline cache. Bump VERSION when the app changes.
-const VERSION = 'polyglot-v13';
+const VERSION = 'polyglot-v14';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
