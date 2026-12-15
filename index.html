@@ -985,14 +985,34 @@ function renderQuiz(){
 }
 
 /* ---------- idioms ---------- */
+const MED_IDIOMS={es:I(`
+Más vale prevenir que curar||Better to prevent than to cure|Better safe than sorry
+Estar más sano que una manzana||To be healthier than an apple|To be in perfect health
+Tener una salud de hierro||To have iron health|To be very healthy, almost never get sick
+Estar como un roble||To be like an oak tree|To be strong and healthy
+Estar en los huesos||To be in the bones|To be very thin, skin and bones
+Estar hecho polvo||To be made into dust|To be completely exhausted
+Echar los bofes||To throw up your lungs|To be out of breath from huge effort
+Estar enguayabado||To be "guava-ed"|Colombia: to have a hangover
+Tener los nervios de punta||To have your nerves standing on end|To be very nervous or on edge
+Tener la presión por las nubes||To have your blood pressure in the clouds|To have very high blood pressure, or be extremely stressed
+Ser un dolor de cabeza||To be a headache|To be a constant problem or nuisance
+Tomarle el pulso a algo||To take the pulse of something|To check how a situation is going
+Curarse en salud||To cure yourself while healthy|To protect yourself in advance from blame or trouble
+Ser peor el remedio que la enfermedad||The remedy is worse than the illness|The solution causes more harm than the problem
+A grandes males, grandes remedios||For great ills, great remedies|Serious problems need strong measures
+Estar con un pie en la tumba||To have one foot in the grave|To be very ill, or very old and frail
+Lo que no mata engorda||What doesn't kill you makes you fat|It won't hurt you (said about food or small risks)
+Quedar como nuevo||To end up like new|To fully recover, feel completely well again`)};
 function idiomItems(){
   const base=(IDIOMS[tg()]||[]).map((x,i)=>({...x,en:x.b,id:'idiom:'+i,src:'Built in'}));
-  return[...base,...decks('idioms').flatMap(deckItems)];
+  const med=(MED_IDIOMS[tg()]||[]).map((x,i)=>({...x,en:x.b,id:'medidiom:'+i,src:'Medical',group:'med'}));
+  return[...base,...med,...decks('idioms').flatMap(deckItems)];
 }
 function renderIdioms(){
   const L=lang(tg()),items=idiomItems();
   $('#idTitle').textContent=lbl(L)+' idioms';
-  $('#idList').innerHTML=items.length?items.map(i=>`<div class="card idiom" style="margin:0"><div class="h"><div><b dir="auto">${esc(i.t)}</b>${i.tr?`<div class="tr" style="margin-top:2px">${esc(i.tr)}</div>`:''}${showEn(i)?`<div class="en"><span class="lbl">English</span> ${esc(i.en)}</div>`:''}</div>${canSpeak()?`<button class="spk" data-say="${esc(i.t)}" aria-label="Listen">${SPK}</button>`:''}</div>${i.lit&&i.lit!=='—'?`<div class="small mut">Literally: ${esc(i.lit)}</div>`:''}${showEn(i)&&i.b===i.en?'':`<div dir="auto"><span class="lbl">Means</span> ${esc(i.b)}</div>`}${i.ex?`<div class="ex" dir="auto"><div>${esc(i.ex)}</div><div class="mut small">${esc(i.exb||'')}</div></div>`:''}</div>`).join('')
+  $('#idList').innerHTML=items.length?items.map((i,j)=>(i.group==='med'&&items[j-1]?.group!=='med'?`<div class="grp">🩺 Medical idioms</div>`:'')+`<div class="card idiom" style="margin:0"><div class="h"><div><b dir="auto">${esc(i.t)}</b>${i.tr?`<div class="tr" style="margin-top:2px">${esc(i.tr)}</div>`:''}${showEn(i)?`<div class="en"><span class="lbl">English</span> ${esc(i.en)}</div>`:''}</div>${canSpeak()?`<button class="spk" data-say="${esc(i.t)}" aria-label="Listen">${SPK}</button>`:''}</div>${i.lit&&i.lit!=='—'?`<div class="small mut">Literally: ${esc(i.lit)}</div>`:''}${showEn(i)&&i.b===i.en?'':`<div dir="auto"><span class="lbl">Means</span> ${esc(i.b)}</div>`}${i.ex?`<div class="ex" dir="auto"><div>${esc(i.ex)}</div><div class="mut small">${esc(i.exb||'')}</div></div>`:''}</div>`).join('')
     :`<div class="card" style="margin:0"><p class="mut" style="margin:0">No idioms for ${esc(lbl(L))} yet. Ask the tutor below.</p></div>`;
   $('#idQuiz').disabled=items.length<4;
   $('#idMore').hidden=!sample;
