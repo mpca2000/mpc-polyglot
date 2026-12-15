@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MPC Polyglot</title>
+<meta name="claude:search" content="MPC Polyglot from the AMPB Scientific Research Institute, by MPC (My Personal Collaborator): a phone-friendly language learning app with flashcards, spaced repetition, quizzes, idioms and an AI tutor. Learn English, Spanish, French, Portuguese, Italian, Greek and Hebrew, or any other language with lessons the tutor creates. Bold sunflower-yellow design with chunky sticker-style cards and a bottom tab bar, like a pocket vocabulary trainer.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="theme-color" content="#ffc83d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MPC Polyglot">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc83d,#1b1420);--card:light-dark(#fff,#2a2030);--ink:light-dark(#1b1420,#f6eee4);--mut:light-dark(#5d5263,#b9aebf);--acc:light-dark(#e3401a,#ff7a52);--edge:light-dark(#1b1420,#0c080f);--line:light-dark(#ece3d3,#3d3144);--soft:light-dark(#fff4d1,#342a3b);--ok:light-dark(#18824a,#4fd18a);--bad:light-dark(#c62828,#ff6b6b);--hl:light-dark(#ffc83d,#ffc83d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Rubik,"Noto Sans",system-ui,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:620px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:grid;gap:12px;margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.inst{display:flex;align-items:center;gap:12px;background:#1b1420;border:2px solid light-dark(#1b1420,#ffc83d);border-radius:16px;padding:12px 16px;margin-bottom:14px;box-shadow:0 4px 0 var(--acc)}.inst .mark{font-family:Rubik,sans-serif;font-weight:700;font-size:clamp(30px,9vw,40px);line-height:1;color:#ffc83d}.inst .iname{font-family:Rubik,sans-serif;font-weight:500;font-size:clamp(15px,4.2vw,19px);line-height:1.15;color:#fff}
+.brand{display:grid;gap:3px;flex:1}.chip{white-space:nowrap}.by{font-size:13px;font-weight:600;color:var(--mut);margin-top:-12px}
+.top{flex-wrap:nowrap;gap:8px}.top .chips{flex-wrap:nowrap}.top .swap{width:42px;min-height:42px;flex:none}.top h1{font-size:clamp(26px,8vw,34px)}
+h1{font-size:34px;font-weight:700}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--card);border:2px solid var(--edge)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end}
+.pair label{display:grid;gap:2px;font-size:13px;font-weight:600}
+@media (max-width:520px){.pair{grid-template-columns:minmax(0,1fr) auto;row-gap:8px;align-items:center}.pair label{grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px;grid-column:1}.pair label:first-of-type{grid-row:1}.pair label:last-of-type{grid-row:2}.pair>.swap{grid-column:2;grid-row:1/3}.pair>.swap svg{transform:rotate(90deg)}}
+select,input,textarea{background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px;width:100%}
+textarea{resize:vertical;min-height:70px}
+.swap{min-height:46px;width:46px;border-radius:12px;border:2px solid var(--edge);background:var(--card);display:grid;place-items:center}
+.card{background:var(--card);border:2px solid var(--edge);border-radius:22px;box-shadow:0 6px 0 var(--edge);padding:20px;margin-bottom:22px}
+.btn{min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid var(--edge);background:var(--card);font-weight:700;box-shadow:0 3px 0 var(--edge);transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.5}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+.lbl{font-size:13px;font-weight:700;color:var(--mut)}
+.big{font-size:clamp(32px,9vw,46px);font-weight:700;overflow-wrap:anywhere}
+.tr{font-size:17px;color:var(--mut);margin-top:6px}
+.oen{display:block;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}
+.en{font-size:19px;font-weight:600;margin-top:8px}.en .lbl{margin-right:6px}
+.meaning{font-size:22px;font-weight:600;margin-top:4px}
+.ex{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:12px}
+.stage{min-height:230px;display:flex;flex-direction:column;gap:14px}
+.stage .word{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:10px 0}
+.spk{width:46px;height:46px;border-radius:50%;border:2px solid var(--edge);background:var(--hl);color:#1b1420;display:inline-grid;place-items:center;flex:none}
+.spk svg{width:22px;height:22px}
+.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grades .btn{display:grid;line-height:1.15}
+.grades small{font-weight:400;font-size:13px;color:var(--mut)}
+.again{color:var(--bad)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+h2{font-size:24px;margin:6px 0 12px}
+.list{display:grid;gap:10px;margin-bottom:22px}
+.topic{display:grid;gap:8px;text-align:start;padding:14px 16px;border-radius:16px;border:2px solid var(--edge);background:var(--card);box-shadow:0 3px 0 var(--edge)}
+.topic b{font-family:Rubik,sans-serif;font-size:18px}
+.opts{display:grid;gap:10px}
+.opt{min-height:54px;text-align:start;padding:12px 16px;border-radius:14px;border:2px solid var(--edge);background:var(--card);font-size:18px;font-weight:600}
+.opt.good{background:var(--ok);color:#fff}
+.opt.badc{background:var(--bad);color:#fff}
+.idiom{display:grid;gap:6px}
+.idiom .h{display:flex;gap:12px;align-items:flex-start}
+.idiom .h div{flex:1}
+.idiom b{font-family:Rubik,sans-serif;font-size:21px;line-height:1.2}
+.chat{display:grid;gap:10px;margin:12px 0}
+.msg{padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%}
+.msg.u{background:var(--acc);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.msg.a{background:var(--soft);justify-self:start;border-bottom-left-radius:4px}
+.qchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.qchips button{min-height:40px;padding:6px 12px;border-radius:99px;border:2px solid var(--edge);background:var(--soft);font-size:14px;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--edge);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{border:0;background:none;min-height:62px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--mut)}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=true]{color:var(--acc)}
+.view[hidden]{display:none}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
+.dlg[hidden]{display:none}
+.dlg .card{width:min(420px,100%);margin:0}
+.done{text-align:center;justify-content:center}
+.note{font-size:13px;color:var(--mut);margin-top:-8px;margin-bottom:22px}
+.spk.sm{width:36px;height:36px;vertical-align:middle}.spk.sm svg{width:18px;height:18px}
+.link{background:none;border:0;color:var(--acc);font-weight:700;text-decoration:underline;min-height:40px;padding:4px 8px;font-size:15px}
+a{color:var(--acc);font-weight:600}
+h3{font-size:19px}
+.routine{display:grid;gap:12px;padding:16px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.step{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--soft);line-height:1.2}
+.step b{font-size:14px}
+.step .dot{width:28px;height:28px;border-radius:50%;border:2px solid var(--edge);display:grid;place-items:center;background:var(--card)}
+.step.ok .dot{background:var(--ok);color:#fff;border-color:var(--ok)}
+.step .dot svg{width:16px;height:16px}
+.fld{display:grid;gap:6px;font-weight:600;margin:14px 0}
+.fld .row{flex-wrap:nowrap}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;margin:10px 0;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--ink);color:var(--card);padding:12px 16px;border-radius:14px;z-index:8;font-size:15px}
+.toast[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="inst" role="banner"><span class="mark">AMPB</span><span class="iname">Scientific Research Institute</span></div>
+<header>
+  <div class="row top">
+    <h1 class="brand">Polyglot</h1><span class="sp"></span>
+    <div class="chips"><span class="chip" id="streak">0-day streak</span><span class="chip" id="xp">0 XP</span></div>
+    <button class="swap" id="setBtn" aria-label="Settings, voices and progress code"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="by">by MPC · My Personal Collaborator</div>
+  <div class="pair">
+    <label>I speak<select id="base"></select></label>
+    <button class="swap" id="swapBtn" aria-label="Swap languages"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></button>
+    <label>I'm learning<select id="target"></select></label>
+  </div>
+  <div class="small mut" id="sync">Saved on this device</div>
+</header>
+
+<main>
+<section class="view" id="v-learn">
+  <div class="card routine" id="routine"></div>
+  <div class="card stage" id="stage"></div>
+  <h2>Lessons</h2>
+  <div class="list" id="topics"></div>
+  <p class="note" id="learnNote">Greek and Hebrew adjectives are given in the masculine form; Greek verbs in the "I" form, as dictionaries list them.</p>
+</section>
+
+<section class="view" id="v-quiz" hidden>
+  <div class="card stage" id="quiz"></div>
+</section>
+
+<section class="view" id="v-idioms" hidden>
+  <div class="row" style="margin-bottom:12px"><h2 style="margin:0" id="idTitle">Idioms</h2><span class="sp"></span><button class="btn" id="idQuiz">Quiz me</button></div>
+  <div class="list" id="idList"></div>
+  <button class="btn wide" id="idMore">Ask the tutor for 8 more idioms</button>
+  <p class="small mut" id="idMsg"></p>
+</section>
+
+<section class="view" id="v-tutor" hidden>
+  <div class="card">
+    <h2 style="margin-top:0">Make a new lesson</h2>
+    <p class="mut small" style="margin-top:-6px">Any topic, any level. The tutor writes words, examples and translations, then adds them to your lessons.</p>
+    <div class="row" style="align-items:stretch">
+      <input id="genTopic" placeholder="e.g. at the doctor, business emails, slang" style="flex:1 1 200px">
+      <select id="genN" style="flex:0 0 90px" aria-label="Number of words"><option>10</option><option selected>15</option><option>20</option></select>
+    </div>
+    <div class="qchips" style="margin-top:10px" id="genIdeas"></div>
+    <button class="btn pri wide" id="genBtn">Create lesson</button>
+    <p class="small mut" id="genMsg" style="margin-bottom:0"></p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">Ask your tutor</h2>
+    <div class="qchips" id="askIdeas"></div>
+    <div class="chat" id="chat"></div>
+    <form id="askForm" class="row" style="align-items:stretch">
+      <textarea id="askIn" rows="2" placeholder="Ask anything, or write a sentence to correct" style="flex:1 1 220px"></textarea>
+      <button class="btn pri" id="askBtn" style="flex:0 0 auto">Send</button>
+    </form>
+    <p class="small mut" id="askMsg" style="margin-bottom:0"></p>
+  </div>
+</section>
+</main>
+</div>
+
+<nav><div>
+  <button data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Learn</button>
+  <button data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg>Quiz</button>
+  <button data-v="idioms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5" stroke-linecap="round"/></svg>Idioms</button>
+  <button data-v="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 9l-4.3 3.9L17 19l-5-3-5 3 1.3-6.1L4 9l5.8-.7z"/></svg>Tutor</button>
+</div></nav>
+
+<div class="dlg" id="setDlg" hidden>
+  <div class="card" style="max-height:88vh;overflow:auto">
+    <div class="row"><h2 style="margin:0">Settings</h2><span class="sp"></span><button class="btn" id="setClose">Done</button></div>
+    <div id="setBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="dlg" id="addDlg" hidden>
+  <form class="card" id="addForm">
+    <h2 style="margin-top:0">Add a language</h2>
+    <p class="mut small">Built-in lessons cover the seven main languages. For any other language, the tutor creates lessons and idioms for you.</p>
+    <input id="addName" placeholder="e.g. German, Japanese, Arabic" autocomplete="off">
+    <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" class="btn" id="addCancel">Cancel</button><button class="btn pri">Add</button></div>
+  </form>
+</div>
+
+<script>
+{
+const LANGS=[['en','English','English','en','en-US'],['es','Español','Spanish (Colombia)','es','es-CO'],['fr','Français','French','fr','fr-FR'],['pt','Português','Portuguese (Brazil)','pt-BR','pt-BR'],['it','Italiano','Italian','it','it-IT'],['el','Ελληνικά','Greek','el','el-GR'],['he','עברית','Hebrew','he','he-IL']];
+const COL={en:0,es:1,fr:2,pt:3,it:4,el:5,he:7},TRC={el:6,he:8};
+const T=(id,n,s)=>({id,n,rows:s.trim().split('\n').map(r=>r.split('|').map(x=>x.trim()))});
+const TOPICS=[
+T('greet','Greetings and basics',`
+Hello|Hola|Bonjour|Olá|Ciao|Γεια σας|ya sas|שלום|shalom
+Good morning|Buenos días|Bonjour|Bom dia|Buongiorno|Καλημέρα|kaliméra|בוקר טוב|boker tov
+Good night|Buenas noches|Bonne nuit|Boa noite|Buonanotte|Καληνύχτα|kaliníchta|לילה טוב|layla tov
+Goodbye|Adiós|Au revoir|Tchau|Arrivederci|Αντίο|adío|להתראות|lehitra'ot
+Please|Por favor|S'il vous plaît|Por favor|Per favore|Παρακαλώ|parakaló|בבקשה|bevakasha
+Thank you|Gracias|Merci|Obrigado|Grazie|Ευχαριστώ|efcharistó|תודה|toda
+You're welcome|De nada|De rien|De nada|Prego|Τίποτα|típota|על לא דבר|al lo davar
+Excuse me / Sorry|Perdón|Pardon|Desculpe|Scusi|Συγγνώμη|signómi|סליחה|slicha
+How are you?|¿Cómo estás?|Comment ça va ?|Como vai?|Come stai?|Τι κάνεις;|ti kánis?|מה שלומך?|ma shlomcha?
+Nice to meet you|Mucho gusto|Enchanté|Prazer|Piacere|Χάρηκα|chárika|נעים מאוד|na'im me'od
+Yes|Sí|Oui|Sim|Sì|Ναι|ne|כן|ken
+No|No|Non|Não|No|Όχι|óchi|לא|lo
+Good evening|Buenas noches|Bonsoir|Boa noite|Buonasera|Καλησπέρα|kalispéra|ערב טוב|erev tov
+See you later|Hasta luego|À plus tard|Até logo|A dopo|Τα λέμε|ta léme|נתראה אחר כך|nitra'e achar kach
+See you tomorrow|Hasta mañana|À demain|Até amanhã|A domani|Τα λέμε αύριο|ta léme ávrio|נתראה מחר|nitra'e machar
+Welcome|Bienvenido|Bienvenue|Bem-vindo|Benvenuto|Καλώς ήρθες|kalós írthes|ברוך הבא|baruch haba
+I'm fine, thanks|Estoy bien, gracias|Ça va bien, merci|Estou bem, obrigado|Sto bene, grazie|Είμαι καλά, ευχαριστώ|íme kalá, efcharistó|אני בסדר, תודה|ani beseder, toda
+And you?|¿Y tú?|Et toi ?|E você?|E tu?|Εσύ;|esí?|ואתה?|ve'ata?
+OK|Listo|D'accord|Tudo bem|Va bene|Εντάξει|endáxi|בסדר|beseder
+Good luck|Buena suerte|Bonne chance|Boa sorte|Buona fortuna|Καλή τύχη|kalí tíchi|בהצלחה|behatslacha
+Cheers!|¡Salud!|Santé !|Saúde!|Salute!|Γεια μας!|ya mas!|לחיים!|lechayim!`),
+T('quest','Questions and phrases',`
+What?|¿Qué?|Quoi ?|O quê?|Cosa?|Τι;|ti?|מה?|ma?
+Who?|¿Quién?|Qui ?|Quem?|Chi?|Ποιος;|pios?|מי?|mi?
+Where?|¿Dónde?|Où ?|Onde?|Dove?|Πού;|pu?|איפה?|eifo?
+When?|¿Cuándo?|Quand ?|Quando?|Quando?|Πότε;|póte?|מתי?|matai?
+Why?|¿Por qué?|Pourquoi ?|Por quê?|Perché?|Γιατί;|yiatí?|למה?|lama?
+How?|¿Cómo?|Comment ?|Como?|Come?|Πώς;|pos?|איך?|eich?
+My name is...|Me llamo...|Je m'appelle...|Meu nome é...|Mi chiamo...|Με λένε...|me léne...|קוראים לי...|kor'im li...
+Do you speak English?|¿Hablas inglés?|Parlez-vous anglais ?|Você fala inglês?|Parli inglese?|Μιλάς αγγλικά;|milás angliká?|אתה מדבר אנגלית?|ata medaber anglit?
+I don't understand|No entiendo|Je ne comprends pas|Não entendo|Non capisco|Δεν καταλαβαίνω|den katalavéno|אני לא מבין|ani lo mevin
+Can you help me?|¿Me puedes ayudar?|Pouvez-vous m'aider ?|Pode me ajudar?|Puoi aiutarmi?|Μπορείς να με βοηθήσεις;|borís na me voithísis?|אתה יכול לעזור לי?|ata yachol la'azor li?
+I love you|Te quiero|Je t'aime|Eu te amo|Ti amo|Σ' αγαπώ|s'agapó|אני אוהב אותך|ani ohev otach
+How much?|¿Cuánto?|Combien ?|Quanto?|Quanto?|Πόσο;|póso?|כמה?|kama?
+Which?|¿Cuál?|Lequel ?|Qual?|Quale?|Ποιο;|pio?|איזה?|eize?
+What is this?|¿Qué es esto?|Qu'est-ce que c'est ?|O que é isso?|Cos'è questo?|Τι είναι αυτό;|ti íne aftó?|מה זה?|ma ze?
+What's your name?|¿Cómo te llamas?|Comment tu t'appelles ?|Qual é o seu nome?|Come ti chiami?|Πώς σε λένε;|pos se léne?|איך קוראים לך?|eich kor'im lecha?
+Where are you from?|¿De dónde eres?|D'où viens-tu ?|De onde você é?|Di dove sei?|Από πού είσαι;|apó pu íse?|מאיפה אתה?|me'eifo ata?
+I'm from...|Soy de...|Je viens de...|Sou de...|Sono di...|Είμαι από...|íme apó...|אני מ...|ani mi...
+Speak more slowly, please|Más despacio, por favor|Plus lentement, s'il vous plaît|Mais devagar, por favor|Più lentamente, per favore|Πιο αργά, παρακαλώ|pio argá, parakaló|לאט יותר, בבקשה|le'at yoter, bevakasha
+Can you repeat that?|¿Puedes repetir?|Pouvez-vous répéter ?|Pode repetir?|Puoi ripetere?|Μπορείς να το επαναλάβεις;|borís na to epanalávis?|אתה יכול לחזור על זה?|ata yachol lachzor al ze?
+I don't know|No sé|Je ne sais pas|Não sei|Non lo so|Δεν ξέρω|den xéro|אני לא יודע|ani lo yode'a`),
+T('num','Numbers',`
+one|uno|un|um|uno|ένα|éna|אחת|achat
+two|dos|deux|dois|due|δύο|dío|שתיים|shtayim
+three|tres|trois|três|tre|τρία|tría|שלוש|shalosh
+four|cuatro|quatre|quatro|quattro|τέσσερα|téssera|ארבע|arba
+five|cinco|cinq|cinco|cinque|πέντε|pénde|חמש|chamesh
+six|seis|six|seis|sei|έξι|éxi|שש|shesh
+seven|siete|sept|sete|sette|επτά|eptá|שבע|sheva
+eight|ocho|huit|oito|otto|οκτώ|októ|שמונה|shmone
+nine|nueve|neuf|nove|nove|εννέα|ennéa|תשע|tesha
+ten|diez|dix|dez|dieci|δέκα|déka|עשר|eser
+zero|cero|zéro|zero|zero|μηδέν|midén|אפס|efes
+eleven|once|onze|onze|undici|έντεκα|éndeka|אחת עשרה|achat esre
+twelve|doce|douze|doze|dodici|δώδεκα|dódeka|שתים עשרה|shtem esre
+fifteen|quince|quinze|quinze|quindici|δεκαπέντε|dekapénde|חמש עשרה|chamesh esre
+twenty|veinte|vingt|vinte|venti|είκοσι|íkosi|עשרים|esrim
+thirty|treinta|trente|trinta|trenta|τριάντα|triánda|שלושים|shloshim
+fifty|cincuenta|cinquante|cinquenta|cinquanta|πενήντα|penínda|חמישים|chamishim
+one hundred|cien|cent|cem|cento|εκατό|ekató|מאה|me'a
+one thousand|mil|mille|mil|mille|χίλια|chília|אלף|elef`),
+T('food','Food and drink',`
+water|agua|eau|água|acqua|νερό|neró|מים|mayim
+bread|pan|pain|pão|pane|ψωμί|psomí|לחם|lechem
+coffee|café|café|café|caffè|καφές|kafés|קפה|kafe
+wine|vino|vin|vinho|vino|κρασί|krasí|יין|yayin
+cheese|queso|fromage|queijo|formaggio|τυρί|tirí|גבינה|gvina
+apple|manzana|pomme|maçã|mela|μήλο|mílo|תפוח|tapuach
+fish|pescado|poisson|peixe|pesce|ψάρι|psári|דג|dag
+milk|leche|lait|leite|latte|γάλα|gála|חלב|chalav
+I'm hungry|Tengo hambre|J'ai faim|Estou com fome|Ho fame|Πεινάω|pináo|אני רעב|ani ra'ev
+The bill, please|La cuenta, por favor|L'addition, s'il vous plaît|A conta, por favor|Il conto, per favore|Τον λογαριασμό, παρακαλώ|ton logariazmó, parakaló|החשבון, בבקשה|hacheshbon, bevakasha
+meat|carne|viande|carne|carne|κρέας|kréas|בשר|basar
+chicken|pollo|poulet|frango|pollo|κοτόπουλο|kotópoulo|עוף|of
+rice|arroz|riz|arroz|riso|ρύζι|rízi|אורז|orez
+egg|huevo|œuf|ovo|uovo|αυγό|avgó|ביצה|beitsa
+salt|sal|sel|sal|sale|αλάτι|aláti|מלח|melach
+sugar|azúcar|sucre|açúcar|zucchero|ζάχαρη|záchari|סוכר|sukar
+tea|té|thé|chá|tè|τσάι|tsái|תה|te
+beer|cerveza|bière|cerveja|birra|μπίρα|bíra|בירה|bira
+breakfast|desayuno|petit-déjeuner|café da manhã|colazione|πρωινό|proinó|ארוחת בוקר|aruchat boker
+dinner|cena|dîner|jantar|cena|δείπνο|dípno|ארוחת ערב|aruchat erev
+It's delicious|Está delicioso|C'est délicieux|Está delicioso|È delizioso|Είναι νόστιμο|íne nóstimo|זה טעים|ze ta'im
+I'm thirsty|Tengo sed|J'ai soif|Estou com sede|Ho sete|Διψάω|dipsáo|אני צמא|ani tsame`),
+T('fam','Family and people',`
+mother|madre|mère|mãe|madre|μητέρα|mitéra|אמא|ima
+father|padre|père|pai|padre|πατέρας|patéras|אבא|aba
+brother|hermano|frère|irmão|fratello|αδελφός|adelfós|אח|ach
+sister|hermana|sœur|irmã|sorella|αδελφή|adelfí|אחות|achot
+son|hijo|fils|filho|figlio|γιος|yios|בן|ben
+daughter|hija|fille|filha|figlia|κόρη|kóri|בת|bat
+grandmother|abuela|grand-mère|avó|nonna|γιαγιά|yiayiá|סבתא|savta
+grandfather|abuelo|grand-père|avô|nonno|παππούς|pappoús|סבא|saba
+friend|amigo|ami|amigo|amico|φίλος|fílos|חבר|chaver
+family|familia|famille|família|famiglia|οικογένεια|ikoyénia|משפחה|mishpacha
+husband|esposo|mari|marido|marito|σύζυγος|sízigos|בעל|ba'al
+wife|esposa|femme|esposa|moglie|γυναίκα|yinéka|אישה|isha
+child|niño|enfant|criança|bambino|παιδί|pedí|ילד|yeled
+baby|bebé|bébé|bebê|bebè|μωρό|moró|תינוק|tinok
+parents|padres|parents|pais|genitori|γονείς|gonís|הורים|horim
+uncle|tío|oncle|tio|zio|θείος|thíos|דוד|dod
+aunt|tía|tante|tia|zia|θεία|thía|דודה|doda
+cousin|primo|cousin|primo|cugino|ξάδελφος|xádelfos|בן דוד|ben dod
+man|hombre|homme|homem|uomo|άντρας|ándras|גבר|gever
+people|gente|gens|gente|gente|άνθρωποι|ánthropi|אנשים|anashim`),
+T('travel','Travel and directions',`
+Where is...?|¿Dónde está...?|Où est... ?|Onde fica...?|Dov'è...?|Πού είναι...;|pu íne...?|איפה...?|eifo...?
+train station|estación de tren|gare|estação de trem|stazione|σιδηροδρομικός σταθμός|sidirodromikós stathmós|תחנת רכבת|tachanat rakevet
+airport|aeropuerto|aéroport|aeroporto|aeroporto|αεροδρόμιο|aerodrómio|שדה תעופה|sde te'ufa
+hotel|hotel|hôtel|hotel|albergo|ξενοδοχείο|xenodochío|מלון|malon
+ticket|tiquete|billet|passagem|biglietto|εισιτήριο|isitírio|כרטיס|kartis
+left|izquierda|gauche|esquerda|sinistra|αριστερά|aristerá|שמאל|smol
+right|derecha|droite|direita|destra|δεξιά|dexiá|ימין|yamin
+straight ahead|derecho|tout droit|em frente|dritto|ευθεία|efthía|ישר|yashar
+How much is it?|¿Cuánto cuesta?|C'est combien ?|Quanto custa?|Quanto costa?|Πόσο κάνει;|póso káni?|כמה זה עולה?|kama ze ole?
+bathroom|baño|toilettes|banheiro|bagno|τουαλέτα|toualéta|שירותים|sherutim
+car|carro|voiture|carro|macchina|αυτοκίνητο|aftokínito|מכונית|mechonit
+bus|bus|bus|ônibus|autobus|λεωφορείο|leoforío|אוטובוס|otobus
+taxi|taxi|taxi|táxi|taxi|ταξί|taxí|מונית|monit
+passport|pasaporte|passeport|passaporte|passaporto|διαβατήριο|diavatírio|דרכון|darkon
+beach|playa|plage|praia|spiaggia|παραλία|paralía|חוף|chof
+street|calle|rue|rua|strada|δρόμος|drómos|רחוב|rechov
+map|mapa|carte|mapa|mappa|χάρτης|chártis|מפה|mapa
+near|cerca|près|perto|vicino|κοντά|kondá|קרוב|karov
+far|lejos|loin|longe|lontano|μακριά|makriá|רחוק|rachok
+I'm lost|Estoy perdido|Je suis perdu|Estou perdido|Mi sono perso|Χάθηκα|cháthika|הלכתי לאיבוד|halachti le'ibud`),
+T('time','Time and days',`
+today|hoy|aujourd'hui|hoje|oggi|σήμερα|símera|היום|hayom
+tomorrow|mañana|demain|amanhã|domani|αύριο|ávrio|מחר|machar
+yesterday|ayer|hier|ontem|ieri|χθες|chthes|אתמול|etmol
+now|ahora|maintenant|agora|adesso|τώρα|tóra|עכשיו|achshav
+morning|mañana|matin|manhã|mattina|πρωί|proí|בוקר|boker
+week|semana|semaine|semana|settimana|εβδομάδα|evdomáda|שבוע|shavua
+Monday|lunes|lundi|segunda-feira|lunedì|Δευτέρα|Deftéra|יום שני|yom sheni
+Friday|viernes|vendredi|sexta-feira|venerdì|Παρασκευή|Paraskeví|יום שישי|yom shishi
+Sunday|domingo|dimanche|domingo|domenica|Κυριακή|Kiriakí|יום ראשון|yom rishon
+What time is it?|¿Qué hora es?|Quelle heure est-il ?|Que horas são?|Che ore sono?|Τι ώρα είναι;|ti óra íne?|מה השעה?|ma hasha'a?
+Tuesday|martes|mardi|terça-feira|martedì|Τρίτη|Tríti|יום שלישי|yom shlishi
+Wednesday|miércoles|mercredi|quarta-feira|mercoledì|Τετάρτη|Tetárti|יום רביעי|yom revi'i
+Thursday|jueves|jeudi|quinta-feira|giovedì|Πέμπτη|Pémpti|יום חמישי|yom chamishi
+Saturday|sábado|samedi|sábado|sabato|Σάββατο|Sávvato|שבת|shabat
+night|noche|nuit|noite|notte|νύχτα|níchta|לילה|layla
+hour|hora|heure|hora|ora|ώρα|óra|שעה|sha'a
+month|mes|mois|mês|mese|μήνας|mínas|חודש|chodesh
+year|año|année|ano|anno|χρόνος|chrónos|שנה|shana
+later|más tarde|plus tard|mais tarde|più tardi|αργότερα|argótera|אחר כך|achar kach
+always|siempre|toujours|sempre|sempre|πάντα|pánda|תמיד|tamid
+never|nunca|jamais|nunca|mai|ποτέ|poté|אף פעם|af pa'am`),
+T('verbs','Everyday verbs',`
+to eat|comer|manger|comer|mangiare|τρώω|tróo|לאכול|le'echol
+to drink|beber|boire|beber|bere|πίνω|píno|לשתות|lishtot
+to go|ir|aller|ir|andare|πηγαίνω|piyéno|ללכת|lalechet
+to speak|hablar|parler|falar|parlare|μιλάω|miláo|לדבר|ledaber
+to want|querer|vouloir|querer|volere|θέλω|thélo|לרצות|lirtsot
+to know (a fact)|saber|savoir|saber|sapere|ξέρω|xéro|לדעת|lada'at
+to see|ver|voir|ver|vedere|βλέπω|vlépo|לראות|lir'ot
+to love|amar|aimer|amar|amare|αγαπώ|agapó|לאהוב|le'ehov
+to sleep|dormir|dormir|dormir|dormire|κοιμάμαι|kimáme|לישון|lishon
+to live|vivir|vivre|viver|vivere|ζω|zo|לחיות|lichyot
+to come|venir|venir|vir|venire|έρχομαι|érchome|לבוא|lavo
+to do / to make|hacer|faire|fazer|fare|κάνω|káno|לעשות|la'asot
+to work|trabajar|travailler|trabalhar|lavorare|δουλεύω|doulévo|לעבוד|la'avod
+to buy|comprar|acheter|comprar|comprare|αγοράζω|agorázo|לקנות|liknot
+to read|leer|lire|ler|leggere|διαβάζω|diavázo|לקרוא|likro
+to write|escribir|écrire|escrever|scrivere|γράφω|gráfo|לכתוב|lichtov
+to understand|entender|comprendre|entender|capire|καταλαβαίνω|katalavéno|להבין|lehavin
+to learn|aprender|apprendre|aprender|imparare|μαθαίνω|mathéno|ללמוד|lilmod
+to open|abrir|ouvrir|abrir|aprire|ανοίγω|anígo|לפתוח|liftoach
+to wait|esperar|attendre|esperar|aspettare|περιμένω|periméno|לחכות|lechakot
+to pay|pagar|payer|pagar|pagare|πληρώνω|pliróno|לשלם|leshalem`),
+T('feel','Describing things',`
+happy|feliz|heureux|feliz|felice|χαρούμενος|charoúmenos|שמח|sameach
+sad|triste|triste|triste|triste|λυπημένος|lipiménos|עצוב|atsuv
+tired|cansado|fatigué|cansado|stanco|κουρασμένος|kourazménos|עייף|ayef
+good|bueno|bon|bom|buono|καλός|kalós|טוב|tov
+bad|malo|mauvais|ruim|cattivo|κακός|kakós|רע|ra
+big|grande|grand|grande|grande|μεγάλος|megálos|גדול|gadol
+small|pequeño|petit|pequeno|piccolo|μικρός|mikrós|קטן|katan
+beautiful|hermoso|beau|bonito|bello|όμορφος|ómorfos|יפה|yafe
+hot|caliente|chaud|quente|caldo|ζεστός|zestós|חם|cham
+cold|frío|froid|frio|freddo|κρύος|kríos|קר|kar
+new|nuevo|nouveau|novo|nuovo|καινούργιος|kenoúryios|חדש|chadash
+old (thing)|viejo|vieux|velho|vecchio|παλιός|paliós|ישן|yashan
+cheap|barato|bon marché|barato|economico|φτηνός|ftinós|זול|zol
+expensive|caro|cher|caro|caro|ακριβός|akrivós|יקר|yakar
+easy|fácil|facile|fácil|facile|εύκολος|éfkolos|קל|kal
+difficult|difícil|difficile|difícil|difficile|δύσκολος|dískolos|קשה|kashe
+fast|rápido|rapide|rápido|veloce|γρήγορος|grígoros|מהיר|mahir
+slow|lento|lent|lento|lento|αργός|argós|איטי|iti
+busy|ocupado|occupé|ocupado|occupato|απασχολημένος|apascholiménos|עסוק|asuk
+angry|bravo|fâché|bravo|arrabbiato|θυμωμένος|thimoménos|כועס|ko'es`),
+T('col','Colours',`
+red|rojo|rouge|vermelho|rosso|κόκκινο|kókkino|אדום|adom
+blue|azul|bleu|azul|blu|μπλε|ble|כחול|kachol
+green|verde|vert|verde|verde|πράσινο|prásino|ירוק|yarok
+yellow|amarillo|jaune|amarelo|giallo|κίτρινο|kítrino|צהוב|tsahov
+black|negro|noir|preto|nero|μαύρο|mávro|שחור|shachor
+white|blanco|blanc|branco|bianco|άσπρο|áspro|לבן|lavan
+orange|naranja|orange|laranja|arancione|πορτοκαλί|portokalí|כתום|katom
+pink|rosa|rose|rosa|rosa|ροζ|roz|ורוד|varod
+grey|gris|gris|cinza|grigio|γκρι|gri|אפור|afor
+brown|café|marron|marrom|marrone|καφέ|kafé|חום|chum`),
+T('home','At home',`
+house|casa|maison|casa|casa|σπίτι|spíti|בית|bayit
+door|puerta|porte|porta|porta|πόρτα|pórta|דלת|delet
+window|ventana|fenêtre|janela|finestra|παράθυρο|paráthiro|חלון|chalon
+kitchen|cocina|cuisine|cozinha|cucina|κουζίνα|kouzína|מטבח|mitbach
+bedroom|habitación|chambre|quarto|camera da letto|υπνοδωμάτιο|ipnodomátio|חדר שינה|chadar sheina
+bed|cama|lit|cama|letto|κρεβάτι|kreváti|מיטה|mita
+table|mesa|table|mesa|tavolo|τραπέζι|trapézi|שולחן|shulchan
+chair|silla|chaise|cadeira|sedia|καρέκλα|karékla|כיסא|kise
+key|llave|clé|chave|chiave|κλειδί|klidí|מפתח|mafte'ach
+phone|teléfono|téléphone|telefone|telefono|τηλέφωνο|tiléfono|טלפון|telefon`)
+];
+const I=s=>s.trim().split('\n').map(r=>{const[t,tr,lit,b]=r.split('|').map(x=>x.trim());return{t,tr,lit,b}});
+const IDIOMS={
+en:I(`
+Break the ice||—|Start a conversation and make people feel relaxed
+A piece of cake||—|Something very easy
+It's raining cats and dogs||—|It's raining very heavily
+Hit the nail on the head||—|Describe exactly what is causing a situation
+Once in a blue moon||—|Very rarely
+Spill the beans||—|Reveal a secret
+Under the weather||—|Feeling a little ill
+Cost an arm and a leg||—|Be very expensive`),
+es:I(`
+Estar en las nubes||To be in the clouds|To be daydreaming, not paying attention
+Ser pan comido||To be eaten bread|To be very easy
+Costar un ojo de la cara||To cost an eye from the face|To be very expensive
+Tomar el pelo||To take the hair|To tease someone, pull their leg
+No tener pelos en la lengua||To have no hairs on the tongue|To speak bluntly, say what you think
+Estar como una cabra||To be like a goat|To be a bit crazy
+Meter la pata||To put in the paw|To make a blunder, put your foot in it
+Más vale tarde que nunca||Better late than never|Doing it late is better than not doing it`),
+fr:I(`
+Avoir le cafard||To have the cockroach|To feel down, depressed
+Poser un lapin||To put down a rabbit|To stand someone up
+Coûter les yeux de la tête||To cost the eyes of the head|To be very expensive
+Avoir un chat dans la gorge||To have a cat in the throat|To have a hoarse voice
+Il pleut des cordes||It's raining ropes|It's pouring
+Être dans la lune||To be in the moon|To be absent-minded
+Mettre son grain de sel||To put in one's grain of salt|To give an opinion nobody asked for
+Avoir la pêche||To have the peach|To be full of energy`),
+pt:I(`
+Pagar o pato||To pay the duck|To take the blame for someone else
+Engolir sapos||To swallow frogs|To put up with something unpleasant in silence
+Estar com a pulga atrás da orelha||To have a flea behind the ear|To be suspicious
+Custar os olhos da cara||To cost the eyes of the face|To be very expensive
+Pisar na bola||To step on the ball|To mess up, let someone down
+Chorar as pitangas||To cry the Surinam cherries|To complain a lot
+Enfiar o pé na jaca||To stick your foot in the jackfruit|To overindulge, go overboard
+Quem não tem cão caça com gato||Who has no dog hunts with a cat|Make do with what you have`),
+it:I(`
+In bocca al lupo||In the wolf's mouth|Good luck! (the reply is "Crepi!")
+Non vedo l'ora||I don't see the hour|I can't wait
+Essere al verde||To be at the green|To be broke
+Acqua in bocca||Water in the mouth|Keep it secret
+Prendere due piccioni con una fava||To catch two pigeons with one bean|Kill two birds with one stone
+Avere le mani in pasta||To have your hands in the dough|To be involved, have connections
+Costare un occhio della testa||To cost an eye from the head|To be very expensive
+Avere la testa tra le nuvole||To have your head in the clouds|To be distracted, daydreaming`),
+el:I(`
+Τα έκανε θάλασσα|ta ékane thálassa|He made them sea|He made a mess of things
+Κάνω την πάπια|káno tin pápia|I do the duck|I play dumb, pretend not to notice
+Έφαγα τον άμπακο|éfaga ton ábako|I ate the abacus|I got fooled
+Μου έπεσε το σαγόνι|mou épese to sagóni|My jaw fell|I was astonished
+Βρέχει καρεκλοπόδαρα|vréchi kareklopódara|It's raining chair legs|It's pouring
+Στου κουφού την πόρτα όσο θέλεις βρόντα|stou koufoú tin pórta óso thélis vrónta|Knock on the deaf man's door all you want|Like talking to a wall
+Όποιος βιάζεται σκοντάφτει|ópios viázete skontáfti|Whoever hurries stumbles|Haste makes waste
+Κόβω κίνηση|kóvo kínisi|I cut movement|I check out what's going on`),
+he:I(`
+חבל על הזמן|chaval al hazman|A pity about the time|Amazing! (or "a waste of time", by context)
+סוף הדרך|sof haderech|The end of the road|Awesome, the best
+על הפנים|al hapanim|On the face|Terrible, really bad
+חי בסרט|chai beseret|Living in a movie|Out of touch with reality
+יצא מהכלים|yatsa mehakelim|He went out of the vessels|He lost his temper
+לעשות סלט|la'asot salat|To make a salad|To mix things up, make a mess
+קטן עליי|katan alai|Small on me|No problem, easy for me
+לשים פס|lasim pas|To put a stripe|To not care, ignore`)};
+const IV=[0,1,3,7,16,35];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*6e4)/864e5)};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+
+const ONLINE=!!window.claude?.use;
+const ONLINE_URL='https://claude.ai/artifact/BXwDw73JP6TgDyDgSKyD3D',OFFLINE_URL='https://mpca2000.github.io/mpc-polyglot/';
+let S={base:'en',target:'es',custom:[],xp:0,streak:0,lastDay:0,updated:0,tab:'learn',goal:10,rate:.9,voice:{},claudeVoice:false,recs:[],day:null};
+let P={},D={};
+try{const j=JSON.parse(localStorage.getItem('polyglot:v1')||'null');if(j){Object.assign(S,j.S||{});P=j.P||{};D=j.D||{}}}catch(e){}
+const saveLocal=()=>{try{localStorage.setItem('polyglot:v1',JSON.stringify({S,P,D}))}catch(e){}};
+
+const allLangs=()=>[...LANGS.map(l=>({id:l[0],own:l[1],en:l[2],tts:l[3],sp:l[4],builtin:true})),...S.custom.map(c=>({id:c.id,own:c.name,en:c.name,builtin:false}))];
+const lbl=l=>(l.id==='he'||l.id==='el')?l.own+' ('+l.en+')':l.own;
+const lang=id=>allLangs().find(l=>l.id===id)||{id,own:id,en:id};
+const tg=()=>S.target,bs=()=>S.base;
+
+function builtinItems(topic){
+  const t=tg(),b=bs();if(COL[t]==null)return[];
+  return topic.rows.map((r,i)=>({id:topic.id+':'+i,t:r[COL[t]],tr:TRC[t]!=null?r[TRC[t]]:'',b:r[COL[b]]+(TRC[b]!=null?'':''),en:r[0],src:topic.n}));
+}
+const decks=kind=>Object.values(D).filter(d=>d.lang===tg()&&(d.kind||'words')===kind).sort((a,b)=>a.created-b.created);
+const showEn=i=>!!i&&!!i.en&&(tg()==='he'||tg()==='el');
+const deckItems=d=>(d.items||[]).map((x,i)=>({id:d.id+':'+i,t:x.t,tr:x.tr||'',b:x.b,en:x.en||(d.base==='en'?x.b:''),lit:x.lit,ex:x.ex,exb:x.exb,src:d.title}));
+function sources(){
+  const s=TOPICS.map(t=>({key:t.id,name:t.n,items:builtinItems(t)})).filter(s=>s.items.length);
+  for(const d of decks('words'))s.push({key:d.id,name:d.title,items:deckItems(d),deck:d});
+  return s;
+}
+const prog=()=>P[tg()]||(P[tg()]={});
+const known=items=>items.filter(i=>(prog()[i.id]?.b||0)>=2).length;
+
+/* ---------- sync ---------- */
+let db=null,col=null,ready=false,writing=false,timer=0;const dirty=new Set();
+function mark(k){dirty.add(k);saveLocal();clearTimeout(timer);timer=setTimeout(flush,1200)}
+function docData(k){
+  if(k==='settings')return{k,...S};
+  if(k.startsWith('prog-')){const l=k.slice(5);return{k,lang:l,cards:P[l]||{}}}
+  if(k.startsWith('deck-'))return D[k.slice(5)]?{k,...D[k.slice(5)]}:null;
+}
+async function flush(){
+  if(!ready||!db||writing)return;writing=true;
+  try{for(const k of [...dirty]){dirty.delete(k);const d=docData(k);if(d)await db.doc(col+'/'+k).set(d);else await db.doc(col+'/'+k).delete()}}
+  catch(e){console.warn(e);$('#sync').textContent='Could not sync just now. Saved on this device.'}
+  writing=false;if(dirty.size)timer=setTimeout(flush,3000);
+}
+function merge(docs){
+  let changed=false;
+  for(const d of docs){
+    if(!d||!d.k)continue;
+    if(d.k==='settings'){if((d.updated||0)>(S.updated||0)){const{k,...r}=d;Object.assign(S,r);changed=true}}
+    else if(d.k.startsWith('prog-')){const p=P[d.lang]||(P[d.lang]={});for(const[id,c]of Object.entries(d.cards||{}))if(!p[id]||(c.t||0)>(p[id].t||0)){p[id]=c;changed=true}}
+    else if(d.k.startsWith('deck-')){const{k,...r}=d;if(!D[r.id]){D[r.id]=r;changed=true}}
+  }
+  return changed;
+}
+async function initSync(){
+  if(!window.claude?.use)return;
+  try{
+    const[d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;col='data/users/'+id;$('#sync').textContent='Syncing...';
+    const to=setTimeout(()=>{if(!ready)$('#sync').textContent='Saved on this device (sync is slow right now)'},10000);
+    db.collection(col).onSnapshot(snap=>{
+      if(snap.metadata?.fromCache&&!ready)return;
+      const ch=merge(snap.docs.map(x=>x.data()));
+      if(!ready){ready=true;clearTimeout(to);
+        // push anything only on this device
+        if(snap.docs.length===0&&(S.updated||Object.keys(P).length)){dirty.add('settings');for(const l in P)dirty.add('prog-'+l);for(const k in D)dirty.add('deck-'+k)}
+        flush();
+      }
+      $('#sync').textContent='Progress synced to your Claude account';
+      if(ch){saveLocal();renderAll(false)}
+    },e=>{clearTimeout(to);$('#sync').textContent='Saved on this device'});
+  }catch(e){}
+}
+
+/* ---------- speech ---------- */
+let tts=null,audioEl=null,recState=null;
+const SYN=window.speechSynthesis||null;
+const PREF={es:['es-co','es-419','es-us','es-mx','es'],pt:['pt-br','pt'],en:['en-us','en-gb','en'],fr:['fr-fr','fr'],it:['it-it','it'],el:['el'],he:['he','iw']};
+const NOVELTY=/eddy|flo\b|grand|reed|rocko|sandy|shelley|bad news|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|kathy|ralph/i;
+const norm=s=>String(s||'').toLowerCase().replace(/_/g,'-');
+const clean=t=>String(t).replace(/\.\.\./g,'').replace(/…/g,'').trim();
+function voicesFor(lid){
+  const p=PREF[lid];if(!SYN||!p)return[];
+  const base=p[p.length-1];const alt=lid==='he'?['he','iw']:[base];
+  return SYN.getVoices().filter(v=>alt.includes(norm(v.lang).split('-')[0]));
+}
+function pickVoice(lid){
+  const vs=voicesFor(lid);if(!vs.length)return null;
+  const saved=S.voice?.[lid];if(saved){const v=vs.find(v=>v.voiceURI===saved);if(v)return v}
+  const score=v=>(/premium|enhanced|natural|neural|mejorad/i.test(v.name)?3:0)+(v.localService?1:0)-(NOVELTY.test(v.name)?9:0);
+  for(const x of PREF[lid]){const m=vs.filter(v=>norm(v.lang)===x||norm(v.lang).startsWith(x+'-')||(x.length===2&&norm(v.lang).split('-')[0]===x));if(m.length)return m.sort((a,b)=>score(b)-score(a))[0]}
+  return vs[0];
+}
+if(SYN){SYN.getVoices();SYN.addEventListener?.('voiceschanged',()=>{if(!$('#setDlg').hidden)renderSettings()})}
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,6000)}
+function playBlob(b){try{if(audioEl)audioEl.pause();SYN?.cancel();audioEl=new Audio(URL.createObjectURL(b));audioEl.play().catch(()=>{})}catch(e){}}
+async function say(text,lid){
+  const L=lang(lid);text=clean(text);if(!text)return;
+  const key=lid+'|'+text;
+  if((S.recs||[]).includes(key)){try{const b=await aget(key);if(b){playBlob(b);return}}catch(e){}}
+  const v=pickVoice(lid);
+  if(tts&&(S.claudeVoice||!v)){
+    const o={rate:S.rate||.9};if(L.tts)o.language=L.tts;
+    tts.speak(text,o).catch(e=>{if(e?.code==='not_granted'){tts=null;if(v)say(text,lid)}});return;
+  }
+  if(!SYN||!v){toast(`This phone has no ${L.en} voice installed yet. Tap the gear at the top to see how to add one.`);return}
+  try{SYN.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=S.rate||.9;SYN.speak(u)}catch(e){}
+}
+const canSpeak=()=>!!(tts||SYN);
+/* own recordings, offline app only */
+const canRec=!ONLINE&&!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder&&window.indexedDB);
+let idbP=null;
+const idb=()=>idbP||(idbP=new Promise((res,rej)=>{const r=indexedDB.open('polyglot-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+async function aget(k){const d=await idb();return new Promise(r=>{const q=d.transaction('a').objectStore('a').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
+async function aput(k,v){const d=await idb();return new Promise(r=>{const t=d.transaction('a','readwrite');const st=t.objectStore('a');v?st.put(v,k):st.delete(k);t.oncomplete=()=>r();t.onerror=()=>r()})}
+async function toggleRec(text,lid){
+  if(recState){recState.mr.stop();return}
+  text=clean(text);
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st);const ch=[];
+    mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+    mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(recState?.to);recState=null;
+      const b=new Blob(ch,{type:mr.mimeType||'audio/mp4'});const key=lid+'|'+text;await aput(key,b);
+      S.recs=[...new Set([...(S.recs||[]),key])];saveLocal();renderStage();playBlob(b)};
+    mr.start();recState={mr,to:setTimeout(()=>{if(mr.state==='recording')mr.stop()},6000)};renderStage();
+  }catch(e){recState=null;toast('Could not use the microphone. Allow it for this app in your phone settings.')}
+}
+async function delRec(text,lid){const key=lid+'|'+clean(text);await aput(key,null);S.recs=(S.recs||[]).filter(k=>k!==key);saveLocal();renderStage()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say,b.dataset.l||tg())}});
+
+/* ---------- activity ---------- */
+function activity(x){
+  const d=today();
+  if(S.lastDay!==d){S.streak=S.lastDay===d-1?(S.streak||0)+1:1;S.lastDay=d}
+  S.xp=(S.xp||0)+x;S.updated=Date.now();mark('settings');renderStats();
+}
+function renderStats(){
+  const st=S.lastDay>=today()-1?S.streak||0:0;
+  $('#streak').textContent=st+(st===1?' day':' days');$('#xp').textContent=(S.xp||0)+' XP';
+}
+
+/* ---------- language pickers ---------- */
+function renderPickers(){
+  const L=allLangs();
+  $('#base').innerHTML=L.filter(l=>l.builtin).map(l=>`<option value="${l.id}">${esc(lbl(l))}</option>`).join('');
+  $('#target').innerHTML=L.map(l=>`<option value="${esc(l.id)}">${esc(lbl(l))}</option>`).join('')+'<option value="+">Add another language…</option>';
+  $('#base').value=S.base;$('#target').value=S.target;
+}
+function setLangs(b,t){
+  if(b===t){b=t==='en'?'es':'en'}
+  S.base=b;S.target=t;S.updated=Date.now();mark('settings');ses=null;quiz=null;try{chat=[]}catch(e){}renderAll(true);
+}
+$('#base').addEventListener('change',e=>setLangs(e.target.value,S.target));
+$('#target').addEventListener('change',e=>{if(e.target.value==='+'){e.target.value=S.target;$('#addDlg').hidden=false;$('#addName').value='';$('#addName').focus();return}setLangs(S.base,e.target.value)});
+$('#swapBtn').addEventListener('click',()=>{if(COL[S.target]==null)return;setLangs(S.target,S.base)});
+$('#addCancel').addEventListener('click',()=>$('#addDlg').hidden=true);
+$('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#addName').value.trim();if(!n)return;
+  const ex=allLangs().find(l=>l.own.toLowerCase()===n.toLowerCase()||l.en.toLowerCase()===n.toLowerCase());
+  let id=ex?.id;if(!id){id='x-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30);S.custom.push({id,name:n})}
+  $('#addDlg').hidden=true;renderPickers();setLangs(S.base,id);go('tutor');
+});
+
+/* ---------- learn ---------- */
+let ses=null;
+function startSession(key){
+  const src=sources(),p=prog(),d=today();let items,title;
+  if(key==='mix'){items=src.flatMap(s=>s.items);title='Daily practice'}
+  else{const s=src.find(x=>x.key===key);if(!s)return;items=s.items;title=s.name}
+  const due=shuffle(items.filter(i=>p[i.id]&&p[i.id].d<=d));
+  const fresh=items.filter(i=>!p[i.id]);
+  let q=[...due.slice(0,15),...fresh.slice(0,Math.max(key==='mix'?4:6,10-due.length))];
+  let practice=false;
+  if(!q.length){q=shuffle(items).slice(0,10);practice=true}
+  ses={title,q,n:0,total:q.length,rev:false,again:new Set(),practice,key};
+  renderStage();
+}
+function renderStage(){
+  const el=$('#stage');
+  if(!ses){el.innerHTML='<div class="word"><div class="big">Pick a lesson below</div><p class="mut">Or create one with your tutor.</p></div>';return}
+  const it=ses.q[0];
+  if(!it){el.classList.add('done');el.innerHTML=`<div class="word"><div class="lbl">${esc(ses.title)}</div><div class="big" style="margin:10px 0">Nicely done</div><p class="mut">You went through ${ses.total} cards. Words come back when they are due, so a few minutes every day is enough.</p></div><div class="row"><button class="btn wide pri" id="moreBtn">Keep practising</button><button class="btn wide" id="toQuiz">Take a quick quiz</button></div>`;
+    $('#moreBtn').onclick=()=>startSession(ses.key);$('#toQuiz').onclick=()=>{go('quiz')};return}
+  el.classList.remove('done');
+  const pct=Math.round(ses.n/(ses.n+ses.q.length)*100);
+  const sp=canSpeak()?`<button class="spk" data-say="${esc(it.t)}" aria-label="Listen">${SPK}</button>`:'';
+  el.innerHTML=`<div class="row"><span class="lbl">${esc(ses.title)}${ses.practice?' · extra practice':''}</span><span class="sp"></span><span class="lbl">${ses.q.length} left</span></div>
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="word"><div class="small mut">${esc(it.src)}</div>
+    <div class="big" dir="auto" style="margin-top:6px">${esc(it.t)}</div>
+    ${it.tr?`<div class="tr">${esc(it.tr)}</div>`:''}
+    ${it.en&&(tg()==='he'||tg()==='el')?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}
+    <div style="margin-top:12px">${sp}</div>
+    ${ses.rev?`<div class="meaning" dir="auto">${esc(it.b)}${canSpeak()&&COL[bs()]!=null?` <button class="spk sm" data-say="${esc(it.b)}" data-l="${bs()}" aria-label="Listen to the meaning">${SPK}</button>`:''}</div>${canRec?`<div class="row" style="justify-content:center;margin-top:8px"><button class="link" id="recBtn">${recState?'Stop recording':(S.recs||[]).includes(tg()+'|'+clean(it.t))?'Record again':'Record your own pronunciation'}</button>${(S.recs||[]).includes(tg()+'|'+clean(it.t))&&!recState?'<button class="link" id="recDel">Use the phone voice</button>':''}</div>`:''}${it.ex?`<div class="ex" dir="auto"><div>${esc(it.ex)}</div><div class="mut small">${esc(it.exb||'')}</div></div>`:''}`:''}
+  </div>
+  ${ses.rev?`<div class="grades"><button class="btn again" data-g="0">Again<small>show it soon</small></button><button class="btn" data-g="1">Good<small>${IV[Math.min(5,(prog()[it.id]?.b||0)+1)]}d</small></button><button class="btn" data-g="2">Easy<small>${IV[Math.min(5,(prog()[it.id]?.b||0)+2)]}d</small></button></div>`
+  :`<button class="btn pri wide" id="reveal">Show meaning</button>`}`;
+  if(!ses.rev){$('#reveal').onclick=()=>{ses.rev=true;renderStage();if(tts||window.speechSynthesis)say(it.t,tg())}}
+  el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));
+  const rb=$('#recBtn');if(rb)rb.onclick=()=>toggleRec(it.t,tg());
+  const rd=$('#recDel');if(rd)rd.onclick=()=>delRec(it.t,tg());
+}
+/* ---------- daily routine ---------- */
+function day(){if(!S.day||S.day.d!==today())S.day={d:today(),cards:0,quiz:false,idiom:false};return S.day}
+const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+function renderRoutine(){
+  const d=day(),g=S.goal||10,ids=idiomItems(),io=ids.length?ids[today()%ids.length]:null;
+  const steps=[{k:'cards',done:d.cards>=g,t:`Learn ${g} cards`,s:`${Math.min(d.cards,g)} of ${g}`},{k:'quiz',done:d.quiz,t:'Quick quiz',s:'5 questions'},{k:'idiom',done:d.idiom,t:'Idiom of the day',s:io?(d.idiom?'Seen':'Tap to see it'):'None yet'}];
+  const all=steps.every(x=>x.done);
+  $('#routine').innerHTML=`<div class="row"><h3>${all?'Routine done for today':'Today’s routine'}</h3><span class="sp"></span><span class="small mut">${all?'See you tomorrow':'About 5 minutes'}</span></div>
+  <div class="steps">${steps.map(x=>`<button class="step${x.done?' ok':''}" data-st="${x.k}"><span class="dot">${x.done?CHK:''}</span><b>${x.t}</b><span class="small mut">${x.s}</span></button>`).join('')}</div>
+  ${d.idiom&&io?`<div class="ex" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b dir="auto">${esc(io.t)}</b>${io.tr?` <span class="mut small">${esc(io.tr)}</span>`:''}${showEn(io)?`<div class="small"><span class="lbl">English</span> ${esc(io.en)}</div>`:''}${showEn(io)&&io.b===io.en?'':`<div class="small" dir="auto">${esc(io.b)}</div>`}</div>${canSpeak()?`<button class="spk sm" data-say="${esc(io.t)}" aria-label="Listen">${SPK}</button>`:''}</div>`:''}`;
+  $('#routine').querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.st;
+    if(k==='cards'){if(!ses||!ses.q.length)startSession('mix');$('#stage').scrollIntoView({behavior:'smooth',block:'center'})}
+    if(k==='quiz'){go('quiz');startQuiz('words',5)}
+    if(k==='idiom'&&io){d.idiom=true;S.updated=Date.now();mark('settings');renderRoutine();say(io.t,tg())}
+  });
+}
+function grade(g){
+  const it=ses.q.shift(),p=prog(),c=p[it.id]||{b:0};
+  if(g===0){c.b=0;c.d=today();if(!ses.again.has(it.id)){ses.again.add(it.id);ses.q.splice(Math.min(3,ses.q.length),0,it)}}
+  else{c.b=Math.min(5,(c.b||0)+g);c.d=today()+IV[c.b]}
+  c.t=Date.now();p[it.id]=c;ses.n++;ses.rev=false;day().cards++;
+  mark('prog-'+tg());activity(g?5:1);renderStage();renderTopics();renderRoutine();
+}
+function renderTopics(){
+  const src=sources(),p=prog(),d=today();
+  const all=src.flatMap(s=>s.items);const due=all.filter(i=>p[i.id]&&p[i.id].d<=d).length;
+  let h='';
+  if(all.length)h+=`<button class="topic" data-k="mix"><div class="row"><b>Daily practice</b><span class="sp"></span><span class="small mut">${due} due · ${known(all)}/${all.length} known</span></div><div class="bar"><i style="width:${all.length?known(all)/all.length*100:0}%"></i></div></button>`;
+  h+=src.map(s=>{const k=known(s.items);return`<button class="topic" data-k="${esc(s.key)}"><div class="row"><b dir="auto">${esc(s.name)}</b><span class="sp"></span><span class="small mut">${k}/${s.items.length}</span></div><div class="bar"><i style="width:${k/s.items.length*100}%"></i></div></button>`}).join('');
+  if(!src.length)h=`<div class="card" style="margin:0"><b>No lessons for ${esc(lbl(lang(tg())))} yet</b><p class="mut" style="margin-bottom:12px">Ask your tutor to make the first one: greetings, numbers, food, anything.</p><button class="btn pri" id="toTutor">Create a lesson</button></div>`;
+  $('#topics').innerHTML=h;
+  $('#topics').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{startSession(b.dataset.k);window.scrollTo({top:0,behavior:'smooth'})});
+  const tt=$('#toTutor');if(tt)tt.onclick=()=>go('tutor');
+  $('#learnNote').hidden=!['el','he'].includes(tg())&&!['el','he'].includes(bs());
+}
+
+/* ---------- quiz ---------- */
+let quiz=null;
+function quizPool(kind){
+  if(kind==='idioms')return idiomItems().map(i=>({...i,q:i.t,a:i.b}));
+  return sources().flatMap(s=>s.items);
+}
+function startQuiz(kind,n=5){
+  const pool=quizPool(kind);
+  if(pool.length<4){quiz={err:true};renderQuiz();return}
+  const pick=shuffle(pool).slice(0,n);
+  const qs=pick.map(it=>{
+    let type=kind==='idioms'?'idiom':['t2b','b2t',canSpeak()?'listen':'t2b'][Math.random()*3|0];
+    const key=type==='b2t'?'t':'b';
+    const others=shuffle(pool.filter(o=>o[key]!==it[key])).map(o=>o[key]).filter((v,i,a)=>a.indexOf(v)===i).slice(0,3);
+    return{it,type,ans:it[key],opts:shuffle([it[key],...others])};
+  });
+  quiz={kind,qs,i:0,score:0,picked:null};renderQuiz();
+}
+function enOf(t){return[...sources().flatMap(s=>s.items),...idiomItems()].find(i=>i.t===t)}
+function renderQuiz(){
+  const el=$('#quiz');
+  if(!quiz||quiz.err){el.innerHTML=`<div class="word" style="text-align:center"><div class="big">Quick quiz</div><p class="mut">Questions from your ${esc(lbl(lang(tg())))} lessons: read, translate and listen.</p></div>
+  ${quiz?.err?'<p class="mut">You need at least four words first. Create a lesson with your tutor.</p>':''}
+  <button class="btn pri wide" id="qStart">Quick quiz · 5 questions</button><button class="btn wide" id="qLong">Long quiz · 15 questions</button><button class="btn wide" id="qIdi">Quiz me on idioms</button>`;
+    $('#qStart').onclick=()=>startQuiz('words',5);$('#qLong').onclick=()=>startQuiz('words',15);$('#qIdi').onclick=()=>startQuiz('idioms',8);return}
+  if(quiz.i>=quiz.qs.length){
+    el.innerHTML=`<div class="word" style="text-align:center"><div class="lbl">Your score</div><div class="big" style="font-size:64px;margin:8px 0">${quiz.score}/${quiz.qs.length}</div><p class="mut">${quiz.score>=8?'Excellent!':quiz.score>=5?'Good, keep going.':'Review the flashcards, then try again.'}</p></div><button class="btn pri wide" id="qAgain">Another quiz</button><button class="btn wide" id="qBack">Back to flashcards</button>`;
+    $('#qAgain').onclick=()=>startQuiz(quiz.kind,quiz.qs.length);$('#qBack').onclick=()=>go('learn');return}
+  const q=quiz.qs[quiz.i],it=q.it,L=tg();
+  let prompt;
+  if(q.type==='listen')prompt=`<div class="lbl">Listen and choose the meaning</div><div style="margin:14px 0"><button class="spk" style="width:72px;height:72px" data-say="${esc(it.t)}" aria-label="Play again">${SPK}</button></div>${quiz.picked!=null?`<div class="big" dir="auto">${esc(it.t)}</div>${showEn(it)?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}`:''}`;
+  else if(q.type==='b2t')prompt=`<div class="lbl">How do you say this in ${esc(lbl(lang(L)))}?</div><div class="big" dir="auto" style="margin-top:8px">${esc(it.b)}</div>`;
+  else prompt=`<div class="lbl">${q.type==='idiom'?'What does this idiom mean?':'What does this mean?'}</div><div class="big" dir="auto" style="margin-top:8px">${esc(it.t)}</div>${it.tr?`<div class="tr">${esc(it.tr)}</div>`:''}${showEn(it)?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}`;
+  el.innerHTML=`<div class="row"><span class="lbl">Question ${quiz.i+1} of ${quiz.qs.length}</span><span class="sp"></span><span class="lbl">${quiz.score} correct</span></div><div class="bar"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div>
+  <div class="word">${prompt}</div>
+  <div class="opts">${q.opts.map((o,j)=>{let c='';if(quiz.picked!=null){if(o===q.ans)c='good';else if(j===quiz.picked)c='badc'}return`<button class="opt ${c}" dir="auto" data-o="${j}" ${quiz.picked!=null?'disabled':''}>${esc(o)}${q.type==='b2t'&&showEn(enOf(o))?`<span class="oen">English: ${esc(enOf(o).en)}</span>`:''}</button>`}).join('')}</div>
+  ${quiz.picked!=null?'<button class="btn pri wide" id="qNext">Next</button>':''}`;
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;quiz.picked=j;const ok=q.opts[j]===q.ans;if(ok){quiz.score++;activity(10)}else activity(1);renderQuiz();if(q.type!=='idiom')say(it.t,L)});
+  const n=$('#qNext');if(n)n.onclick=()=>{quiz.i++;quiz.picked=null;if(quiz.i>=quiz.qs.length&&quiz.kind==='words'){day().quiz=true;S.updated=Date.now();mark('settings');renderRoutine()}renderQuiz();const nq=quiz.qs[quiz.i];if(nq&&nq.type==='listen')say(nq.it.t,L)};
+}
+
+/* ---------- idioms ---------- */
+function idiomItems(){
+  const base=(IDIOMS[tg()]||[]).map((x,i)=>({...x,en:x.b,id:'idiom:'+i,src:'Built in'}));
+  return[...base,...decks('idioms').flatMap(deckItems)];
+}
+function renderIdioms(){
+  const L=lang(tg()),items=idiomItems();
+  $('#idTitle').textContent=lbl(L)+' idioms';
+  $('#idList').innerHTML=items.length?items.map(i=>`<div class="card idiom" style="margin:0"><div class="h"><div><b dir="auto">${esc(i.t)}</b>${i.tr?`<div class="tr" style="margin-top:2px">${esc(i.tr)}</div>`:''}${showEn(i)?`<div class="en"><span class="lbl">English</span> ${esc(i.en)}</div>`:''}</div>${canSpeak()?`<button class="spk" data-say="${esc(i.t)}" aria-label="Listen">${SPK}</button>`:''}</div>${i.lit&&i.lit!=='—'?`<div class="small mut">Literally: ${esc(i.lit)}</div>`:''}${showEn(i)&&i.b===i.en?'':`<div dir="auto"><span class="lbl">Means</span> ${esc(i.b)}</div>`}${i.ex?`<div class="ex" dir="auto"><div>${esc(i.ex)}</div><div class="mut small">${esc(i.exb||'')}</div></div>`:''}</div>`).join('')
+    :`<div class="card" style="margin:0"><p class="mut" style="margin:0">No idioms for ${esc(lbl(L))} yet. Ask the tutor below.</p></div>`;
+  $('#idQuiz').disabled=items.length<4;
+  $('#idMore').hidden=!sample;
+}
+$('#idQuiz').onclick=()=>{go('quiz');startQuiz('idioms')};
+
+/* ---------- tutor (Claude) ---------- */
+let sample=null,chat=[],busy=false;
+const IDEAS=['At the restaurant','Shopping','At the doctor','Weather','Work and office','Colours and clothes','Slang young people use','Phrasal verbs'];
+const ASK=['Correct my sentence: ','Explain the hardest grammar point for beginners','Have a short conversation with me','Give me 5 phrases for my next trip','What is the difference between '];
+function renderTutor(){
+  $('#genIdeas').innerHTML=IDEAS.map(x=>`<button type="button">${esc(x)}</button>`).join('');
+  $('#askIdeas').innerHTML=ASK.map(x=>`<button type="button">${esc(x.replace(/: $| $/,'…'))}</button>`).join('');
+  $('#genIdeas').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{$('#genTopic').value=IDEAS[i]});
+  $('#askIdeas').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const v=ASK[i];if(/[: ]$/.test(v)){$('#askIn').value=v;$('#askIn').focus()}else send(v)});
+  const off=!sample;
+  $('#genBtn').disabled=off||busy;$('#askBtn').disabled=off||busy;
+  if(off){const m=ONLINE?'The tutor is starting…':`The tutor runs on Claude, so it needs internet. <a href="${ONLINE_URL}">Open the online version</a> to use it, then move your progress with the progress code under the gear.`;$('#genMsg').innerHTML=$('#askMsg').innerHTML=m}
+  renderChat();
+}
+function renderChat(){
+  $('#chat').innerHTML=chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}" dir="auto">${esc(m.show??m.content)}</div>`).join('');
+}
+const names=()=>({b:lang(bs()).en,t:lang(tg()).en});
+function errText(e){return e?.code==='rate_limited'?'The tutor is busy. Wait a minute and try again.':e?.code==='not_granted'?'The tutor was turned off for this app.':'Something went wrong. Please try again.'}
+async function generate(kind,topic,n){
+  if(!sample||busy)return;const{b,t}=names();busy=true;renderTutor();
+  const msgEl=kind==='idioms'?$('#idMsg'):$('#genMsg');msgEl.textContent='Your tutor is writing the lesson…';
+  const nonLatin=`If ${t} is not written in the Latin alphabet, put a simple romanization in "tr", otherwise "".`;
+  const have=kind==='idioms'?idiomItems().map(i=>i.t).join('; '):'';
+  const prompt=kind==='idioms'
+    ?`You are a native-speaker language teacher. Give ${n} common, real idioms or expressions in ${t} that natives actually use, for a ${b} speaker. Do not repeat these: ${have||'none'}. Reply with JSON only: {"title":"short title in ${b}","items":[{"t":"idiom in ${t}","tr":"","lit":"literal word-for-word translation in ${b}","b":"what it means, in ${b}","en":"what it means, in English","ex":"a short natural example sentence in ${t}","exb":"its translation in ${b}"}]}. ${nonLatin}`
+    :`You are a native-speaker language teacher. Make a vocabulary lesson for a ${b} speaker learning ${t}. Topic: "${topic}". Reply with JSON only: {"title":"short lesson title in ${b}","items":[{"t":"word or short phrase in ${t}","tr":"","b":"meaning in ${b}","en":"meaning in English","ex":"a short natural example sentence in ${t}","exb":"its translation in ${b}"}]} with exactly ${n} items, most useful first. Use correct accents and spelling. ${nonLatin}`;
+  try{
+    const v=await sample.json(prompt,{modelTier:'default'});
+    const items=(v?.items||[]).filter(x=>x&&typeof x.t==='string'&&typeof x.b==='string').map(x=>({t:x.t,tr:String(x.tr||''),b:x.b,en:typeof x.en==='string'?x.en:undefined,lit:x.lit?String(x.lit):undefined,ex:String(x.ex||''),exb:String(x.exb||'')}));
+    if(!items.length)throw{};
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    D[id]={id,lang:tg(),base:bs(),kind,title:String(v.title||topic||'Idioms').slice(0,60),items,created:Date.now()};
+    mark('deck-'+id);
+    msgEl.textContent=kind==='idioms'?`Added ${items.length} idioms.`:`Added "${D[id].title}" with ${items.length} words to your lessons.`;
+    if(kind!=='idioms'){$('#genTopic').value='';renderTopics();setTimeout(()=>{go('learn');startSession(id)},700)}else renderIdioms();
+  }catch(e){msgEl.textContent=errText(e)}
+  busy=false;renderTutor();
+}
+$('#genBtn').onclick=()=>{const t=$('#genTopic').value.trim();if(!t){$('#genMsg').textContent='Type a topic first, or tap one of the ideas.';$('#genTopic').focus();return}generate('words',t,+$('#genN').value)};
+$('#idMore').onclick=()=>generate('idioms','',8);
+async function send(text){
+  text=text.trim();if(!text||!sample||busy)return;const{b,t}=names();
+  busy=true;$('#askIn').value='';$('#askMsg').textContent='';
+  const sys=`You are a warm, patient ${t} tutor. The student speaks ${b} and is learning ${t}. Explain in ${b}, with examples in ${t} (add a romanization if ${t} uses a non-Latin script). When the student writes in ${t}, gently correct mistakes and explain why.${tg()==='he'||tg()==='el'?` Every time you write ${t} (a word, phrase or sentence), put right after it, in parentheses, its romanization and its English meaning, like this: ${tg()==='he'?'שלום (shalom, English: hello)':'καλημέρα (kaliméra, English: good morning)'}. Always give the English, even if the student speaks another language.`:''} Keep answers short and suited to reading on a phone. Plain text only: no markdown, no asterisks, no headings.\n\nStudent: `;
+  chat.push({role:'user',content:(chat.length?'':sys)+text,show:text});
+  const reply={role:'assistant',content:'…'};chat.push(reply);renderTutor();
+  try{
+    const r=await sample(chat.slice(0,-1).map(m=>({role:m.role,content:m.content})),{cache:false,onText:({text})=>{reply.content=text;const last=$('#chat').lastElementChild;if(last)last.textContent=text}});
+    reply.content=r.text||reply.content;
+  }catch(e){chat.splice(-2,2);$('#askMsg').textContent=errText(e);$('#askIn').value=text}
+  busy=false;renderTutor();activity(2);
+}
+$('#askForm').addEventListener('submit',e=>{e.preventDefault();send($('#askIn').value)});
+
+/* ---------- nav ---------- */
+function go(v){
+  S.tab=v;saveLocal();
+  document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
+  if(v==='quiz')renderQuiz();if(v==='idioms')renderIdioms();if(v==='tutor')renderTutor();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+
+/* ---------- settings and progress code ---------- */
+function voiceOpts(lid){
+  const vs=voicesFor(lid);
+  if(!vs.length)return'<option value="">No voice installed on this phone</option>';
+  return'<option value="">Automatic (best available)</option>'+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
+}
+function sample2(lid){const r=TOPICS[0].rows,c=COL[lid];return c==null?'':r[1][c]+'. '+TOPICS.find(t=>t.id==='col').rows[0][c]}
+function renderSettings(){
+  const t=tg(),b=bs(),Lt=lang(t),Lb=lang(b);
+  const vrow=(id,L)=>COL[L.id]==null?'':`<label class="fld">Voice for ${esc(lbl(L))}<span class="row"><select id="${id}" style="flex:1">${voiceOpts(L.id)}</select><button type="button" class="spk sm" data-test="${L.id}" aria-label="Test voice">${SPK}</button></span></label>`;
+  $('#setBody').innerHTML=`
+  <label class="fld">Daily goal<select id="goalSel">${[5,10,15,20,30].map(n=>`<option value="${n}">${n} cards a day</option>`).join('')}</select></label>
+  ${vrow('vT',Lt)}${vrow('vB',Lb)}
+  <label class="fld">Speaking speed <span class="mut small" id="rateV"></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05"></label>
+  ${tts?`<label class="chk"><input type="checkbox" id="cv"> Use Claude’s voice instead of the phone’s</label>`:''}
+  <p class="small mut">Missing a voice, or it sounds wrong? Install a better one. <b>iPhone:</b> Settings › Accessibility › Spoken Content › Voices › pick the language (for Spanish choose a Latin American voice, Colombia if listed) and download an Enhanced or Premium voice. <b>Android:</b> Settings › System › Languages › Text-to-speech output › Google › Install voice data › Español (Colombia or Estados Unidos). Then come back and choose it above.</p>
+  <div class="ex small"><b>Hebrew and Greek voices</b>${['he','el'].map(id=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(lbl(lang(id)))}: ${voicesFor(id).length?'installed ✓':'not installed yet'}</span><button type="button" class="spk sm" data-test="${id}" aria-label="Test ${esc(lang(id).en)} voice">${SPK}</button></div>`).join('')}
+  <p style="margin:8px 0 0"><b>iPhone:</b> Settings › Accessibility › Spoken Content › Voices › <b>Hebrew</b> › Carmit (Enhanced) ⬇, then go back › <b>Greek</b> › Melina (Enhanced) ⬇.</p>
+  <p style="margin:6px 0 0"><b>Android:</b> Settings › search “Text-to-speech” › Google (gear) › Install voice data › <b>עברית (Hebrew)</b> ⬇ and <b>Ελληνικά (Greek)</b> ⬇. Use Wi-Fi; each is a small download.</p>
+  <p style="margin:6px 0 0">Then close and reopen Polyglot, and press the speaker to test.</p></div>
+  <h3>Move your progress</h3>
+  <p class="small mut" style="margin-top:4px">Switch between the online and offline app, or between your iPhone and Android: copy the code on one, paste it on the other.</p>
+  <button type="button" class="btn wide" id="cpy">Copy my progress code</button>
+  <textarea id="code" rows="3" placeholder="Paste a progress code here" style="margin-top:10px"></textarea>
+  <button type="button" class="btn wide" id="rst" style="margin-top:8px">Restore from code</button>
+  <p class="small" id="codeMsg"></p>
+  ${ONLINE?(OFFLINE_URL?`<p class="small">Offline app: <a href="${OFFLINE_URL}">${OFFLINE_URL}</a></p>`:''):`<p class="small">Online version with the AI tutor: <a href="${ONLINE_URL}">open it</a></p>`}`;
+  $('#goalSel').value=S.goal||10;$('#rate').value=S.rate||.9;$('#rateV').textContent=(S.rate||.9)+'×';
+  const vt=$('#vT'),vb=$('#vB');if(vt)vt.value=S.voice?.[t]||'';if(vb)vb.value=S.voice?.[b]||'';
+  const chg=()=>{S.updated=Date.now();mark('settings')};
+  $('#goalSel').onchange=e=>{S.goal=+e.target.value;chg();renderRoutine()};
+  $('#rate').oninput=e=>{S.rate=+e.target.value;$('#rateV').textContent=S.rate+'×'};$('#rate').onchange=chg;
+  if(vt)vt.onchange=e=>{S.voice={...S.voice,[t]:e.target.value};chg();say(sample2(t),t)};
+  if(vb)vb.onchange=e=>{S.voice={...S.voice,[b]:e.target.value};chg();say(sample2(b),b)};
+  $('#setBody').querySelectorAll('[data-test]').forEach(x=>x.onclick=()=>say(sample2(x.dataset.test),x.dataset.test));
+  const cv=$('#cv');if(cv){cv.checked=!!S.claudeVoice;cv.onchange=e=>{S.claudeVoice=e.target.checked;chg()}}
+  $('#cpy').onclick=()=>{
+    const json=JSON.stringify({v:1,S:{xp:S.xp,streak:S.streak,lastDay:S.lastDay,goal:S.goal,custom:S.custom,base:S.base,target:S.target},P,D});
+    const code='PG1:'+btoa(unescape(encodeURIComponent(json)));
+    $('#code').value=code;
+    const done=()=>{$('#codeMsg').textContent='Copied. Open the other version, tap the gear, paste it and tap Restore.'};
+    try{navigator.clipboard.writeText(code).then(done,()=>{$('#code').select();$('#codeMsg').textContent='Select the code above and copy it.'})}catch(e){$('#code').select()}
+  };
+  $('#rst').onclick=()=>{
+    try{
+      const raw=$('#code').value.trim().replace(/^PG1:/,'');const j=JSON.parse(decodeURIComponent(escape(atob(raw))));
+      let n=0;
+      for(const[l,cards]of Object.entries(j.P||{})){const p=P[l]||(P[l]={});for(const[id,c]of Object.entries(cards))if(!p[id]||(c.t||0)>(p[id].t||0)){p[id]=c;n++}dirty.add('prog-'+l)}
+      for(const[k,d]of Object.entries(j.D||{}))if(!D[k]){D[k]=d;dirty.add('deck-'+k)}
+      const r=j.S||{};S.xp=Math.max(S.xp||0,r.xp||0);if((r.lastDay||0)>=(S.lastDay||0)){S.streak=Math.max(S.streak||0,r.streak||0);S.lastDay=r.lastDay||S.lastDay}
+      for(const c of r.custom||[])if(!S.custom.some(x=>x.id===c.id))S.custom.push(c);
+      S.updated=Date.now();mark('settings');
+      $('#codeMsg').textContent=`Restored. ${n} cards updated.`;$('#code').value='';renderAll(false);
+    }catch(e){$('#codeMsg').textContent='That code did not work. Copy it again from the other app.'}
+  };
+}
+$('#setBtn').onclick=()=>{renderSettings();$('#setDlg').hidden=false};
+$('#setClose').onclick=()=>{$('#setDlg').hidden=true};
+$('#setDlg').addEventListener('click',e=>{if(e.target.id==='setDlg')$('#setDlg').hidden=true});
+
+function renderAll(restart){
+  renderPickers();renderStats();renderRoutine();
+  if(restart||!ses){if(sources().length)startSession('mix');else{ses=null;renderStage()}}
+  renderTopics();
+  if(S.tab==='idioms')renderIdioms();if(S.tab==='quiz')renderQuiz();if(S.tab==='tutor')renderTutor();
+}
+renderAll(true);go(S.tab||'learn');
+if(window.claude?.use){
+  window.claude.use('tts').then(t=>{tts=t;renderStage()}).catch(()=>{});
+  window.claude.use('sample').then(s=>{sample=s;if(S.tab==='tutor')renderTutor();if(S.tab==='idioms')renderIdioms()}).catch(()=>{});
+  initSync();
+}else{
+  $('#sync').textContent='Saved on this phone · works offline';
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage?.persist?.()}catch(e){}}
+}
+}
+</script>
+</body>
+</html>
