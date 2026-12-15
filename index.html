@@ -51,6 +51,7 @@ textarea{resize:vertical;min-height:70px}
 .lbl{font-size:13px;font-weight:700;color:var(--mut)}
 .big{font-size:clamp(32px,9vw,46px);font-weight:700;overflow-wrap:anywhere}
 .tr{font-size:17px;color:var(--mut);margin-top:6px}
+.grp{font-family:Rubik,sans-serif;font-weight:700;font-size:19px;margin:18px 2px 2px}
 .oen{display:block;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}
 .en{font-size:19px;font-weight:600;margin-top:8px}.en .lbl{margin-right:6px}
 .meaning{font-size:22px;font-weight:600;margin-top:4px}
@@ -424,6 +425,114 @@ chair|silla|chaise|cadeira|sedia|καρέκλα|karékla|כיסא|kise
 key|llave|clé|chave|chiave|κλειδί|klidí|מפתח|mafte'ach
 phone|teléfono|téléphone|telefone|telefono|τηλέφωνο|tiléfono|טלפון|telefon`)
 ];
+const MED=[
+T('med1','The body',`
+head|cabeza
+neck|cuello
+throat|garganta
+chest|pecho
+stomach|estómago
+belly|barriga
+back|espalda
+shoulder|hombro
+arm|brazo
+hand|mano
+leg|pierna
+knee|rodilla
+foot|pie
+heart|corazón
+lungs|pulmones
+liver|hígado
+kidneys|riñones
+bone|hueso
+skin|piel
+blood|sangre`),
+T('med2','Symptoms',`
+pain|dolor
+fever|fiebre
+cough|tos
+cold (illness)|gripa
+headache|dolor de cabeza
+sore throat|dolor de garganta
+dizziness|mareo
+nausea|náuseas
+vomiting|vómito
+diarrhea|diarrea
+shortness of breath|dificultad para respirar
+chest pain|dolor en el pecho
+chills|escalofríos
+itching|rasquiña
+rash|sarpullido
+swelling|hinchazón
+bleeding|sangrado
+high blood pressure|presión alta
+diabetes|diabetes
+asthma|asma`),
+T('med3','At the clinic',`
+medical appointment|cita médica
+emergency room|urgencias
+doctor|médico
+nurse|enfermera
+specialist|especialista
+pharmacy|droguería
+prescription|fórmula médica
+health insurance company|EPS
+ID card|cédula
+medical record|historia clínica
+waiting room|sala de espera
+blood test|examen de sangre
+X-ray|radiografía
+surgery|cirugía
+intensive care unit|UCI (unidad de cuidados intensivos)
+ambulance|ambulancia
+vaccine|vacuna
+blood pressure|presión arterial
+temperature|temperatura
+sick leave|incapacidad`),
+T('med4','What the doctor asks',`
+What brings you here today?|¿Qué lo trae por aquí hoy?
+Where does it hurt?|¿Dónde le duele?
+Does it hurt here?|¿Le duele aquí?
+Since when?|¿Desde cuándo?
+How long have you had this pain?|¿Hace cuánto tiene ese dolor?
+From 1 to 10, how strong is the pain?|De 1 a 10, ¿qué tan fuerte es el dolor?
+Have you had a fever?|¿Ha tenido fiebre?
+Have you vomited?|¿Ha vomitado?
+Are you allergic to any medicine?|¿Es alérgico a algún medicamento?
+Do you take any medicine?|¿Toma algún medicamento?
+Are you pregnant?|¿Está embarazada?
+Do you smoke?|¿Usted fuma?
+Do you drink alcohol?|¿Toma alcohol?
+Any illnesses in your family?|¿Hay enfermedades en su familia?
+Take a deep breath.|Respire profundo.
+Open your mouth.|Abra la boca.
+Lie down, please.|Acuéstese, por favor.
+Roll up your sleeve.|Súbase la manga.
+I'm going to take your blood pressure.|Le voy a tomar la presión.
+Don't worry.|Tranquilo, no se preocupe.`),
+T('med5','Medicines and instructions',`
+medicine|medicamento
+pill|pastilla
+tablet|tableta
+syrup|jarabe
+injection|inyección
+drops|gotas
+ointment|pomada
+painkiller|analgésico
+antibiotic|antibiótico
+dose|dosis
+side effects|efectos secundarios
+every 8 hours|cada 8 horas
+twice a day|dos veces al día
+before meals|antes de las comidas
+after meals|después de las comidas
+on an empty stomach|en ayunas
+Don't drink alcohol with this medicine.|No tome alcohol con este medicamento.
+Finish the whole treatment.|Termine todo el tratamiento.
+Drink plenty of water and rest.|Tome bastante agua y haga reposo.
+Come back if you get worse.|Vuelva si se empeora.`)
+].map(t=>({...t,only:['es','en'],group:'med'}));
+TOPICS.push(...MED);
 const I=s=>s.trim().split('\n').map(r=>{const[t,tr,lit,b]=r.split('|').map(x=>x.trim());return{t,tr,lit,b}});
 const IDIOMS={
 en:I(`
@@ -510,13 +619,14 @@ const tg=()=>S.target,bs=()=>S.base;
 
 function builtinItems(topic){
   const t=tg(),b=bs();if(COL[t]==null)return[];
-  return topic.rows.map((r,i)=>({id:topic.id+':'+i,t:r[COL[t]],tr:TRC[t]!=null?r[TRC[t]]:'',b:r[COL[b]]+(TRC[b]!=null?'':''),en:r[0],src:topic.n}));
+  if(topic.only&&(!topic.only.includes(t)||(t==='en'&&b!=='es')))return[];
+  return topic.rows.map((r,i)=>({id:topic.id+':'+i,t:r[COL[t]],tr:TRC[t]!=null?(r[TRC[t]]||''):'',b:r[COL[b]]||r[0],en:r[0],src:topic.n})).filter(x=>x.t);
 }
 const decks=kind=>Object.values(D).filter(d=>d.lang===tg()&&(d.kind||'words')===kind).sort((a,b)=>a.created-b.created);
 const showEn=i=>!!i&&!!i.en&&(tg()==='he'||tg()==='el');
 const deckItems=d=>(d.items||[]).map((x,i)=>({id:d.id+':'+i,t:x.t,tr:x.tr||'',b:x.b,en:x.en||(d.base==='en'?x.b:''),lit:x.lit,ex:x.ex,exb:x.exb,src:d.title}));
 function sources(){
-  const s=TOPICS.map(t=>({key:t.id,name:t.n,items:builtinItems(t)})).filter(s=>s.items.length);
+  const s=TOPICS.map(t=>({key:t.id,name:t.n,group:t.group,items:builtinItems(t)})).filter(s=>s.items.length);
   for(const d of decks('words'))s.push({key:d.id,name:d.title,items:deckItems(d),deck:d});
   return s;
 }
@@ -725,7 +835,7 @@ function renderTopics(){
   const all=src.flatMap(s=>s.items);const due=all.filter(i=>p[i.id]&&p[i.id].d<=d).length;
   let h='';
   if(all.length)h+=`<button class="topic" data-k="mix"><div class="row"><b>Daily practice</b><span class="sp"></span><span class="small mut">${due} due · ${known(all)}/${all.length} known</span></div><div class="bar"><i style="width:${all.length?known(all)/all.length*100:0}%"></i></div></button>`;
-  h+=src.map(s=>{const k=known(s.items);return`<button class="topic" data-k="${esc(s.key)}"><div class="row"><b dir="auto">${esc(s.name)}</b><span class="sp"></span><span class="small mut">${k}/${s.items.length}</span></div><div class="bar"><i style="width:${k/s.items.length*100}%"></i></div></button>`}).join('');
+  h+=src.map((s,j)=>{const k=known(s.items);return(s.group==='med'&&src[j-1]?.group!=='med'?`<div class="grp">🩺 Medical ${tg()==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}</div>`:'')+`<button class="topic" data-k="${esc(s.key)}"><div class="row"><b dir="auto">${esc(s.name)}</b><span class="sp"></span><span class="small mut">${k}/${s.items.length}</span></div><div class="bar"><i style="width:${k/s.items.length*100}%"></i></div></button>`}).join('');
   if(!src.length)h=`<div class="card" style="margin:0"><b>No lessons for ${esc(lbl(lang(tg())))} yet</b><p class="mut" style="margin-bottom:12px">Ask your tutor to make the first one: greetings, numbers, food, anything.</p><button class="btn pri" id="toTutor">Create a lesson</button></div>`;
   $('#topics').innerHTML=h;
   $('#topics').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{startSession(b.dataset.k);window.scrollTo({top:0,behavior:'smooth'})});
