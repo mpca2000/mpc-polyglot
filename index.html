@@ -53,6 +53,23 @@ textarea{resize:vertical;min-height:70px}
 .tr{font-size:17px;color:var(--mut);margin-top:6px}
 [hidden]{display:none!important}
 .install{display:flex;gap:12px;align-items:center;border-color:var(--acc)}.install img{width:44px;height:44px;border-radius:12px;flex:0 0 auto}.install .x{background:none;border:0;font-size:22px;line-height:1;padding:4px 8px;color:var(--mut)}
+.poly{display:flex;gap:10px;align-items:flex-start}.poly .av,.chatline .av,.hico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:30px;flex:0 0 auto;background:var(--soft)}
+.bub{background:var(--soft);border-radius:4px 16px 16px 16px;padding:10px 14px;flex:1}
+.topic.hub{display:flex;gap:14px;align-items:center;text-align:left}.topic.hub b{display:block;font-size:18px}.topic.hub .small{display:block}
+.kset .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.kset .lv .btn{font-size:22px;padding:6px 4px;display:grid;gap:2px;min-height:58px}.st{font-size:11px;letter-spacing:1px;white-space:nowrap}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.pic{font-size:clamp(48px,16vw,72px);aspect-ratio:1.2;border-radius:20px;border:3px solid var(--edge);background:var(--card);box-shadow:0 4px 0 var(--edge);display:grid;place-items:center;line-height:1}
+.pic.word{font-size:26px;font-weight:700;aspect-ratio:auto;min-height:90px}.pic.good{border-color:#2bb673;background:#2bb67322}.pic.bad{opacity:.35;animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.bigpic{font-size:clamp(80px,28vw,120px);text-align:center;line-height:1.1}
+.say-word{font-family:Rubik,sans-serif;font-size:clamp(28px,8vw,38px);font-weight:700;text-align:center;overflow-wrap:anywhere;margin-top:6px}
+.mic{width:72px;height:72px;border-radius:50%;border:3px solid var(--edge);background:var(--acc);color:#fff;font-size:30px;box-shadow:0 4px 0 var(--edge)}.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 10px #ff7a5233}}
+.stars{font-size:32px;letter-spacing:4px;text-align:center;margin-top:8px}
+.kid{text-align:center}.kid .poly{text-align:left;margin-top:12px}
+.pairw{border-top:2px dashed var(--edge);padding-top:10px;margin-top:12px}
+.chatline{display:flex;gap:8px;margin:10px 0;align-items:flex-start}.chatline .av{width:40px;height:40px;font-size:24px}.chatline.me{flex-direction:row-reverse}.chatline.me .bub{border-radius:16px 4px 16px 16px;background:#ff7a5222}
+.chatline small{display:block;color:var(--mut);margin-top:2px}.note{color:var(--mut);font-style:italic}
+.turn{border:2px dashed var(--acc);border-radius:16px;padding:12px 14px;margin-top:12px}
 .grp{font-family:Rubik,sans-serif;font-weight:700;font-size:19px;margin:18px 2px 2px}
 .oen{display:block;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}
 .en{font-size:19px;font-weight:600;margin-top:8px}.en .lbl{margin-right:6px}
@@ -87,7 +104,7 @@ h2{font-size:24px;margin:6px 0 12px}
 .qchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .qchips button{min-height:40px;padding:6px 12px;border-radius:99px;border:2px solid var(--edge);background:var(--soft);font-size:14px;font-weight:600}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:2px solid var(--edge);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 nav button{border:0;background:none;min-height:62px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--mut)}
 nav button svg{width:24px;height:24px}
 nav button[aria-current=true]{color:var(--acc)}
@@ -146,6 +163,10 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
   <p class="note" id="learnNote">Greek and Hebrew adjectives are given in the masculine form; Greek verbs in the "I" form, as dictionaries list them.</p>
 </section>
 
+<section class="view" id="v-speak" hidden>
+  <div id="speak"></div>
+</section>
+
 <section class="view" id="v-quiz" hidden>
   <div class="card stage" id="quiz"></div>
 </section>
@@ -185,6 +206,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
 
 <nav><div>
   <button data-v="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Learn</button>
+  <button data-v="speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Speak</button>
   <button data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17.5v.01"/></svg>Quiz</button>
   <button data-v="idioms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5" stroke-linecap="round"/></svg>Idioms</button>
   <button data-v="tutor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.2 5.3L20 9l-4.3 3.9L17 19l-5-3-5 3 1.3-6.1L4 9l5.8-.7z"/></svg>Tutor</button>
@@ -934,17 +956,17 @@ function pickVoice(lid){
 if(SYN){SYN.getVoices();SYN.addEventListener?.('voiceschanged',()=>{if(!$('#setDlg').hidden)renderSettings()})}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,6000)}
 function playBlob(b){try{if(audioEl)audioEl.pause();SYN?.cancel();audioEl=new Audio(URL.createObjectURL(b));audioEl.play().catch(()=>{})}catch(e){}}
-async function say(text,lid){
+async function say(text,lid,o={}){
   const L=lang(lid);text=clean(text);if(!text)return;
   const key=lid+'|'+text;
-  if((S.recs||[]).includes(key)){try{const b=await aget(key);if(b){playBlob(b);return}}catch(e){}}
+  if(!o.pitch&&!o.slow&&(S.recs||[]).includes(key)){try{const b=await aget(key);if(b){playBlob(b);return}}catch(e){}}
   const v=pickVoice(lid);
   if(tts&&(S.claudeVoice||!v)){
-    const o={rate:S.rate||.9};if(L.tts)o.language=L.tts;
-    tts.speak(text,o).catch(e=>{if(e?.code==='not_granted'){tts=null;if(v)say(text,lid)}});return;
+    const to={rate:o.slow?.6:S.rate||.9};if(L.tts)to.language=L.tts;
+    tts.speak(text,to).catch(e=>{if(e?.code==='not_granted'){tts=null;if(v)say(text,lid)}});return;
   }
-  if(!SYN||!v){toast(`This phone has no ${L.en} voice installed yet. Tap the gear at the top to see how to add one.`);return}
-  try{SYN.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=S.rate||.9;SYN.speak(u)}catch(e){}
+  if(!SYN||!v){if(o.quiet)return;toast(`This phone has no ${L.en} voice installed yet. Tap the gear at the top to see how to add one.`);return}
+  try{SYN.cancel();const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang=v.lang;u.rate=o.slow?.6:(S.rate||.9);if(o.pitch)u.pitch=o.pitch;SYN.speak(u)}catch(e){}
 }
 const canSpeak=()=>!!(tts||SYN);
 /* own recordings, offline app only */
@@ -966,7 +988,7 @@ async function toggleRec(text,lid){
   }catch(e){recState=null;toast('Could not use the microphone. Allow it for this app in your phone settings.')}
 }
 async function delRec(text,lid){const key=lid+'|'+clean(text);await aput(key,null);S.recs=(S.recs||[]).filter(k=>k!==key);saveLocal();renderStage()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say,b.dataset.l||tg())}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.stopPropagation();say(b.dataset.say,b.dataset.l||tg(),{slow:b.dataset.slow==='1',pitch:+b.dataset.p||0})}});
 
 /* ---------- activity ---------- */
 function activity(x){
@@ -1247,12 +1269,375 @@ async function send(text){
 }
 $('#askForm').addEventListener('submit',e=>{e.preventDefault();send($('#askIn').value)});
 
+/* ---------- Speak: Poly the parrot, Like a kid, Say it!, Talk with me ---------- */
+// Characters. Change a name, emoji, colour or voice pitch here, or add your own.
+const CHARS={
+  poly:{name:'Poly',emoji:'🦜',color:'#2bb673',pitch:1.3,role:'your guide'},
+  sofia:{name:'Sofía',emoji:'👩🏽',color:'#ff6b9a',pitch:1.15,role:'a friend from Bogotá'},
+  mateo:{name:'Mateo',emoji:'🧑🏽‍🍳',color:'#c47a2c',pitch:.9,role:'the barista'},
+  jorge:{name:'Don Jorge',emoji:'👨🏽‍🦳',color:'#7d8b99',pitch:.8,role:'a neighbour'},
+  luis:{name:'Luis',emoji:'🧑🏽‍✈️',color:'#2d7ff9',pitch:.85,role:'the airline agent'},
+  ana:{name:'Dra. Ana',emoji:'👩🏽‍⚕️',color:'#16a3a3',pitch:1.1,role:'the doctor'},
+  carmen:{name:'Doña Carmen',emoji:'👵🏽',color:'#9b59b6',pitch:1.05,role:'the fruit seller'}
+};
+const PRAISE={
+  es:[['¡Muy bien!','','Very good!'],['¡Excelente!','','Excellent!'],['¡Bacano!','','Awesome! (Colombia)']],
+  en:[['Great job!','',''],['Well done!','',''],['Awesome!','','']],
+  fr:[['Très bien !','','Very good!'],['Bravo !','','Well done!'],['Super !','','Great!']],
+  pt:[['Muito bem!','','Very good!'],['Ótimo!','','Great!'],['Parabéns!','','Well done!']],
+  it:[['Molto bene!','','Very good!'],['Bravo!','','Well done!'],['Ottimo!','','Great!']],
+  el:[['Μπράβο!','Brávo!','Well done!'],['Πολύ καλά!','Polí kalá!','Very good!'],['Τέλεια!','Téleia!','Perfect!']],
+  he:[['כל הכבוד!','kol hakavod!','Well done!'],['מצוין!','metsuyan!','Excellent!'],['יופי!','yofi!','Great!']]
+};
+// Like a kid: picture sets. Each word is looked up in the built-in lessons, so it works in every language.
+const KIDS=[
+  {id:'hi',n:'Hello!',e:'👋',w:[['Hello','👋'],['Good morning','🌅'],['Good night','🌙'],['Thank you','🙏'],['Yes','👍'],['No','👎'],['I love you','❤️'],['Good luck','🍀']]},
+  {id:'food',n:'Food and drink',e:'🍎',w:[['water','💧'],['bread','🍞'],['coffee','☕'],['cheese','🧀'],['apple','🍎'],['fish','🐟'],['milk','🥛'],['meat','🥩'],['chicken','🍗'],['rice','🍚'],['egg','🥚'],['tea','🍵']]},
+  {id:'col',n:'Colours',e:'🎨',w:[['red','🟥'],['blue','🟦'],['green','🟩'],['yellow','🟨'],['black','⬛'],['white','⬜'],['orange','🟧'],['brown','🟫']]},
+  {id:'num',n:'Numbers',e:'🔢',w:[['zero','0️⃣'],['one','1️⃣'],['two','2️⃣'],['three','3️⃣'],['four','4️⃣'],['five','5️⃣'],['six','6️⃣'],['seven','7️⃣'],['eight','8️⃣'],['nine','9️⃣'],['ten','🔟']]},
+  {id:'fam',n:'Family',e:'👪',w:[['mother','👩'],['father','👨'],['baby','👶'],['child','🧒'],['grandmother','👵'],['grandfather','👴'],['family','👪'],['friend','🧑‍🤝‍🧑']]},
+  {id:'home',n:'At home',e:'🏠',w:[['house','🏠'],['door','🚪'],['window','🪟'],['bed','🛏️'],['chair','🪑'],['key','🔑'],['phone','📱'],['bathroom','🚻']]},
+  {id:'go',n:'Going places',e:'🚌',w:[['car','🚗'],['bus','🚌'],['taxi','🚕'],['airport','✈️'],['train station','🚉'],['hotel','🏨'],['beach','🏖️'],['map','🗺️'],['passport','🛂'],['ticket','🎫']]},
+  {id:'feel',n:'Feelings',e:'😀',w:[['happy','😀'],['sad','😢'],['tired','😴'],['angry','😠'],['hot','🥵'],['cold','🥶']]}
+];
+const KLV=[['l1','👂','Listen and tap'],['l2','🗣️','Say what you see'],['l3','👀','Read and tap']];
+// Say it! sound pairs that learners mix up
+const PAIRS={
+  en:[['ship','sheep'],['live','leave'],['full','fool'],['cap','cup'],['think','sink'],['three','tree'],['very','berry'],['walk','work']],
+  es:[['pero','perro'],['caro','carro'],['coro','corro'],['rojo','rollo'],['pelo','pero'],['cana','caña'],['pena','peña'],['mesa','misa']],
+  fr:[['poisson','poison'],['dessus','dessous'],['vu','vous'],['rue','roue'],['cheveux','chevaux']],
+  it:[['pala','palla'],['caro','carro'],['sete','sette'],['nono','nonno'],['papa','pappa']],
+  pt:[['avó','avô'],['caro','carro'],['pais','país'],['vovó','vovô']]
+};
+// Talk with me: beginner conversations, English | Spanish (Colombia). "___" means: say your own word there.
+const TALK=[
+  {id:'meet',t:'Nice to meet you',e:'👋',who:'sofia',l:[
+    ['them','Hi! I\'m Sofía. What\'s your name?','¡Hola! Soy Sofía. ¿Cómo te llamas?'],
+    ['you','Hi! My name is ___.','¡Hola! Me llamo ___.'],
+    ['them','Nice to meet you! Where are you from?','¡Mucho gusto! ¿De dónde eres?'],
+    ['you','I\'m from ___. And you?','Soy de ___. ¿Y tú?'],
+    ['them','I\'m from Bogotá. How are you?','Soy de Bogotá. ¿Cómo estás?'],
+    ['you','I\'m fine, thank you.','Estoy bien, gracias.'],
+    ['them','Great! See you later!','¡Qué bien! ¡Nos vemos!'],
+    ['you','Bye! See you!','¡Chao! ¡Nos vemos!','Colombians say "chao" for goodbye.']]},
+  {id:'cafe',t:'At the café',e:'☕',who:'mateo',l:[
+    ['them','Good morning! What would you like?','¡Buenos días! ¿Qué le provoca?','"¿Qué le provoca?" is the Colombian way to ask what you would like.'],
+    ['you','A black coffee, please.','Un tinto, por favor.','In Colombia, "un tinto" is a small black coffee, not red wine.'],
+    ['them','Something to eat?','¿Algo de comer?'],
+    ['you','Yes, a cheese bread, please.','Sí, un pandebono, por favor.','Pandebono is a Colombian cheese bread.'],
+    ['them','Here you go. Anything else?','Con mucho gusto. ¿Algo más?'],
+    ['you','No, thank you. How much is it?','No, gracias. ¿Cuánto es?'],
+    ['them','That\'s five thousand pesos.','Son cinco mil pesos.'],
+    ['you','Here you go. Thank you!','Aquí tiene. ¡Gracias!'],
+    ['them','Have a nice day!','¡Que esté muy bien!']]},
+  {id:'dir',t:'Where is the bathroom?',e:'🚻',who:'jorge',l:[
+    ['you','Excuse me, where is the bathroom?','Disculpe, ¿dónde queda el baño?'],
+    ['them','Go straight ahead and turn left.','Siga derecho y gire a la izquierda.'],
+    ['you','Is it far?','¿Queda lejos?'],
+    ['them','No, it\'s very near.','No, queda muy cerca.'],
+    ['you','Thank you very much!','¡Muchas gracias!'],
+    ['them','You\'re welcome.','Con gusto.','"Con gusto" is how Colombians say "you\'re welcome".']]},
+  {id:'market',t:'At the market',e:'🍎',who:'carmen',l:[
+    ['them','Hello! What do you need?','¡A la orden! ¿Qué necesita?','"¡A la orden!" means "at your service". You hear it in every Colombian shop.'],
+    ['you','How much are the apples?','¿A cómo están las manzanas?'],
+    ['them','Two thousand pesos a pound.','A dos mil la libra.'],
+    ['you','Can I have two pounds, please?','Me regala dos libras, por favor.','In Colombia, "me regala" means "can I have". You still pay!'],
+    ['them','Here you go. Anything else?','Listo. ¿Algo más?'],
+    ['you','No, that\'s all. Thank you!','No, eso es todo. ¡Gracias!'],
+    ['them','Thanks, take care!','¡Gracias, que le vaya bien!']]},
+  {id:'air',t:'At the airport',e:'✈️',who:'luis',l:[
+    ['them','Good afternoon. Your passport, please.','Buenas tardes. Su pasaporte, por favor.'],
+    ['you','Here you go.','Aquí tiene.'],
+    ['them','Where are you flying to?','¿Para dónde viaja?'],
+    ['you','To Medellín.','Para Medellín.'],
+    ['them','Are you checking any bags?','¿Va a documentar maletas?'],
+    ['you','Yes, one bag.','Sí, una maleta.'],
+    ['them','Window or aisle?','¿Ventana o pasillo?'],
+    ['you','Window, please.','Ventana, por favor.'],
+    ['them','Here is your boarding pass. Gate 12.','Aquí está su pasabordo. Puerta 12.','"Pasabordo" is the Colombian word for boarding pass.'],
+    ['you','Thank you very much!','¡Muchas gracias!']]},
+  {id:'doc',t:'At the doctor',e:'🩺',who:'ana',l:[
+    ['them','Good morning. What\'s wrong?','Buenos días. ¿Qué le pasa?'],
+    ['you','I have a headache and a fever.','Tengo dolor de cabeza y fiebre.'],
+    ['them','Since when?','¿Desde cuándo?'],
+    ['you','Since yesterday.','Desde ayer.'],
+    ['them','Are you allergic to any medicine?','¿Es alérgico a algún medicamento?'],
+    ['you','No, none.','No, a ninguno.'],
+    ['them','Take this every 8 hours and rest.','Tómese esto cada 8 horas y descanse.'],
+    ['you','Thank you, doctor.','Gracias, doctora.']]}
+];
+
+/* speech recognition: checks what the learner says */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+const fold=s=>String(s||'').normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g,'').toLowerCase().replace(/[¿?¡!.,;:"“”'’()\-–—…·]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function sim(a,b){a=fold(a);b=fold(b);if(!a||!b)return 0;return 1-lev(a,b)/Math.max(a.length,b.length)}
+let srOn=null,srOff=false;
+const canHear=()=>!!SR&&!srOff;
+function listenOnce(lid){return new Promise((res,rej)=>{
+  const r=new SR();r.lang=lang(lid).sp||lid;r.interimResults=false;r.maxAlternatives=5;let done=false;
+  r.onresult=e=>{done=true;res([...e.results[0]].map(a=>a.transcript))};
+  r.onerror=e=>{done=true;rej(e.error||'error')};
+  r.onend=()=>{srOn=null;if(!done)res([])};
+  try{SYN?.cancel();r.start();srOn=r}catch(e){rej('error')}
+})}
+async function hear(expected,lid){
+  const alts=await listenOnce(lid);let best=0,heard=alts[0]||'';
+  const blank=expected.includes('___'),pre=fold(expected.split('___')[0]);
+  for(const a of alts){const fa=fold(a);const s=blank?(fa.startsWith(pre)?1:sim(fa.slice(0,pre.length),pre)):sim(a,expected);if(s>best){best=s;heard=a}}
+  return{score:best,heard};
+}
+const starsOf=s=>s>=.85?3:s>=.6?2:1;
+const starStr=n=>'⭐'.repeat(n)+'☆'.repeat(3-n);
+function micError(e){
+  if(e==='not-allowed'||e==='service-not-allowed'){srOff=true;toast('The microphone is blocked here, so Poly will trust you: tap "I said it" after you speak.')}
+  else if(e==='no-speech')toast('Poly didn\'t hear anything. Tap the microphone and speak a little louder.');
+  else if(e==='network'){srOff=true;toast('Checking your voice needs internet. For now, tap "I said it" after you speak.')}
+  else toast('The microphone didn\'t work this time. Try again, or tap "I said it".');
+}
+function praise(){const p=PRAISE[tg()];if(!p)return null;const x=p[Math.random()*p.length|0];say(x[0],tg(),{pitch:CHARS.poly.pitch,quiet:true});return x}
+const pTxt=x=>x?`<bdi>${esc(x[0])}</bdi>${x[1]?` <span class="mut small">${esc(x[1])}</span>`:''}${x[2]?` <span class="mut small">· ${esc(x[2])}</span>`:''}`:'';
+const polySays=h=>`<div class="poly"><div class="av" style="background:${CHARS.poly.color}22">${CHARS.poly.emoji}</div><div class="bub">${h}</div></div>`;
+const enLine=it=>(it.tr?`<div class="tr">${esc(it.tr)}</div>`:'')+((tg()==='he'||tg()==='el')&&it.en?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:'');
+
+let SP={v:'hub'};
+const kidsStore=()=>{S.kids=S.kids||{};return S.kids[tg()]||(S.kids[tg()]={})};
+const talkStore=()=>{S.talk=S.talk||{};return S.talk[tg()]||(S.talk[tg()]={})};
+function kidRow(en){for(const t of TOPICS){if(t.only)continue;const r=t.rows.find(r=>r[0]===en);if(r)return r}return null}
+function kidItems(set){const t=tg(),b=bs();if(COL[t]==null)return[];return set.w.map(([en,pic])=>{const r=kidRow(en);if(!r||!r[COL[t]])return null;return{t:r[COL[t]],tr:TRC[t]!=null?r[TRC[t]]||'':'',en:r[0],b:r[COL[b]]||r[0],pic}}).filter(Boolean)}
+
+function renderSpeak(){
+  const el=$('#speak');if(!el)return;
+  if(SP.v==='kids')return renderKidsHub(el);
+  if(SP.v==='kplay')return renderKidsPlay(el);
+  if(SP.v==='say')return renderSayHub(el);
+  if(SP.v==='splay')return renderSayPlay(el);
+  if(SP.v==='talk')return renderTalkHub(el);
+  if(SP.v==='tplay')return renderTalkPlay(el);
+  const L=lang(tg());
+  el.innerHTML=`${polySays(`<b>Hi! I'm Poly.</b> I'll help you learn ${esc(lbl(L))} the way children do: first listen, then repeat, then talk.`)}
+  <div class="list" style="margin-top:16px">
+    <button class="topic hub" data-go="kids"><span class="hico">🧒</span><span><b>Like a kid</b><span class="small mut">Pictures and sounds. No reading needed. Start here.</span></span></button>
+    <button class="topic hub" data-go="say"><span class="hico">🎯</span><span><b>Say it!</b><span class="small mut">Listen, repeat, get stars. Tricky sounds too.</span></span></button>
+    <button class="topic hub" data-go="talk"><span class="hico">🗣️</span><span><b>Talk with me</b><span class="small mut">Short real conversations. Your turn to answer.</span></span></button>
+  </div>
+  <p class="small mut" style="margin-top:14px">${SR?'Tap 🎤 and speak: Poly listens and checks you. This uses your phone\'s speech service and needs internet.':'This phone can\'t check your voice here, so speak out loud and tap "I said it". You can still record yourself and compare.'}</p>`;
+  el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{SP={v:b.dataset.go};renderSpeak();window.scrollTo(0,0)});
+}
+const backBtn=(to,label='Back')=>`<button class="btn" data-back="${to}">← ${label}</button>`;
+function wireBack(el){el.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{try{srOn?.abort()}catch(e){}SP={v:b.dataset.back};renderSpeak();window.scrollTo(0,0)})}
+
+/* ---- Like a kid ---- */
+function renderKidsHub(el){
+  const st=kidsStore();
+  const sets=KIDS.map(s=>({s,items:kidItems(s)})).filter(x=>x.items.length>=4);
+  el.innerHTML=`<div class="row" style="margin-bottom:12px">${backBtn('hub')}<span class="sp"></span><h2 style="margin:0">🧒 Like a kid</h2></div>
+  ${polySays('Start with <b>👂 Listen</b>: hear a word and tap its picture. Then <b>🗣️ Say</b> what you see. Last, <b>👀 Read</b> the word.')}
+  ${sets.length?'':`<p class="mut">Picture lessons aren't ready for this language yet.</p>`}
+  <div class="list" style="margin-top:14px">${sets.map(({s,items})=>`<div class="topic kset"><div class="row"><span class="hico">${s.e}</span><b style="flex:1">${esc(s.n)}</b><span class="small mut">${items.length} words</span></div>
+    <div class="lv">${KLV.map(([k,ic,nm])=>`<button class="btn" data-set="${s.id}" data-lv="${k}" aria-label="${esc(s.n)}: ${nm}">${ic}<span class="st">${starStr(st[s.id]?.[k]||0)}</span></button>`).join('')}</div></div>`).join('')}</div>`;
+  wireBack(el);
+  el.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>startKids(b.dataset.set,b.dataset.lv));
+}
+function startKids(id,lv){
+  const set=KIDS.find(s=>s.id===id),all=kidItems(set);
+  const qs=shuffle(all).slice(0,8).map(it=>({it,opts:shuffle([it,...shuffle(all.filter(o=>o!==it)).slice(0,3)])}));
+  SP={v:'kplay',set,lv,qs,i:0,ok:0,miss:0,state:'ask'};renderSpeak();window.scrollTo(0,0);
+  if(lv==='l1')setTimeout(()=>say(qs[0].it.t,tg()),300);
+}
+function renderKidsPlay(el){
+  const g=SP,n=g.qs.length;
+  if(g.i>=n){
+    const sc=g.ok/n,stars=sc>=.85?3:sc>=.6?2:1,st=kidsStore();st[g.set.id]={...st[g.set.id],[g.lv]:Math.max(stars,st[g.set.id]?.[g.lv]||0)};
+    activity(stars*3);S.updated=Date.now();mark('settings');const p=praise();
+    el.innerHTML=`<div class="card stage" style="text-align:center"><div class="bigpic">🎉</div><div class="stars">${starStr(stars)}</div><p><b>${g.ok} of ${n}</b> right</p>${p?polySays(pTxt(p)):''}
+    <button class="btn pri wide" id="kAgain">Play again</button><button class="btn wide" data-back="kids" style="margin-top:10px">More picture games</button></div>`;
+    wireBack(el);$('#kAgain').onclick=()=>startKids(g.set.id,g.lv);return;
+  }
+  const q=g.qs[g.i],it=q.it,lvName=KLV.find(x=>x[0]===g.lv);
+  let body='';
+  if(g.lv==='l1'||g.lv==='l3'){
+    const prompt=g.lv==='l1'
+      ?`<div class="lbl">Listen and tap the picture</div><button class="spk" style="width:84px;height:84px;margin:12px auto;display:grid" data-say="${esc(it.t)}" aria-label="Listen again">${SPK}</button>`
+      :`<div class="lbl">Read and tap the picture</div><div class="say-word" dir="auto">${esc(it.t)}</div>${it.tr?`<div class="tr" style="text-align:center">${esc(it.tr)}</div>`:''}`;
+    const reveal=g.state!=='ask'?`<div style="text-align:center;margin-top:10px"><div class="say-word" dir="auto" style="font-size:26px">${esc(it.t)}</div>${enLine(it)}${it.en!==it.b&&tg()!=='en'?`<div class="small mut">${esc(it.b)}</div>`:''}</div>`:'';
+    body=`${prompt}<div class="pics">${q.opts.map((o,j)=>`<button class="pic${g.state!=='ask'&&o===it?' good':''}" data-o="${j}" aria-label="Picture ${j+1}">${o.pic}</button>`).join('')}</div>${reveal}`;
+  }else{
+    const said=g.state!=='ask';
+    body=`<div class="lbl">Say what you see</div><div class="bigpic">${it.pic}</div>
+    ${said?`<div style="text-align:center"><div class="say-word" dir="auto">${esc(it.t)}</div>${enLine(it)}${g.heard?`<div class="small mut">Poly heard: “${esc(g.heard)}”</div>`:''}</div>`:''}
+    <div class="row" style="justify-content:center;margin-top:12px">
+      ${!said&&canHear()?`<button class="mic" id="kMic" aria-label="Say it">🎤</button>`:''}
+      ${!said?`<button class="btn" id="kSelf">I said it ✓</button><button class="btn" id="kHelp">💡 Help</button>`:`<button class="spk" data-say="${esc(it.t)}" aria-label="Listen">${SPK}</button>`}
+    </div>`;
+  }
+  const fb=g.state==='good'?polySays(pTxt(g.pr)||'👏'):g.state==='close'?polySays('Almost! Listen and say it once more next time.'):'';
+  el.innerHTML=`<div class="row" style="margin-bottom:10px">${backBtn('kids','Stop')}<span class="sp"></span><span class="lbl">${lvName[1]} ${g.i+1} of ${n}</span></div>
+  <div class="bar"><i style="width:${g.i/n*100}%"></i></div>
+  <div class="card stage kid">${body}${fb}${g.state!=='ask'?'<button class="btn pri wide" id="kNext" style="margin-top:14px">Next ▶</button>':''}</div>`;
+  wireBack(el);
+  el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{
+    if(g.state!=='ask')return;const o=q.opts[+b.dataset.o];
+    if(o===it){if(!g.missed)g.ok++;g.state='good';g.missed=false;g.pr=praise();setTimeout(()=>say(it.t,tg()),900);renderSpeak()}
+    else{g.missed=true;b.classList.add('bad');b.disabled=true;say(it.t,tg())}
+  });
+  const nx=$('#kNext');if(nx)nx.onclick=()=>{g.i++;g.state='ask';g.heard='';g.missed=false;renderSpeak();const nq=g.qs[g.i];if(nq&&g.lv==='l1')say(nq.it.t,tg())};
+  const mic=$('#kMic');if(mic)mic.onclick=async()=>{
+    if(srOn){srOn.stop();return}mic.classList.add('on');mic.textContent='👂';
+    try{const r=await hear(it.t,tg());g.heard=r.heard;if(r.score>=.6){g.ok++;g.state='good';g.pr=praise()}else if(r.heard){g.state='close';say(it.t,tg())}else{toast('Poly didn\'t hear anything. Try again.')}}
+    catch(e){micError(e)}renderSpeak();
+  };
+  const self=$('#kSelf');if(self)self.onclick=()=>{g.ok++;g.state='good';g.pr=null;say(it.t,tg());renderSpeak()};
+  const help=$('#kHelp');if(help)help.onclick=()=>{g.state='close';g.heard='';say(it.t,tg());renderSpeak()};
+}
+
+/* ---- Say it! ---- */
+function sayPool(){
+  const out=[];for(const s of KIDS)out.push(...kidItems(s));
+  for(const t of TOPICS){if(t.only||!['greet','quest'].includes(t.id))continue;out.push(...builtinItems(t).filter(i=>i.t.split(' ').length<=5))}
+  const seen=new Set();return out.filter(i=>{const k=fold(i.t);if(seen.has(k))return false;seen.add(k);return true});
+}
+function renderSayHub(el){
+  const pairs=PAIRS[tg()];
+  el.innerHTML=`<div class="row" style="margin-bottom:12px">${backBtn('hub')}<span class="sp"></span><h2 style="margin:0">🎯 Say it!</h2></div>
+  ${polySays('Listen to me, then say it. 🐢 makes me speak slowly. Get three stars on every word!')}
+  <div class="list" style="margin-top:14px">
+    <button class="topic hub" data-m="words"><span class="hico">🔤</span><span><b>Words</b><span class="small mut">8 everyday words</span></span></button>
+    <button class="topic hub" data-m="phr"><span class="hico">💬</span><span><b>Phrases</b><span class="small mut">8 short phrases you use every day</span></span></button>
+    ${pairs?`<button class="topic hub" data-m="pairs"><span class="hico">👂</span><span><b>Tricky sounds</b><span class="small mut">Words that sound almost the same, like ${esc(pairs[0][0])} / ${esc(pairs[0][1])}</span></span></button>`:''}
+  </div>`;
+  wireBack(el);
+  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>startSay(b.dataset.m));
+}
+function startSay(m){
+  let qs;
+  if(m==='pairs')qs=shuffle(PAIRS[tg()]).slice(0,6).map(p=>({pair:p,pick:Math.random()<.5?0:1}));
+  else{const pool=sayPool().filter(i=>m==='phr'?i.t.includes(' '):!i.t.includes(' '));qs=shuffle(pool).slice(0,8).map(it=>({it}))}
+  if(!qs.length){toast('Not enough words for this yet.');return}
+  SP={v:'splay',m,qs,i:0,stars:0,state:'ask'};renderSpeak();window.scrollTo(0,0);
+  if(m==='pairs')setTimeout(()=>say(qs[0].pair[qs[0].pick],tg(),),300);
+}
+let recSay=null;
+async function recordMe(){
+  if(recSay){recSay.mr.stop();return}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const mr=new MediaRecorder(st);const ch=[];
+    mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+    mr.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(recSay?.to);recSay=null;SP.mine=new Blob(ch,{type:mr.mimeType||'audio/mp4'});SP.state='rec';renderSpeak();playBlob(SP.mine)};
+    mr.start();recSay={mr,to:setTimeout(()=>{if(mr.state==='recording')mr.stop()},5000)};renderSpeak();
+  }catch(e){toast('Could not use the microphone. Allow it for this app in your phone settings.')}
+}
+function renderSayPlay(el){
+  const g=SP,n=g.qs.length;
+  if(g.i>=n){
+    const avg=Math.round(g.stars/n),p=praise();activity(Math.max(3,g.stars));
+    el.innerHTML=`<div class="card stage" style="text-align:center"><div class="bigpic">🏆</div><div class="stars">${starStr(Math.max(1,Math.min(3,avg)))}</div><p><b>${g.stars}</b> stars in this round</p>${p?polySays(pTxt(p)):''}
+    <button class="btn pri wide" id="sAgain">Another round</button><button class="btn wide" data-back="say" style="margin-top:10px">Back to Say it!</button></div>`;
+    wireBack(el);$('#sAgain').onclick=()=>startSay(g.m);return;
+  }
+  const q=g.qs[g.i];let body;
+  const micRow=(text,id)=>`<div class="row" style="justify-content:center;margin-top:14px">
+      <button class="spk" data-say="${esc(text)}" aria-label="Listen">${SPK}</button>
+      <button class="btn" data-say="${esc(text)}" data-slow="1" aria-label="Listen slowly">🐢</button>
+      ${canHear()?`<button class="mic${srOn&&g.micFor===id?' on':''}" data-mic="${id}" aria-label="Say it">🎤</button>`:(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia?`<button class="mic${recSay?' on':''}" id="sRec" aria-label="Record yourself">${recSay?'⏹':'🎙️'}</button>`:'')}
+    </div>`;
+  if(g.m==='pairs'){
+    const[a,b]=q.pair,ans=q.pair[q.pick];
+    body=g.state==='ask'
+      ?`<div class="lbl">Which word did Poly say?</div><button class="spk" style="width:84px;height:84px;margin:12px auto;display:grid" data-say="${esc(ans)}" aria-label="Listen again">${SPK}</button>
+        <div class="pics two">${[a,b].map((w,j)=>`<button class="pic word" data-p="${j}">${esc(w)}</button>`).join('')}</div>`
+      :`<div class="lbl">${g.state==='good'?'Yes! It was':'It was'} <b>${esc(ans)}</b>. Now say both words:</div>
+        ${[a,b].map((w,j)=>`<div class="pairw"><div class="say-word" style="font-size:28px">${esc(w)}</div>${micRow(w,'p'+j)}${g.res?.['p'+j]?`<div class="stars" style="font-size:22px">${starStr(g.res['p'+j].n)}</div><div class="small mut" style="text-align:center">Poly heard: “${esc(g.res['p'+j].heard)}”</div>`:''}</div>`).join('')}`;
+  }else{
+    const it=q.it,r=g.res?.w;
+    body=`<div class="lbl">Listen, then say it</div><div class="say-word" dir="auto">${esc(it.t)}</div>${enLine(it)}${tg()!=='he'&&tg()!=='el'&&it.b&&it.b!==it.t?`<div class="small mut" style="text-align:center">${esc(it.b)}</div>`:''}
+      ${micRow(it.t,'w')}
+      ${r?`<div class="stars">${starStr(r.n)}</div><div class="small mut" style="text-align:center">${r.heard?`Poly heard: “${esc(r.heard)}”`:''} ${r.n===3?'Perfect!':r.n===2?'Almost! Try once more.':'Listen with 🐢 and try again.'}</div>`:''}
+      ${g.state==='rec'?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-say="${esc(it.t)}">🦜 Poly</button><button class="btn" id="sMine">▶ You</button></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" data-rate="3">😊 Same!</button><button class="btn" data-rate="2">🙂 Close</button><button class="btn" data-rate="1">🔁 Again</button></div>`:''}
+      ${g.state!=='rec'&&!r?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-rate="3">I said it ✓</button></div>`:''}`;
+  }
+  const done=g.m==='pairs'?g.state!=='ask':!!g.res?.w;
+  el.innerHTML=`<div class="row" style="margin-bottom:10px">${backBtn('say','Stop')}<span class="sp"></span><span class="lbl">${g.i+1} of ${n}</span></div>
+    <div class="bar"><i style="width:${g.i/n*100}%"></i></div>
+    <div class="card stage kid">${body}${done?'<button class="btn pri wide" id="sNext" style="margin-top:14px">Next ▶</button>':''}</div>`;
+  wireBack(el);
+  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.p===q.pick;if(ok){g.stars+=1;g.pr=praise()}g.state=ok?'good':'miss';g.res={};renderSpeak()});
+  el.querySelectorAll('[data-mic]').forEach(b=>b.onclick=async()=>{
+    if(srOn){srOn.stop();return}const id=b.dataset.mic;const text=g.m==='pairs'?q.pair[+id.slice(1)]:q.it.t;g.micFor=id;b.classList.add('on');b.textContent='👂';
+    try{const r=await hear(text,tg());if(!r.heard){toast('Poly didn\'t hear anything. Try again.')}else{const nS=starsOf(r.score);g.res={...g.res,[id]:{n:nS,heard:r.heard}};if(nS===3){praise()}if(g.m!=='pairs')g.best=Math.max(g.best||0,nS)}}
+    catch(e){micError(e)}renderSpeak();
+  });
+  const sr=$('#sRec');if(sr)sr.onclick=recordMe;
+  const sm=$('#sMine');if(sm)sm.onclick=()=>SP.mine&&playBlob(SP.mine);
+  el.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{const nS=+b.dataset.rate;g.res={...g.res,w:{n:nS,heard:''}};g.best=Math.max(g.best||0,nS);g.state='ask';if(nS===3)praise();renderSpeak()});
+  const nx=$('#sNext');if(nx)nx.onclick=()=>{if(g.m!=='pairs')g.stars+=g.best||0;else g.stars+=Object.values(g.res||{}).reduce((a,x)=>a+(x.n===3?1:0),0);g.i++;g.state='ask';g.res=null;g.best=0;g.mine=null;renderSpeak();const nq=g.qs[g.i];if(nq&&g.m==='pairs')say(nq.pair[nq.pick],tg(),)};
+}
+
+/* ---- Talk with me ---- */
+const talkLangs=()=>['es','en'].includes(tg());
+const tCol=()=>tg()==='es'?2:1,bCol=()=>bs()==='es'?2:1;
+function renderTalkHub(el){
+  const st=talkStore();
+  el.innerHTML=`<div class="row" style="margin-bottom:12px">${backBtn('hub')}<span class="sp"></span><h2 style="margin:0">🗣️ Talk with me</h2></div>
+  ${talkLangs()?polySays('My friends will talk to you. When you see <b>Your turn</b>, say the line out loud. ___ means: say your own word, like your name.'):polySays(`Conversations are ready for Spanish and English so far. ${ONLINE?'Try the Tutor tab: ask it to role-play with you.':'In the online version, the Tutor can role-play with you in any language.'}`)}
+  ${talkLangs()?`<div class="list" style="margin-top:14px">${TALK.map(s=>{const c=CHARS[s.who];return`<button class="topic hub" data-s="${s.id}"><span class="hico" style="background:${c.color}22">${c.emoji}</span><span style="flex:1"><b>${s.e} ${esc(s.t)}</b><span class="small mut">with ${esc(c.name)}, ${esc(c.role)} · ${s.l.length} lines</span></span><span class="st">${starStr(st[s.id]||0)}</span></button>`}).join('')}</div>
+  <label class="chk" style="margin-top:12px"><input type="checkbox" id="tTr" ${S.talkHide?'':'checked'}> Show the translation</label>`:''}`;
+  wireBack(el);
+  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>startTalk(b.dataset.s));
+  const tt=$('#tTr');if(tt)tt.onchange=e=>{S.talkHide=!e.target.checked;saveLocal()};
+}
+function startTalk(id){
+  const sc=TALK.find(s=>s.id===id);SP={v:'tplay',sc,i:0,log:[],scores:[]};advanceTalk();window.scrollTo(0,0);
+}
+function advanceTalk(){
+  const g=SP,sc=g.sc;
+  while(g.i<sc.l.length&&sc.l[g.i][0]==='them'){const ln=sc.l[g.i];g.log.push(ln);g.i++;const c=CHARS[sc.who];setTimeout(()=>say(ln[tCol()],tg(),{pitch:c.pitch}),250)}
+  renderSpeak();
+  setTimeout(()=>{const t=$('#talkEnd');if(t)t.scrollIntoView({behavior:'smooth',block:'end'})},50);
+}
+function renderTalkPlay(el){
+  const g=SP,sc=g.sc,c=CHARS[sc.who],tc=tCol(),bc=bCol(),showTr=!S.talkHide;
+  const line=(ln)=>{const me=ln[0]==='you';const txt=me&&ln.said?ln.said:ln[tc];return`<div class="chatline${me?' me':''}"><div class="av" style="background:${me?'var(--acc)':c.color}22">${me?'🙂':c.emoji}</div><div class="bub"><div dir="auto">${esc(txt)} ${me?'':`<button class="spk sm" data-say="${esc(ln[tc])}" data-p="${c.pitch}" aria-label="Listen">${SPK}</button>`}</div>${showTr?`<small>${esc(ln[bc])}</small>`:''}${ln[3]?`<small class="note">💡 ${esc(ln[3])}</small>`:''}</div></div>`};
+  let turn='';
+  if(g.i<sc.l.length){
+    const ln=sc.l[g.i],r=g.res;
+    turn=`<div class="turn"><div class="lbl">Your turn 🎤</div><div class="say-word" dir="auto" style="font-size:24px;text-align:left">${esc(ln[tc])}</div>${showTr?`<div class="small mut">${esc(ln[bc])}</div>`:''}${ln[3]?`<div class="small note">💡 ${esc(ln[3])}</div>`:''}
+      <div class="row" style="margin-top:10px">
+        <button class="spk" data-say="${esc(ln[tc].replace('___','…'))}" aria-label="Hear it">${SPK}</button>
+        <button class="btn" data-say="${esc(ln[tc].replace('___','…'))}" data-slow="1" aria-label="Hear it slowly">🐢</button>
+        ${canHear()?`<button class="mic${srOn?' on':''}" id="tMic" aria-label="Say it">${srOn?'👂':'🎤'}</button>`:''}
+        <button class="btn" id="tSelf">I said it ✓</button>
+      </div>
+      ${r?`<div class="small" style="margin-top:8px">${starStr(r.n)} ${r.heard?`Poly heard: “${esc(r.heard)}”`:''} ${r.n<2?'Try once more, or tap "I said it".':''}</div>`:''}</div>`;
+  }else{
+    const stars=g.scores.length?Math.round(g.scores.reduce((a,b)=>a+b,0)/g.scores.length):3,st=talkStore();
+    if(!g.saved){g.saved=true;st[sc.id]=Math.max(stars,st[sc.id]||0);activity(stars*4);S.updated=Date.now();mark('settings');g.pr=praise()}
+    turn=`<div class="card" style="text-align:center;margin-top:14px"><div class="bigpic" style="font-size:64px">🎉</div><div class="stars">${starStr(stars)}</div><p><b>Conversation complete!</b></p>${g.pr?polySays(pTxt(g.pr)):''}
+      <button class="btn pri wide" id="tAgain">Talk again</button>
+      ${ONLINE&&sample?`<button class="btn wide" id="tMore" style="margin-top:10px">Keep talking with the tutor</button>`:''}
+      <button class="btn wide" data-back="talk" style="margin-top:10px">More conversations</button></div>`;
+  }
+  el.innerHTML=`<div class="row" style="margin-bottom:10px">${backBtn('talk','Stop')}<span class="sp"></span><span class="lbl">${sc.e} ${esc(sc.t)}</span></div>
+    <div class="card stage talk"><div class="poly" style="margin-bottom:8px"><div class="av" style="background:${c.color}22">${c.emoji}</div><div><b>${esc(c.name)}</b><div class="small mut">${esc(c.role)}</div></div></div>
+    ${g.log.map(line).join('')}${turn}<div id="talkEnd"></div></div>`;
+  wireBack(el);
+  const ok=(n,heard)=>{const ln=[...sc.l[g.i]];ln.said=heard&&n>=2?heard:'';g.log.push(ln);g.scores.push(n);g.i++;g.res=null;if(n===3)praise();advanceTalk()};
+  const mic=$('#tMic');if(mic)mic.onclick=async()=>{
+    if(srOn){srOn.stop();return}mic.classList.add('on');mic.textContent='👂';
+    const exp=sc.l[g.i][tc];
+    try{const r=await hear(exp,tg());if(!r.heard){toast('Poly didn\'t hear anything. Try again.');renderSpeak();return}const n=starsOf(r.score);if(n>=2)return ok(n,r.heard);g.res={n,heard:r.heard};}
+    catch(e){micError(e)}renderSpeak();
+  };
+  const self=$('#tSelf');if(self)self.onclick=()=>ok(g.res?.n>=2?g.res.n:3,'');
+  const ag=$('#tAgain');if(ag)ag.onclick=()=>startTalk(sc.id);
+  const more=$('#tMore');if(more)more.onclick=()=>{const t=lang(tg()).en;go('tutor');send(`Let's role-play a very simple conversation for a beginner: "${sc.t}". You are ${c.name}, ${c.role}. Speak only ${t}, one short sentence at a time, then wait for my answer. If I make a mistake, gently show me the correct way.`)};
+}
+
 /* ---------- nav ---------- */
 function go(v){
   S.tab=v;saveLocal();
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===v));
-  if(v==='quiz')renderQuiz();if(v==='idioms')renderIdioms();if(v==='tutor')renderTutor();
+  if(v==='quiz')renderQuiz();if(v==='idioms')renderIdioms();if(v==='tutor')renderTutor();if(v==='speak')renderSpeak();
   window.scrollTo(0,0);
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
@@ -1318,7 +1703,7 @@ function renderSettings(){
   $('#setBody').querySelectorAll('[data-test]').forEach(x=>x.onclick=()=>say(sample2(x.dataset.test),x.dataset.test));
   const cv=$('#cv');if(cv){cv.checked=!!S.claudeVoice;cv.onchange=e=>{S.claudeVoice=e.target.checked;chg()}}
   $('#cpy').onclick=()=>{
-    const json=JSON.stringify({v:1,S:{xp:S.xp,streak:S.streak,lastDay:S.lastDay,goal:S.goal,custom:S.custom,base:S.base,target:S.target},P,D});
+    const json=JSON.stringify({v:1,S:{xp:S.xp,streak:S.streak,lastDay:S.lastDay,goal:S.goal,custom:S.custom,base:S.base,target:S.target,kids:S.kids,talk:S.talk},P,D});
     const code='PG1:'+btoa(unescape(encodeURIComponent(json)));
     $('#code').value=code;
     const done=()=>{$('#codeMsg').textContent='Copied. Open the other version, tap the gear, paste it and tap Restore.'};
@@ -1332,6 +1717,7 @@ function renderSettings(){
       for(const[k,d]of Object.entries(j.D||{}))if(!D[k]){D[k]=d;dirty.add('deck-'+k)}
       const r=j.S||{};S.xp=Math.max(S.xp||0,r.xp||0);if((r.lastDay||0)>=(S.lastDay||0)){S.streak=Math.max(S.streak||0,r.streak||0);S.lastDay=r.lastDay||S.lastDay}
       for(const c of r.custom||[])if(!S.custom.some(x=>x.id===c.id))S.custom.push(c);
+      for(const k of ['kids','talk']){const src=r[k]||{};S[k]=S[k]||{};for(const[l,v]of Object.entries(src)){const d=S[k][l]||(S[k][l]={});for(const[id,x]of Object.entries(v))d[id]=typeof x==='number'?Math.max(x,d[id]||0):Object.fromEntries([...new Set([...Object.keys(x),...Object.keys(d[id]||{})])].map(q=>[q,Math.max(x[q]||0,(d[id]||{})[q]||0)]))}}
       S.updated=Date.now();mark('settings');
       $('#codeMsg').textContent=`Restored. ${n} cards updated.`;$('#code').value='';renderAll(false);
     }catch(e){$('#codeMsg').textContent='That code did not work. Copy it again from the other app.'}
@@ -1346,6 +1732,7 @@ function renderAll(restart){
   if(restart||!ses){if(sources().length)startSession('mix');else{ses=null;renderStage()}}
   renderTopics();
   if(S.tab==='idioms')renderIdioms();if(S.tab==='quiz')renderQuiz();if(S.tab==='tutor')renderTutor();
+  if(typeof SP!=='undefined'){SP={v:({kplay:'kids',splay:'say',tplay:'talk'})[SP.v]||SP.v};if(S.tab==='speak')renderSpeak()}
 }
 renderAll(true);go(S.tab||'learn');
 if(window.claude?.use){
