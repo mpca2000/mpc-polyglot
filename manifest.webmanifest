@@ -1,7 +1,11 @@
 {
+  "id": "./",
   "name": "MPC Polyglot",
   "short_name": "Polyglot",
   "description": "AMPB Scientific Research Institute · MPC Polyglot. Learn languages and idioms a few minutes a day: flashcards, quizzes and pronunciation, even offline.",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["education"],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

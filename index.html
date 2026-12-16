@@ -51,6 +51,7 @@ textarea{resize:vertical;min-height:70px}
 .lbl{font-size:13px;font-weight:700;color:var(--mut)}
 .big{font-size:clamp(32px,9vw,46px);font-weight:700;overflow-wrap:anywhere}
 .tr{font-size:17px;color:var(--mut);margin-top:6px}
+[hidden]{display:none!important}
 .install{display:flex;gap:12px;align-items:center;border-color:var(--acc)}.install img{width:44px;height:44px;border-radius:12px;flex:0 0 auto}.install .x{background:none;border:0;font-size:22px;line-height:1;padding:4px 8px;color:var(--mut)}
 .grp{font-family:Rubik,sans-serif;font-weight:700;font-size:19px;margin:18px 2px 2px}
 .oen{display:block;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}
@@ -1304,7 +1305,8 @@ function renderSettings(){
   <textarea id="code" rows="3" placeholder="Paste a progress code here" style="margin-top:10px"></textarea>
   <button type="button" class="btn wide" id="rst" style="margin-top:8px">Restore from code</button>
   <p class="small" id="codeMsg"></p>
-  ${ONLINE?(OFFLINE_URL?`<p class="small">Offline app: <a href="${OFFLINE_URL}">${OFFLINE_URL}</a></p>`:''):`<p class="small">Online version with the AI tutor: <a href="${ONLINE_URL}">open it</a></p>`}`;
+  ${ONLINE?(OFFLINE_URL?`<p class="small">Offline app: <a href="${OFFLINE_URL}">${OFFLINE_URL}</a></p>`:''):`<p class="small">Online version with the AI tutor: <a href="${ONLINE_URL}">open it</a></p>`}
+  <p class="small mut">AMPB Scientific Research Institute · MPC Polyglot · <a href="${OFFLINE_URL}privacy.html">Privacy policy</a></p>`;
   const ib=$('#instBtn2');if(ib)ib.onclick=()=>{$('#setDlg').hidden=true;doInstall()};
   $('#goalSel').value=S.goal||10;$('#rate').value=S.rate||.9;$('#rateV').textContent=(S.rate||.9)+'×';
   const vt=$('#vT'),vb=$('#vB');if(vt)vt.value=S.voice?.[t]||'';if(vb)vb.value=S.voice?.[b]||'';
