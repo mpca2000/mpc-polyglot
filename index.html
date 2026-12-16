@@ -51,6 +51,7 @@ textarea{resize:vertical;min-height:70px}
 .lbl{font-size:13px;font-weight:700;color:var(--mut)}
 .big{font-size:clamp(32px,9vw,46px);font-weight:700;overflow-wrap:anywhere}
 .tr{font-size:17px;color:var(--mut);margin-top:6px}
+.install{display:flex;gap:12px;align-items:center;border-color:var(--acc)}.install img{width:44px;height:44px;border-radius:12px;flex:0 0 auto}.install .x{background:none;border:0;font-size:22px;line-height:1;padding:4px 8px;color:var(--mut)}
 .grp{font-family:Rubik,sans-serif;font-weight:700;font-size:19px;margin:18px 2px 2px}
 .oen{display:block;font-size:14px;font-weight:500;opacity:.75;margin-top:2px}
 .en{font-size:19px;font-weight:600;margin-top:8px}.en .lbl{margin-right:6px}
@@ -136,6 +137,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
 
 <main>
 <section class="view" id="v-learn">
+  <div class="card install" id="installBar" hidden></div>
   <div class="card routine" id="routine"></div>
   <div class="card stage" id="stage"></div>
   <h2>Lessons</h2>
@@ -633,6 +635,136 @@ Keep it in the fridge.|Guárdelo en la nevera.
 Don't self-medicate.|No se automedique.`)
 ].map(t=>({...t,only:['es','en'],group:'med'}));
 TOPICS.push(...MED);
+const AIR=[
+T('air1','Check-in counter',`
+Good morning, may I see your passport?|Buenos días, ¿me permite su pasaporte?
+Where are you flying to today?|¿Para dónde viaja hoy?
+Do you have your booking code?|¿Tiene el código de reserva?
+How many bags are you checking?|¿Cuántas maletas va a documentar?
+Please put your bag on the scale.|Por favor, ponga la maleta en la báscula.
+The maximum weight is 23 kilos.|El peso máximo es de 23 kilos.
+Your bag is overweight.|Su maleta tiene sobrepeso.
+There is an extra charge.|Hay un cobro adicional.
+Is this your carry-on?|¿Este es su equipaje de mano?
+Did you pack your bags yourself?|¿Usted mismo empacó sus maletas?
+Are you carrying any batteries or lighters?|¿Lleva baterías o encendedores?
+Do you have a visa for this destination?|¿Tiene visa para este destino?
+Window or aisle?|¿Ventana o pasillo?
+Here is your boarding pass.|Aquí tiene su pasabordo.
+Boarding starts at 9:30.|El abordaje empieza a las 9:30.
+Your gate is number 12.|Su puerta de abordaje es la 12.
+Please be at the gate 30 minutes before.|Por favor, esté en la puerta 30 minutos antes.
+Your flight is delayed.|Su vuelo está retrasado.
+Your flight has been cancelled.|Su vuelo fue cancelado.
+Have a good flight!|¡Que tenga buen vuelo!`),
+T('air2','Security checkpoint',`
+Please have your boarding pass ready.|Por favor, tenga listo su pasabordo.
+Put your bags on the belt.|Ponga sus maletas en la banda.
+Put your laptop in a separate tray.|Ponga el portátil en una bandeja aparte.
+Take out any liquids.|Saque los líquidos.
+Liquids must be 100 ml or less.|Los líquidos deben ser de máximo 100 ml.
+Take off your belt and jacket, please.|Quítese la correa y la chaqueta, por favor.
+Empty your pockets.|Vacíe los bolsillos.
+Do you have any metal objects?|¿Tiene objetos metálicos?
+Walk through, please.|Pase, por favor.
+Raise your arms.|Levante los brazos.
+Step to the side, please.|Hágase a un lado, por favor.
+I need to check your bag.|Necesito revisar su maleta.
+Is this your bag?|¿Esta maleta es suya?
+You can't take this on board.|No puede llevar esto a bordo.
+You can put it in your checked luggage.|Lo puede llevar en el equipaje de bodega.
+Sharp objects are not allowed.|No se permiten objetos cortopunzantes.
+This is a random check.|Es una revisión aleatoria.
+Thank you for your patience.|Gracias por su paciencia.
+You can collect your things now.|Ya puede recoger sus cosas.
+Don't forget your belongings.|No olvide sus pertenencias.`),
+T('air3','Boarding gate',`
+Boarding will begin shortly.|El abordaje comenzará en unos minutos.
+We now invite group 1 to board.|Invitamos a abordar al grupo 1.
+Passengers with small children may board first.|Los pasajeros con niños pequeños pueden abordar primero.
+Please have your passport and boarding pass ready.|Por favor, tenga listos su pasaporte y su pasabordo.
+Final call for flight 245 to Miami.|Último llamado para el vuelo 245 con destino a Miami.
+Please form a line here.|Por favor, hagan la fila aquí.
+Please wait until your group is called.|Por favor, espere a que llamen a su grupo.
+The gate has changed.|Hubo cambio de puerta.
+The flight is delayed one hour.|El vuelo tiene un retraso de una hora.
+We apologize for the inconvenience.|Disculpe las molestias.
+The flight is full.|El vuelo está lleno.
+Your bag is too big for the cabin.|Su maleta es muy grande para la cabina.
+We need to send your bag to the hold.|Tenemos que enviar su maleta a bodega.
+You will pick it up at your destination.|La recoge en su destino.
+We changed your seat.|Le cambiamos el asiento.
+Are you travelling alone?|¿Viaja solo?
+Is anyone travelling with you?|¿Viaja con alguien?
+The gate is now closed.|La puerta ya está cerrada.
+The plane is ready for boarding.|El avión está listo para el abordaje.
+Enjoy your flight.|Feliz vuelo.`),
+T('air4','Immigration and customs',`
+Next, please.|Siguiente, por favor.
+What is the purpose of your trip?|¿Cuál es el motivo de su viaje?
+Business or tourism?|¿Negocios o turismo?
+How long will you stay?|¿Cuánto tiempo se va a quedar?
+Where will you be staying?|¿Dónde se va a hospedar?
+Do you have a return ticket?|¿Tiene tiquete de regreso?
+Please look at the camera.|Por favor, mire a la cámara.
+Put your finger on the scanner.|Ponga el dedo en el lector.
+Please take off your cap and glasses.|Quítese la gorra y las gafas, por favor.
+Welcome to Colombia.|Bienvenido a Colombia.
+Do you have anything to declare?|¿Tiene algo que declarar?
+Are you carrying more than 10,000 dollars?|¿Trae más de 10.000 dólares?
+Are you bringing any food, plants or animals?|¿Trae alimentos, plantas o animales?
+Please fill out this form.|Por favor, llene este formulario.
+Put your bags through the scanner.|Pase las maletas por el escáner.
+Please open your suitcase.|Por favor, abra la maleta.
+immigration|migración
+passport control|control migratorio
+customs (DIAN)|aduana (DIAN)
+entry stamp|sello de entrada`),
+T('air5','Baggage claim',`
+baggage claim|recogida de equipaje
+baggage carousel|banda de equipaje
+luggage cart|carrito para el equipaje
+Your bags will come out on carousel 4.|Sus maletas salen por la banda 4.
+Can you describe your bag?|¿Me puede describir la maleta?
+What color is it?|¿De qué color es?
+Is it hard or soft?|¿Es rígida o blanda?
+Do you have your baggage tag?|¿Tiene el comprobante de equipaje?
+Your bag didn't arrive on this flight.|Su maleta no llegó en este vuelo.
+It will arrive on the next flight.|Llega en el próximo vuelo.
+We will deliver it to your hotel.|Se la llevamos a su hotel.
+Please fill out this report.|Por favor, llene este reporte.
+This is your claim number.|Este es su número de reclamo.
+We will call you when it arrives.|Lo llamamos cuando llegue.
+Your bag is damaged.|Su maleta está dañada.
+lost and found|objetos perdidos
+oversized baggage|equipaje sobredimensionado
+fragile|frágil
+Please check that it is your bag.|Por favor, verifique que sea su maleta.
+I'm very sorry for the trouble.|Lamento mucho el inconveniente.`),
+T('air6','Helping travelers',`
+How can I help you?|¿En qué le puedo ayudar?
+Do you need help?|¿Necesita ayuda?
+One moment, please.|Un momento, por favor.
+Please wait here.|Por favor, espere aquí.
+Go straight ahead.|Siga derecho.
+Turn left.|Gire a la izquierda.
+Turn right.|Gire a la derecha.
+It's on the second floor.|Queda en el segundo piso.
+The restrooms are over there.|Los baños quedan por allá.
+international terminal|terminal internacional
+domestic flights|vuelos nacionales
+connecting flight|vuelo de conexión
+Do you have a connection?|¿Tiene conexión?
+You need to go through security again.|Tiene que pasar otra vez por seguridad.
+Do you need a wheelchair?|¿Necesita silla de ruedas?
+Someone will come to help you.|Alguien viene a ayudarle.
+The taxi line is outside.|La fila de taxis está afuera.
+Do you speak Spanish?|¿Habla español?
+I'll call a colleague who speaks your language.|Voy a llamar a un compañero que hable su idioma.
+Enjoy your stay!|¡Que disfrute su estadía!`)
+].map(t=>({...t,only:['es','en'],group:'air'}));
+TOPICS.push(...AIR);
+const GROUPS={med:t=>`🩺 Medical ${t==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}`,air:t=>`✈️ Airport work · ${t==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}<div class="small mut" style="font-weight:400">What staff say to travelers</div>`};
 const I=s=>s.trim().split('\n').map(r=>{const[t,tr,lit,b]=r.split('|').map(x=>x.trim());return{t,tr,lit,b}});
 const IDIOMS={
 en:I(`
@@ -935,7 +1067,7 @@ function renderTopics(){
   const all=src.flatMap(s=>s.items);const due=all.filter(i=>p[i.id]&&p[i.id].d<=d).length;
   let h='';
   if(all.length)h+=`<button class="topic" data-k="mix"><div class="row"><b>Daily practice</b><span class="sp"></span><span class="small mut">${due} due · ${known(all)}/${all.length} known</span></div><div class="bar"><i style="width:${all.length?known(all)/all.length*100:0}%"></i></div></button>`;
-  h+=src.map((s,j)=>{const k=known(s.items);return(s.group==='med'&&src[j-1]?.group!=='med'?`<div class="grp">🩺 Medical ${tg()==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}</div>`:'')+`<button class="topic" data-k="${esc(s.key)}"><div class="row"><b dir="auto">${esc(s.name)}</b><span class="sp"></span><span class="small mut">${k}/${s.items.length}</span></div><div class="bar"><i style="width:${k/s.items.length*100}%"></i></div></button>`}).join('');
+  h+=src.map((s,j)=>{const k=known(s.items);return(s.group&&src[j-1]?.group!==s.group?`<div class="grp">${GROUPS[s.group](tg())}</div>`:'')+`<button class="topic" data-k="${esc(s.key)}"><div class="row"><b dir="auto">${esc(s.name)}</b><span class="sp"></span><span class="small mut">${k}/${s.items.length}</span></div><div class="bar"><i style="width:${k/s.items.length*100}%"></i></div></button>`}).join('');
   if(!src.length)h=`<div class="card" style="margin:0"><b>No lessons for ${esc(lbl(lang(tg())))} yet</b><p class="mut" style="margin-bottom:12px">Ask your tutor to make the first one: greetings, numbers, food, anything.</p><button class="btn pri" id="toTutor">Create a lesson</button></div>`;
   $('#topics').innerHTML=h;
   $('#topics').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{startSession(b.dataset.k);window.scrollTo({top:0,behavior:'smooth'})});
@@ -1131,6 +1263,26 @@ function voiceOpts(lid){
   return'<option value="">Automatic (best available)</option>'+vs.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} · ${esc(v.lang)}</option>`).join('');
 }
 function sample2(lid){const r=TOPICS[0].rows,c=COL[lid];return c==null?'':r[1][c]+'. '+TOPICS.find(t=>t.id==='col').rows[0][c]}
+let installEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstallBar()});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstallBar();toast('Polyglot is installed. Open it from your Home Screen.')});
+async function doInstall(){if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null;renderInstallBar()}
+function installSteps(){
+  if(ONLINE)return`To install Polyglot as an app on your phone, open the offline app: <a href="${OFFLINE_URL}">${OFFLINE_URL.replace('https://','')}</a>, then come back here to this menu.`;
+  if(isStandalone())return'✓ Polyglot is installed as an app on this phone.';
+  if(isIOS())return'<b>iPhone:</b> in <b>Safari</b>, tap <b>Share</b> (the square with an arrow ↑), scroll down, tap <b>Add to Home Screen</b>, then <b>Add</b>.';
+  return installEvt?'Tap <b>Install app</b> below.':'<b>Android:</b> in <b>Chrome</b>, tap <b>⋮</b> (top right) › <b>Install app</b> (or <b>Add to Home screen</b> › <b>Install</b>).';
+}
+function renderInstallBar(){
+  const el=$('#installBar');if(!el)return;
+  const show=!ONLINE&&!isStandalone()&&localStorage.getItem('polyglot:noInstallBar')!=='1'&&(installEvt||isIOS());
+  el.hidden=!show;if(!show)return;
+  el.innerHTML=`<img src="icon-192.png" alt=""><div style="flex:1"><b>Install Polyglot as an app</b><div class="small mut">${installEvt?'One tap. It opens full screen and works offline.':'Safari: Share ↑ › Add to Home Screen'}</div></div>${installEvt?'<button class="btn pri" id="instBtn">Install</button>':''}<button class="x" id="instX" aria-label="Hide">×</button>`;
+  const b=$('#instBtn');if(b)b.onclick=doInstall;
+  $('#instX').onclick=()=>{localStorage.setItem('polyglot:noInstallBar','1');renderInstallBar()};
+}
 function renderSettings(){
   const t=tg(),b=bs(),Lt=lang(t),Lb=lang(b);
   const vrow=(id,L)=>COL[L.id]==null?'':`<label class="fld">Voice for ${esc(lbl(L))}<span class="row"><select id="${id}" style="flex:1">${voiceOpts(L.id)}</select><button type="button" class="spk sm" data-test="${L.id}" aria-label="Test voice">${SPK}</button></span></label>`;
@@ -1144,6 +1296,8 @@ function renderSettings(){
   <p style="margin:8px 0 0"><b>iPhone:</b> Settings › Accessibility › Spoken Content › Voices › <b>Hebrew</b> › Carmit (Enhanced) ⬇, then go back › <b>Greek</b> › Melina (Enhanced) ⬇.</p>
   <p style="margin:6px 0 0"><b>Android:</b> Settings › search “Text-to-speech” › Google (gear) › Install voice data › <b>עברית (Hebrew)</b> ⬇ and <b>Ελληνικά (Greek)</b> ⬇. Use Wi-Fi; each is a small download.</p>
   <p style="margin:6px 0 0">Then close and reopen Polyglot, and press the speaker to test.</p></div>
+  <h3>Install as an app</h3>
+  <p class="small" style="margin-top:4px" id="instSteps">${installSteps()}</p>${!ONLINE&&installEvt&&!isStandalone()?'<button type="button" class="btn pri wide" id="instBtn2">Install app</button>':''}
   <h3>Move your progress</h3>
   <p class="small mut" style="margin-top:4px">Switch between the online and offline app, or between your iPhone and Android: copy the code on one, paste it on the other.</p>
   <button type="button" class="btn wide" id="cpy">Copy my progress code</button>
@@ -1151,6 +1305,7 @@ function renderSettings(){
   <button type="button" class="btn wide" id="rst" style="margin-top:8px">Restore from code</button>
   <p class="small" id="codeMsg"></p>
   ${ONLINE?(OFFLINE_URL?`<p class="small">Offline app: <a href="${OFFLINE_URL}">${OFFLINE_URL}</a></p>`:''):`<p class="small">Online version with the AI tutor: <a href="${ONLINE_URL}">open it</a></p>`}`;
+  const ib=$('#instBtn2');if(ib)ib.onclick=()=>{$('#setDlg').hidden=true;doInstall()};
   $('#goalSel').value=S.goal||10;$('#rate').value=S.rate||.9;$('#rateV').textContent=(S.rate||.9)+'×';
   const vt=$('#vT'),vb=$('#vB');if(vt)vt.value=S.voice?.[t]||'';if(vb)vb.value=S.voice?.[b]||'';
   const chg=()=>{S.updated=Date.now();mark('settings')};
@@ -1196,7 +1351,7 @@ if(window.claude?.use){
   window.claude.use('sample').then(s=>{sample=s;if(S.tab==='tutor')renderTutor();if(S.tab==='idioms')renderIdioms()}).catch(()=>{});
   initSync();
 }else{
-  $('#sync').textContent='Saved on this phone · works offline';
+  $('#sync').textContent='Saved on this phone · works offline';renderInstallBar();
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(()=>{});try{navigator.storage?.persist?.()}catch(e){}}
 }
 }
