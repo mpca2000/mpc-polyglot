@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MPC Polyglot">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Rubik:wght@500;700&family=Noto+Sans:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffc83d,#1b1420);--card:light-dark(#fff,#2a2030);--ink:light-dark(#1b1420,#f6eee4);--mut:light-dark(#5d5263,#b9aebf);--acc:light-dark(#e3401a,#ff7a52);--edge:light-dark(#1b1420,#0c080f);--line:light-dark(#ece3d3,#3d3144);--soft:light-dark(#fff4d1,#342a3b);--ok:light-dark(#18824a,#4fd18a);--bad:light-dark(#c62828,#ff6b6b);--hl:light-dark(#ffc83d,#ffc83d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -65,6 +65,31 @@ textarea{resize:vertical;min-height:70px}
 .mic{width:72px;height:72px;border-radius:50%;border:3px solid var(--edge);background:var(--acc);color:#fff;font-size:30px;box-shadow:0 4px 0 var(--edge)}.mic.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 0 10px #ff7a5233}}
 .stars{font-size:32px;letter-spacing:4px;text-align:center;margin-top:8px}
+.nb{border-radius:18px;border:3px solid var(--edge);box-shadow:0 4px 0 var(--edge);padding:14px 14px 18px;background-color:light-dark(#ffd3dc,#3a2433);background-image:repeating-linear-gradient(180deg,transparent 0 33px,light-dark(#f2a7b8,#5a3a4d) 33px 34px)}
+.nbh{font-family:Caveat,'Segoe Print','Comic Sans MS',cursive;font-size:28px;font-weight:700;text-align:center;margin-bottom:6px;color:light-dark(#1b1420,#f6eee4)}
+.wrow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;opacity:.18;transition:opacity .3s}.wrow.on{opacity:1}
+.wst{font-size:34px;line-height:1;width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:50%;background:light-dark(#fff,#2a2030);border:2px solid var(--edge);transform:scale(.6)}.wrow.on .wst{animation:pop .45s ease-out forwards}
+@keyframes pop{60%{transform:scale(1.15)}to{transform:scale(1)}}
+.wtx{flex:1;min-width:0;text-align:start}.wrow .spk.sm{flex:none;align-self:center}
+.wl{position:relative;display:block;width:max-content;max-width:100%;font-family:Caveat,'Segoe Print','Comic Sans MS',cursive;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
+.wl.tg{font-size:clamp(28px,8vw,36px);color:light-dark(#1b1420,#f6eee4)}.wl.mn{font-size:clamp(24px,7vw,31px);color:light-dark(#d6332a,#ff8a7a)}
+.wl[dir=rtl]{font-family:'Noto Sans',sans-serif;font-size:clamp(22px,6.5vw,28px)}
+.wl .ink{display:inline-block;clip-path:inset(0 100% 0 0)}.wl[dir=rtl] .ink{clip-path:inset(0 0 0 100%)}
+.wl.go .ink{animation:wr var(--d) linear forwards}.wl.done .ink{clip-path:none}
+@keyframes wr{to{clip-path:inset(0 0 0 0)}}
+.wl .pen{position:absolute;bottom:0;left:0;font-size:30px;opacity:0;pointer-events:none;transform:translate(-15%,10%)}.wl[dir=rtl] .pen{left:auto;right:0}
+.wl.go .pen{opacity:1;animation:pn var(--d) linear forwards}.wl[dir=rtl].go .pen{animation-name:pnr}
+@keyframes pn{from{left:0}to{left:100%}}@keyframes pnr{from{right:0}to{right:100%}}
+.wx{opacity:0;transition:opacity .4s;margin:2px 0 4px;color:light-dark(#5d5263,#d9c8d4)}.wx.on{opacity:1}
+.reel{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;aspect-ratio:9/13;max-height:70vh;border-radius:22px;border:3px solid var(--edge);box-shadow:0 4px 0 var(--edge);overflow:hidden;padding:26px 16px 0;color:#fff;text-align:center;font:inherit}
+.rtxt{display:grid;gap:8px;justify-items:center}
+.rbig{font-family:Rubik,sans-serif;font-weight:700;font-size:clamp(30px,9vw,44px);line-height:1.1;text-shadow:0 3px 0 #000,0 0 12px #0008;-webkit-text-stroke:1px #000;animation:pop .4s ease-out}
+.rsub{font-family:Rubik,sans-serif;font-weight:700;font-size:clamp(26px,7.5vw,38px);line-height:1.1;color:#ffd84a;text-shadow:0 3px 0 #000,0 0 12px #0008;-webkit-text-stroke:1px #000;opacity:0;transform:scale(.7);transition:all .35s cubic-bezier(.3,1.6,.6,1)}.rsub.on{opacity:1;transform:none}
+.rtr{font-size:16px;font-weight:600;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 4px #000}
+.rcast{display:flex;justify-content:center;align-items:flex-end;gap:6px;line-height:1}.rchar{font-size:clamp(90px,30vw,140px);animation:bob 2.4s ease-in-out infinite}.rmood{font-size:clamp(50px,16vw,72px);margin-bottom:24px;animation:pop .5s ease-out}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.rpause{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;background:#0005}
+@media (prefers-reduced-motion:reduce){.wl.go .ink,.wl.go .pen,.rchar,.rbig,.rmood,.wrow.on .wst{animation-duration:.01s}}
 .kid{text-align:center}.kid .poly{text-align:left;margin-top:12px}
 .pairw{border-top:2px dashed var(--edge);padding-top:10px;margin-top:12px}
 .chatline{display:flex;gap:8px;margin:10px 0;align-items:flex-start}.chatline .av{width:40px;height:40px;font-size:24px}.chatline.me{flex-direction:row-reverse}.chatline.me .bub{border-radius:16px 4px 16px 16px;background:#ff7a5222}
@@ -1414,18 +1439,22 @@ function renderSpeak(){
   if(SP.v==='splay')return renderSayPlay(el);
   if(SP.v==='talk')return renderTalkHub(el);
   if(SP.v==='tplay')return renderTalkPlay(el);
+  if(SP.v==='write')return renderWriteHub(el);
+  if(SP.v==='wplay')return renderWritePlay(el);
+  if(SP.v==='vplay')return renderWatchPlay(el);
   const L=lang(tg());
   el.innerHTML=`${polySays(`<b>Hi! I'm Poly.</b> I'll help you learn ${esc(lbl(L))} the way children do: first listen, then repeat, then talk.`)}
   <div class="list" style="margin-top:16px">
     <button class="topic hub" data-go="kids"><span class="hico">🧒</span><span><b>Like a kid</b><span class="small mut">Pictures and sounds. No reading needed. Start here.</span></span></button>
     <button class="topic hub" data-go="say"><span class="hico">🎯</span><span><b>Say it!</b><span class="small mut">Listen, repeat, get stars. Tricky sounds too.</span></span></button>
     <button class="topic hub" data-go="talk"><span class="hico">🗣️</span><span><b>Talk with me</b><span class="small mut">Short real conversations. Your turn to answer.</span></span></button>
+    <button class="topic hub" data-go="write"><span class="hico">✍️</span><span><b>Phrases: Write it and Watch it</b><span class="small mut">Real everyday expressions, written in a notebook or played like a short video.</span></span></button>
   </div>
   <p class="small mut" style="margin-top:14px">${SR?'Tap 🎤 and speak: Poly listens and checks you. This uses your phone\'s speech service and needs internet.':'This phone can\'t check your voice here, so speak out loud and tap "I said it". You can still record yourself and compare.'}</p>`;
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{SP={v:b.dataset.go};renderSpeak();window.scrollTo(0,0)});
 }
 const backBtn=(to,label='Back')=>`<button class="btn" data-back="${to}">← ${label}</button>`;
-function wireBack(el){el.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{try{srOn?.abort()}catch(e){}SP={v:b.dataset.back};renderSpeak();window.scrollTo(0,0)})}
+function wireBack(el){el.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{try{srOn?.abort()}catch(e){}wStop();SP={v:b.dataset.back};renderSpeak();window.scrollTo(0,0)})}
 
 /* ---- Like a kid ---- */
 function renderKidsHub(el){
@@ -1531,8 +1560,9 @@ function renderSayPlay(el){
   if(g.i>=n){
     const avg=Math.round(g.stars/n),p=praise();activity(Math.max(3,g.stars));
     el.innerHTML=`<div class="card stage" style="text-align:center"><div class="bigpic">🏆</div><div class="stars">${starStr(Math.max(1,Math.min(3,avg)))}</div><p><b>${g.stars}</b> stars in this round</p>${p?polySays(pTxt(p)):''}
-    <button class="btn pri wide" id="sAgain">Another round</button><button class="btn wide" data-back="say" style="margin-top:10px">Back to Say it!</button></div>`;
-    wireBack(el);$('#sAgain').onclick=()=>startSay(g.m);return;
+    <button class="btn pri wide" id="sAgain">Another round</button><button class="btn wide" data-back="${g.back||'say'}" style="margin-top:10px">${g.back?'Back to phrases':'Back to Say it!'}</button></div>`;
+    if(g.pk&&!g.saved){g.saved=true;const st=wStore();st[g.pk.id]=Math.max(Math.max(1,Math.min(3,avg)),st[g.pk.id]||0);S.updated=Date.now();mark('settings')}
+    wireBack(el);$('#sAgain').onclick=()=>g.pk?startWSay(g.pk):startSay(g.m);return;
   }
   const q=g.qs[g.i];let body;
   const micRow=(text,id)=>`<div class="row" style="justify-content:center;margin-top:14px">
@@ -1556,7 +1586,7 @@ function renderSayPlay(el){
       ${g.state!=='rec'&&!r?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-rate="3">I said it ✓</button></div>`:''}`;
   }
   const done=g.m==='pairs'?g.state!=='ask':!!g.res?.w;
-  el.innerHTML=`<div class="row" style="margin-bottom:10px">${backBtn('say','Stop')}<span class="sp"></span><span class="lbl">${g.i+1} of ${n}</span></div>
+  el.innerHTML=`<div class="row" style="margin-bottom:10px">${backBtn(g.back||'say','Stop')}<span class="sp"></span><span class="lbl">${g.i+1} of ${n}</span></div>
     <div class="bar"><i style="width:${g.i/n*100}%"></i></div>
     <div class="card stage kid">${body}${done?'<button class="btn pri wide" id="sNext" style="margin-top:14px">Next ▶</button>':''}</div>`;
   wireBack(el);
@@ -1630,6 +1660,151 @@ function renderTalkPlay(el){
   const self=$('#tSelf');if(self)self.onclick=()=>ok(g.res?.n>=2?g.res.n:3,'');
   const ag=$('#tAgain');if(ag)ag.onclick=()=>startTalk(sc.id);
   const more=$('#tMore');if(more)more.onclick=()=>{const t=lang(tg()).en;go('tutor');send(`Let's role-play a very simple conversation for a beginner: "${sc.t}". You are ${c.name}, ${c.role}. Speak only ${t}, one short sentence at a time, then wait for my answer. If I make a mistake, gently show me the correct way.`)};
+}
+
+
+/* ---- Write it (notebook) and Watch it (reel): phrase packs ----
+   Each row: [English, Spanish (Colombia), French, Portuguese (Brazil), Italian, Greek, Greek sounds, Hebrew, Hebrew sounds]
+   Casual phrases: each language uses its own natural way to say it, not a word-for-word copy. */
+const WPACKS=[
+  {id:'street',n:'Street talk',e:'😎',scene:'night',p:[
+    {e:'☕',r:['Spill the tea!','¡Cuénteme el chisme!','Raconte-moi tout !','Me conta a fofoca!','Raccontami tutto!','Πες τα όλα!','Pes ta óla!','ספר לי הכול!','sapér li hakól!']},
+    {e:'💪',r:['I\'m game!','¡Hágale!','Je suis partant !','Tô dentro!','Ci sto!','Μέσα!','Mésa!','אני בעניין!','aní ba\'inyán!'],n:'"¡Hágale!" is pure Colombian: "let\'s do it, I\'m in".'},
+    {e:'🧢',r:['No cap.','En serio, sin mentiras.','Sans mentir.','Sem mentira.','Senza scherzi.','Χωρίς πλάκα.','Chorís pláka.','בלי צחוק.','blí tsxók.'],n:'"No cap" is young people\'s English for "no lie, for real".'},
+    {e:'🤫',r:['Say less.','¡Listo, no diga más!','T\'as pas besoin d\'en dire plus.','Fechou!','Detto fatto!','Έγινε!','Égine!','סגור!','sagúr!'],n:'In Colombia, "¡Listo!" means OK, done, deal. You will hear it all day.'},
+    {e:'🎧',r:['That\'s a vibe!','¡Qué buena vibra!','C\'est trop stylé !','Que vibe boa!','Che atmosfera!','Τι ωραία φάση!','Ti oréa fási!','איזה וייב!','éize váib!']},
+    {e:'😮',r:['For real?','¿En serio?','Sérieux ?','Sério?','Davvero?','Σοβαρά;','Sovará?','ברצינות?','bertsinút?'],n:'Greek uses ; as its question mark.'},
+    {e:'🤯',r:['That\'s wild!','¡Qué locura!','C\'est dingue !','Que loucura!','Pazzesco!','Τρέλα!','Tréla!','מטורף!','metoráf!']},
+    {e:'🎯',r:['You nailed it!','¡Se lució!','T\'as géré !','Mandou bem!','Hai spaccato!','Τα σπας!','Ta spas!','פגעת בול!','pagáta bul!']}]},
+  {id:'react',n:'Everyday reactions',e:'😲',scene:'beach',p:[
+    {e:'🙀',r:['No way!','¡No puede ser!','Pas possible !','Não acredito!','Non ci credo!','Δεν το πιστεύω!','Den to pistévo!','אין מצב!','éin matsáv!']},
+    {e:'🤩',r:['Awesome!','¡Qué bacano!','Génial !','Que legal!','Che figata!','Τέλειο!','Téleio!','אחלה!','achlá!'],n:'"Bacano" and "chévere" are the Colombian words for cool, awesome.'},
+    {e:'🙈',r:['Oops!','¡Uy!','Oups !','Opa!','Ops!','Ωχ!','Och!','אופס!','úps!']},
+    {e:'🤷',r:['Whatever.','Lo que sea.','Peu importe.','Tanto faz.','Vabbè.','Ό,τι να \'ναι.','Óti na \'ne.','לא משנה.','lo meshané.']},
+    {e:'😅',r:['My bad!','¡Qué pena!','C\'est ma faute !','Foi mal!','Colpa mia!','Δικό μου λάθος!','Dikó mou láthos!','טעות שלי!','ta\'út shelí!'],n:'In Colombia, "¡Qué pena!" means "sorry, how embarrassing", not "what a pity".'},
+    {e:'😌',r:['Calm down!','¡Tranquilo!','Du calme !','Calma!','Calma!','Ηρέμησε!','Iréimise!','תירגע!','tiragá!']},
+    {e:'😂',r:['I\'m dying of laughter!','¡Me muero de la risa!','Je suis mort de rire !','Tô morrendo de rir!','Muoio dal ridere!','Πέθανα στα γέλια!','Péthana sta gélia!','מתתי מצחוק!','méti mitsxók!']},
+    {e:'🫠',r:['It is what it is.','Es lo que hay.','C\'est comme ça.','É o que tem.','È così.','Αυτά είναι.','Aftá íne.','ככה זה.','kácha ze.']}]},
+  {id:'feel',n:'How I feel',e:'🥺',scene:'snow',p:[
+    {e:'😩',r:['What a nuisance!','¡Qué fastidio!','Quelle plaie !','Que saco!','Che seccatura!','Τι μπελάς!','Ti belás!','איזה מטרד!','éize mitrád!']},
+    {e:'😳',r:['I\'m embarrassed to admit it.','Me da pena admitirlo.','J\'ai honte de l\'avouer.','Tenho vergonha de admitir.','Mi vergogno ad ammetterlo.','Ντρέπομαι να το παραδεχτώ.','Drépome na to paradechtó.','מביך אותי להודות.','mevích otí lehodót.'],n:'Colombians say "me da pena" for "I\'m embarrassed". In Spain it is "me da vergüenza".'},
+    {e:'😤',r:['I\'m fed up!','¡Estoy mamado!','J\'en ai marre !','Tô de saco cheio!','Sono stufo!','Βαρέθηκα!','Varéthika!','נמאס לי!','nim\'ás li!'],n:'"Estoy mamado" is Colombian slang: tired of it, fed up. Use it with friends, not at work.'},
+    {e:'🤤',r:['I\'m starving!','¡Me muero de hambre!','Je meurs de faim !','Tô morrendo de fome!','Muoio di fame!','Πεθαίνω της πείνας!','Pethéno tis pínas!','אני מת מרעב!','aní met mera\'áv!']},
+    {e:'🥱',r:['I\'m bored.','Estoy aburrido.','Je m\'ennuie.','Tô entediado.','Mi annoio.','Βαριέμαι.','Variéme.','משעמם לי.','meshamém li.']},
+    {e:'🥳',r:['I can\'t wait!','¡No veo la hora!','J\'ai hâte !','Mal posso esperar!','Non vedo l\'ora!','Ανυπομονώ!','Anipomonó!','אני לא יכול לחכות!','aní lo yachól lechakót!']},
+    {e:'🤨',r:['That\'s weird.','Qué raro.','C\'est bizarre.','Que estranho.','Che strano.','Περίεργο.','Períergo.','מוזר.','muzár.']},
+    {e:'😄',r:['I\'m so happy!','¡Estoy feliz!','Je suis trop content !','Tô muito feliz!','Sono felicissimo!','Είμαι πολύ χαρούμενος!','Íme polí charúmenos!','אני כל כך שמח!','aní kol kach saméach!']}]},
+  {id:'plans',n:'Friends and plans',e:'🧑‍🤝‍🧑',scene:'city',p:[
+    {e:'👋',r:['What\'s up?','¿Qué más?','Quoi de neuf ?','E aí?','Che si dice?','Τι λέει;','Ti léi?','מה קורה?','ma koré?'],n:'"¿Qué más?" is how Colombians say "what\'s up?" It does not mean "what else?" here.'},
+    {e:'🎉',r:['Let\'s hang out!','¡Parchemos!','On se voit ?','Bora sair?','Usciamo?','Πάμε για καφέ;','Páme ya kafé?','בוא ניפגש!','bo nipagésh!'],n:'"Parchar" is Colombian for hanging out with friends. A "parche" is your group of friends.'},
+    {e:'🏃',r:['I\'m on my way!','¡Voy en camino!','J\'arrive !','Tô indo!','Sto arrivando!','Έρχομαι!','Érchome!','אני בדרך!','aní badérech!']},
+    {e:'⏰',r:['I\'m running late.','Voy tarde.','Je suis en retard.','Tô atrasado.','Sono in ritardo.','Αργώ.','Argó.','אני מאחר.','aní me\'achér.']},
+    {e:'🚀',r:['Let\'s go!','¡Vamos pues!','On y va !','Bora!','Andiamo!','Πάμε!','Páme!','יאללה!','yálla!'],n:'Colombians add "pues" to everything: "¡Vamos pues!", "¡Hágale pues!"'},
+    {e:'✌️',r:['See you later!','¡Nos pillamos!','À plus !','Até mais!','Ci vediamo!','Τα λέμε!','Ta léme!','נתראה!','nitra\'é!']},
+    {e:'📱',r:['Text me.','Me escribe al WhatsApp.','Envoie-moi un texto.','Me manda mensagem.','Scrivimi.','Στείλε μου μήνυμα.','Stíle mou mínima.','שלח לי הודעה.','shlach li hoda\'á.']},
+    {e:'👌',r:['Sounds good!','¡Me parece bien!','Ça marche !','Beleza!','Va bene!','Εντάξει!','Endáxi!','סבבה!','sabába!']}]}
+];
+const wStore=()=>{S.write=S.write||{};return S.write[tg()]||(S.write[tg()]={})};
+function wItems(pk){
+  const t=tg(),b=bs();if(COL[t]==null)return[];
+  return pk.p.map(x=>{const r=x.r;return{t:r[COL[t]],tr:TRC[t]!=null?r[TRC[t]]:'',en:r[0],b:COL[b]!=null?r[COL[b]]:r[0],btr:TRC[b]!=null?r[TRC[b]]:'',pic:x.e,n:x.n}}).filter(i=>i.t);
+}
+const isRtl=s=>/[\u0590-\u05FF]/.test(s||'');
+const wNote=it=>it.n&&(tg()==='es'||bs()==='es')?it.n:'';
+function wStop(){(SP.timers||[]).forEach(clearTimeout);if(SP.timers)SP.timers=[];try{SYN?.cancel()}catch(e){}}
+function wLater(fn,ms){const g=SP,id=setTimeout(()=>{if(SP===g)fn()},ms);(g.timers=g.timers||[]).push(id)}
+
+function renderWriteHub(el){
+  const st=wStore(),ok=COL[tg()]!=null;
+  el.innerHTML=`<div class="row" style="margin-bottom:12px">${backBtn('hub')}<span class="sp"></span><h2 style="margin:0">✍️ Phrases</h2></div>
+  ${polySays('Pick a pack. <b>✍️ Write it</b>: watch me write each phrase in my notebook, with its meaning underneath. <b>🎬 Watch it</b>: one phrase at a time, like a short video. Then say them yourself and get stars!')}
+  ${ok?'':`<p class="mut">Phrase packs aren't ready for this language yet.</p>`}
+  <div class="list" style="margin-top:14px">${ok?WPACKS.map(pk=>`<div class="topic kset"><div class="row"><span class="hico">${pk.e}</span><b style="flex:1">${esc(pk.n)}</b><span class="st">${starStr(st[pk.id]||0)}</span></div>
+    <div class="lv"><button class="btn" data-wp="${pk.id}" data-wm="write">✍️<span class="st">Write it</span></button><button class="btn" data-wp="${pk.id}" data-wm="watch">🎬<span class="st">Watch it</span></button><button class="btn" data-wp="${pk.id}" data-wm="say">🎤<span class="st">Say them</span></button></div></div>`).join(''):''}</div>`;
+  wireBack(el);
+  el.querySelectorAll('[data-wp]').forEach(b=>b.onclick=()=>{const pk=WPACKS.find(p=>p.id===b.dataset.wp),m=b.dataset.wm;if(m==='write')startWrite(pk);else if(m==='watch')startWatch(pk);else startWSay(pk)});
+}
+
+/* ✍️ Write it: the notebook page fills in, line by line */
+function startWrite(pk){SP={v:'wplay',pk,items:wItems(pk),shown:-1,timers:[]};renderSpeak();window.scrollTo(0,0);wLater(()=>writeLine(0),500)}
+const wDur=s=>Math.min(2.4,.45+.065*[...s].length);
+function inkLine(txt,cls,i,part){return`<span class="wl ${cls}" id="wl${i}${part}" ${isRtl(txt)?'dir="rtl"':''}><span class="ink">${esc(txt)}</span><span class="pen" aria-hidden="true">🖊️</span></span>`}
+function writeInk(id,dur){const e=$('#'+id);if(!e)return;e.style.setProperty('--d',dur+'s');e.classList.add('go');wLater(()=>{e.classList.remove('go');e.classList.add('done')},dur*1000+50)}
+function writeLine(i){
+  const g=SP;if(i>=g.items.length){g.shown=g.items.length;const f=$('#wFin');if(f)f.hidden=false;return}
+  const it=g.items[i],row=$('#wr'+i);if(!row)return;
+  row.classList.add('on');g.shown=i;row.scrollIntoView({behavior:'smooth',block:'center'});
+  const d1=wDur(it.t);writeInk('wl'+i+'a',d1);say(it.t,tg());
+  const d2=wDur(it.b);
+  wLater(()=>{writeInk('wl'+i+'b',d2);row.querySelectorAll('.wx').forEach(x=>x.classList.add('on'))},d1*1000+350);
+  wLater(()=>writeLine(i+1),(d1+d2)*1000+1500);
+}
+function renderWritePlay(el){
+  const g=SP,pk=g.pk,same=tg()===bs();
+  el.innerHTML=`<div class="row" style="margin-bottom:10px">${backBtn('write','Stop')}<span class="sp"></span><span class="lbl">✍️ ${esc(pk.n)}</span></div>
+  <div class="nb" id="nb"><div class="nbh">${pk.e} ${esc(pk.n)}</div>
+  ${g.items.map((it,i)=>{const note=wNote(it);return`<div class="wrow${i<=g.shown?' on':''}" id="wr${i}"><span class="wst">${it.pic}</span><div class="wtx">
+    ${inkLine(it.t,'tg'+(i<g.shown?' done':''),i,'a')}${it.tr?`<div class="wx${i<g.shown?' on':''} small">${esc(it.tr)}</div>`:''}
+    ${same?'':inkLine(it.b,'mn'+(i<g.shown?' done':''),i,'b')}${it.btr?`<div class="wx${i<g.shown?' on':''} small">${esc(it.btr)}</div>`:''}
+    ${(tg()==='he'||tg()==='el')&&bs()!=='en'?`<div class="wx${i<g.shown?' on':''} small"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}
+    ${note?`<div class="wx note small${i<g.shown?' on':''}">💡 ${esc(note)}</div>`:''}
+    </div><button class="spk sm" data-say="${esc(it.t)}" aria-label="Listen">${SPK}</button></div>`}).join('')}
+  </div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="wSkip">⏩ Show all</button><button class="btn" id="wReplay">🔁 Write it again</button></div>
+  <div id="wFin" ${g.shown>=g.items.length?'':'hidden'} style="margin-top:12px">${polySays('Now you! Say each phrase and I\'ll give you stars.')}<button class="btn pri wide" id="wSay" style="margin-top:10px">🎤 Say them</button><button class="btn wide" id="wWatch" style="margin-top:10px">🎬 Watch it</button></div>`;
+  wireBack(el);
+  $('#wSkip').onclick=()=>{wStop();g.shown=g.items.length;renderSpeak()};
+  $('#wReplay').onclick=()=>startWrite(pk);
+  const s=$('#wSay');if(s)s.onclick=()=>startWSay(pk);
+  const w=$('#wWatch');if(w)w.onclick=()=>startWatch(pk);
+}
+
+/* 🎬 Watch it: one phrase at a time, like a short video */
+const SCENES={night:'linear-gradient(180deg,#1d1747 0%,#3b2a7a 55%,#e05f8a 100%)',beach:'linear-gradient(180deg,#ff9a3c 0%,#ff5e62 45%,#2b3a67 100%)',snow:'linear-gradient(180deg,#0b2545 0%,#1d6f8c 50%,#8fd6c9 100%)',city:'linear-gradient(180deg,#141e30 0%,#243b55 60%,#f5a623 100%)'};
+function startWatch(pk){SP={v:'vplay',pk,items:wItems(pk),i:0,step:0,paused:false,timers:[]};renderSpeak();window.scrollTo(0,0);watchRun()}
+function watchRun(){
+  const g=SP;if(g.paused)return;
+  if(g.i>=g.items.length){renderSpeak();return}
+  const it=g.items[g.i];g.step=0;renderSpeak();
+  wLater(()=>{say(it.t,tg())},350);
+  wLater(()=>{g.step=1;const m=$('#vMean');if(m)m.classList.add('on')},1500+wDur(it.t)*500);
+  wLater(()=>{g.i++;watchRun()},3600+wDur(it.t)*900);
+}
+function renderWatchPlay(el){
+  const g=SP,pk=g.pk,n=g.items.length;
+  if(g.i>=n){
+    el.innerHTML=`<div class="row" style="margin-bottom:10px">${backBtn('write','Back')}<span class="sp"></span><span class="lbl">🎬 ${esc(pk.n)}</span></div>
+    <div class="reel" style="background:${SCENES[pk.scene]}"><div class="rchar">🦜</div><div class="rbig">🎉</div><div class="rsub on">${n} phrases!</div></div>
+    ${polySays('Now you! Say each phrase and I\'ll give you stars.')}<button class="btn pri wide" id="vSay" style="margin-top:10px">🎤 Say them</button><button class="btn wide" id="vAgain" style="margin-top:10px">🔁 Watch again</button>`;
+    wireBack(el);$('#vSay').onclick=()=>startWSay(pk);$('#vAgain').onclick=()=>startWatch(pk);return;
+  }
+  const it=g.items[g.i],note=wNote(it),same=tg()===bs();
+  el.innerHTML=`<div class="row" style="margin-bottom:10px">${backBtn('write','Stop')}<span class="sp"></span><span class="lbl">🎬 ${g.i+1} of ${n}</span></div>
+  <div class="bar"><i style="width:${g.i/n*100}%"></i></div>
+  <button class="reel" id="vTap" style="background:${SCENES[pk.scene]}" aria-label="${g.paused?'Play':'Pause'}">
+    <div class="rtxt"><div class="rbig" dir="auto">${esc(it.t)}</div>${it.tr?`<div class="rtr">${esc(it.tr)}</div>`:''}
+    <div class="rsub${g.step||g.paused?' on':''}" id="vMean"><span dir="auto">${same?esc(it.en):esc(it.b)}</span>${it.btr?`<div class="rtr">${esc(it.btr)}</div>`:''}${(tg()==='he'||tg()==='el')&&bs()!=='en'?`<div class="rtr">English: ${esc(it.en)}</div>`:''}</div></div>
+    <div class="rcast"><span class="rchar">🦜</span><span class="rmood">${it.pic}</span></div>
+    ${g.paused?'<div class="rpause">▶</div>':''}
+  </button>
+  ${note?`<p class="small note" style="margin-top:8px">💡 ${esc(note)}</p>`:''}
+  <div class="row" style="justify-content:center;margin-top:10px">
+    <button class="btn" id="vPrev" ${g.i?'':'disabled'} aria-label="Previous">⏮</button>
+    <button class="btn" id="vPlay">${g.paused?'▶ Play':'⏸ Pause'}</button>
+    <button class="spk" data-say="${esc(it.t)}" aria-label="Listen again">${SPK}</button>
+    <button class="btn" data-say="${esc(it.t)}" data-slow="1" aria-label="Listen slowly">🐢</button>
+    <button class="btn" id="vNext" aria-label="Next">⏭</button></div>`;
+  wireBack(el);
+  const pp=()=>{if(g.paused){g.paused=false;g.i=g.i;watchRun()}else{g.paused=true;wStop();renderSpeak()}};
+  $('#vTap').onclick=pp;$('#vPlay').onclick=pp;
+  $('#vNext').onclick=()=>{wStop();g.i++;if(g.paused)renderSpeak();else watchRun()};
+  $('#vPrev').onclick=()=>{wStop();g.i=Math.max(0,g.i-1);if(g.paused)renderSpeak();else watchRun()};
+}
+
+/* 🎤 Say them: uses the Say it! stars */
+function startWSay(pk){
+  const qs=wItems(pk).map(it=>({it}));if(!qs.length){toast('Not ready for this language yet.');return}
+  SP={v:'splay',m:'write',pk,back:'write',qs,i:0,stars:0,state:'ask'};renderSpeak();window.scrollTo(0,0);
 }
 
 /* ---------- nav ---------- */
@@ -1732,7 +1907,7 @@ function renderAll(restart){
   if(restart||!ses){if(sources().length)startSession('mix');else{ses=null;renderStage()}}
   renderTopics();
   if(S.tab==='idioms')renderIdioms();if(S.tab==='quiz')renderQuiz();if(S.tab==='tutor')renderTutor();
-  if(typeof SP!=='undefined'){SP={v:({kplay:'kids',splay:'say',tplay:'talk'})[SP.v]||SP.v};if(S.tab==='speak')renderSpeak()}
+  if(typeof SP!=='undefined'){wStop();SP={v:SP.back||({kplay:'kids',splay:'say',tplay:'talk',wplay:'write',vplay:'write'})[SP.v]||SP.v};if(S.tab==='speak')renderSpeak()}
 }
 renderAll(true);go(S.tab||'learn');
 if(window.claude?.use){
