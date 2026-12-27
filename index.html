@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MPC Polyglot</title>
-<meta name="claude:search" content="MPC Polyglot from the AMPB Scientific Research Institute, by MPC (My Personal Collaborator): a phone-friendly language learning app with flashcards, spaced repetition, quizzes, idioms and an AI tutor. Learn English, Spanish, French, Portuguese, Italian, Greek and Hebrew, or any other language with lessons the tutor creates. Bold sunflower-yellow design with chunky sticker-style cards and a bottom tab bar, like a pocket vocabulary trainer.">
+<meta name="claude:search" content="MPC Polyglot from the AMPB Scientific Research Institute, by MPC (My Personal Collaborator): a phone-friendly language learning app with flashcards, spaced repetition, quizzes, idioms and an AI tutor. Learn English, Spanish, French, Portuguese, Italian, Greek, Hebrew and Mandarin Chinese, or any other language with lessons the tutor creates. Bold sunflower-yellow design with chunky sticker-style cards and a bottom tab bar, like a pocket vocabulary trainer.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -73,7 +73,8 @@ textarea{resize:vertical;min-height:70px}
 .wtx{flex:1;min-width:0;text-align:start}.wrow .spk.sm{flex:none;align-self:center}
 .wl{position:relative;display:block;width:max-content;max-width:100%;font-family:Caveat,'Segoe Print','Comic Sans MS',cursive;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
 .wl.tg{font-size:clamp(28px,8vw,36px);color:light-dark(#1b1420,#f6eee4)}.wl.mn{font-size:clamp(24px,7vw,31px);color:light-dark(#d6332a,#ff8a7a)}
-.wl[dir=rtl]{font-family:'Noto Sans',sans-serif;font-size:clamp(22px,6.5vw,28px)}
+.wl[dir=rtl]{font-family:'Noto Sans',sans-serif;font-size:clamp(22px,6.5vw,28px)}.wl[lang=zh-CN]{font-family:'Kaiti SC',STKaiti,KaiTi,'Noto Sans SC',sans-serif;line-height:1.25}
+.tone{display:grid;place-items:center;min-width:48px;height:48px;border-radius:12px;color:#fff;font-weight:700;font-size:20px}
 .wl .ink{display:inline-block;clip-path:inset(0 100% 0 0)}.wl[dir=rtl] .ink{clip-path:inset(0 0 0 100%)}
 .wl.go .ink{animation:wr var(--d) linear forwards}.wl.done .ink{clip-path:none}
 @keyframes wr{to{clip-path:inset(0 0 0 0)}}
@@ -247,7 +248,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
 <div class="dlg" id="addDlg" hidden>
   <form class="card" id="addForm">
     <h2 style="margin-top:0">Add a language</h2>
-    <p class="mut small">Built-in lessons cover the seven main languages. For any other language, the tutor creates lessons and idioms for you.</p>
+    <p class="mut small">Built-in lessons cover the eight main languages. For any other language, the tutor creates lessons and idioms for you.</p>
     <input id="addName" placeholder="e.g. German, Japanese, Arabic" autocomplete="off">
     <div class="row" style="margin-top:14px;justify-content:flex-end"><button type="button" class="btn" id="addCancel">Cancel</button><button class="btn pri">Add</button></div>
   </form>
@@ -255,225 +256,225 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
 
 <script>
 {
-const LANGS=[['en','English','English','en','en-US'],['es','Español','Spanish (Colombia)','es','es-CO'],['fr','Français','French','fr','fr-FR'],['pt','Português','Portuguese (Brazil)','pt-BR','pt-BR'],['it','Italiano','Italian','it','it-IT'],['el','Ελληνικά','Greek','el','el-GR'],['he','עברית','Hebrew','he','he-IL']];
-const COL={en:0,es:1,fr:2,pt:3,it:4,el:5,he:7},TRC={el:6,he:8};
+const LANGS=[['en','English','English','en','en-US'],['es','Español','Spanish (Colombia)','es','es-CO'],['fr','Français','French','fr','fr-FR'],['pt','Português','Portuguese (Brazil)','pt-BR','pt-BR'],['it','Italiano','Italian','it','it-IT'],['el','Ελληνικά','Greek','el','el-GR'],['he','עברית','Hebrew','he','he-IL'],['zh','中文','Mandarin','zh','zh-CN']];
+const COL={en:0,es:1,fr:2,pt:3,it:4,el:5,he:7,zh:9},TRC={el:6,he:8,zh:10};
 const T=(id,n,s)=>({id,n,rows:s.trim().split('\n').map(r=>r.split('|').map(x=>x.trim()))});
 const TOPICS=[
 T('greet','Greetings and basics',`
-Hello|Hola|Bonjour|Olá|Ciao|Γεια σας|ya sas|שלום|shalom
-Good morning|Buenos días|Bonjour|Bom dia|Buongiorno|Καλημέρα|kaliméra|בוקר טוב|boker tov
-Good night|Buenas noches|Bonne nuit|Boa noite|Buonanotte|Καληνύχτα|kaliníchta|לילה טוב|layla tov
-Goodbye|Adiós|Au revoir|Tchau|Arrivederci|Αντίο|adío|להתראות|lehitra'ot
-Please|Por favor|S'il vous plaît|Por favor|Per favore|Παρακαλώ|parakaló|בבקשה|bevakasha
-Thank you|Gracias|Merci|Obrigado|Grazie|Ευχαριστώ|efcharistó|תודה|toda
-You're welcome|De nada|De rien|De nada|Prego|Τίποτα|típota|על לא דבר|al lo davar
-Excuse me / Sorry|Perdón|Pardon|Desculpe|Scusi|Συγγνώμη|signómi|סליחה|slicha
-How are you?|¿Cómo estás?|Comment ça va ?|Como vai?|Come stai?|Τι κάνεις;|ti kánis?|מה שלומך?|ma shlomcha?
-Nice to meet you|Mucho gusto|Enchanté|Prazer|Piacere|Χάρηκα|chárika|נעים מאוד|na'im me'od
-Yes|Sí|Oui|Sim|Sì|Ναι|ne|כן|ken
-No|No|Non|Não|No|Όχι|óchi|לא|lo
-Good evening|Buenas noches|Bonsoir|Boa noite|Buonasera|Καλησπέρα|kalispéra|ערב טוב|erev tov
-See you later|Hasta luego|À plus tard|Até logo|A dopo|Τα λέμε|ta léme|נתראה אחר כך|nitra'e achar kach
-See you tomorrow|Hasta mañana|À demain|Até amanhã|A domani|Τα λέμε αύριο|ta léme ávrio|נתראה מחר|nitra'e machar
-Welcome|Bienvenido|Bienvenue|Bem-vindo|Benvenuto|Καλώς ήρθες|kalós írthes|ברוך הבא|baruch haba
-I'm fine, thanks|Estoy bien, gracias|Ça va bien, merci|Estou bem, obrigado|Sto bene, grazie|Είμαι καλά, ευχαριστώ|íme kalá, efcharistó|אני בסדר, תודה|ani beseder, toda
-And you?|¿Y tú?|Et toi ?|E você?|E tu?|Εσύ;|esí?|ואתה?|ve'ata?
-OK|Listo|D'accord|Tudo bem|Va bene|Εντάξει|endáxi|בסדר|beseder
-Good luck|Buena suerte|Bonne chance|Boa sorte|Buona fortuna|Καλή τύχη|kalí tíchi|בהצלחה|behatslacha
-Cheers!|¡Salud!|Santé !|Saúde!|Salute!|Γεια μας!|ya mas!|לחיים!|lechayim!`),
+Hello|Hola|Bonjour|Olá|Ciao|Γεια σας|ya sas|שלום|shalom|你好|nǐ hǎo
+Good morning|Buenos días|Bonjour|Bom dia|Buongiorno|Καλημέρα|kaliméra|בוקר טוב|boker tov|早上好|zǎoshang hǎo
+Good night|Buenas noches|Bonne nuit|Boa noite|Buonanotte|Καληνύχτα|kaliníchta|לילה טוב|layla tov|晚安|wǎn'ān
+Goodbye|Adiós|Au revoir|Tchau|Arrivederci|Αντίο|adío|להתראות|lehitra'ot|再见|zàijiàn
+Please|Por favor|S'il vous plaît|Por favor|Per favore|Παρακαλώ|parakaló|בבקשה|bevakasha|请|qǐng
+Thank you|Gracias|Merci|Obrigado|Grazie|Ευχαριστώ|efcharistó|תודה|toda|谢谢|xièxie
+You're welcome|De nada|De rien|De nada|Prego|Τίποτα|típota|על לא דבר|al lo davar|不客气|bú kèqi
+Excuse me / Sorry|Perdón|Pardon|Desculpe|Scusi|Συγγνώμη|signómi|סליחה|slicha|对不起|duìbuqǐ
+How are you?|¿Cómo estás?|Comment ça va ?|Como vai?|Come stai?|Τι κάνεις;|ti kánis?|מה שלומך?|ma shlomcha?|你好吗？|nǐ hǎo ma?
+Nice to meet you|Mucho gusto|Enchanté|Prazer|Piacere|Χάρηκα|chárika|נעים מאוד|na'im me'od|很高兴认识你|hěn gāoxìng rènshi nǐ
+Yes|Sí|Oui|Sim|Sì|Ναι|ne|כן|ken|是|shì
+No|No|Non|Não|No|Όχι|óchi|לא|lo|不是|bú shì
+Good evening|Buenas noches|Bonsoir|Boa noite|Buonasera|Καλησπέρα|kalispéra|ערב טוב|erev tov|晚上好|wǎnshang hǎo
+See you later|Hasta luego|À plus tard|Até logo|A dopo|Τα λέμε|ta léme|נתראה אחר כך|nitra'e achar kach|回头见|huítóu jiàn
+See you tomorrow|Hasta mañana|À demain|Até amanhã|A domani|Τα λέμε αύριο|ta léme ávrio|נתראה מחר|nitra'e machar|明天见|míngtiān jiàn
+Welcome|Bienvenido|Bienvenue|Bem-vindo|Benvenuto|Καλώς ήρθες|kalós írthes|ברוך הבא|baruch haba|欢迎|huānyíng
+I'm fine, thanks|Estoy bien, gracias|Ça va bien, merci|Estou bem, obrigado|Sto bene, grazie|Είμαι καλά, ευχαριστώ|íme kalá, efcharistó|אני בסדר, תודה|ani beseder, toda|我很好，谢谢|wǒ hěn hǎo, xièxie
+And you?|¿Y tú?|Et toi ?|E você?|E tu?|Εσύ;|esí?|ואתה?|ve'ata?|你呢？|nǐ ne?
+OK|Listo|D'accord|Tudo bem|Va bene|Εντάξει|endáxi|בסדר|beseder|好的|hǎo de
+Good luck|Buena suerte|Bonne chance|Boa sorte|Buona fortuna|Καλή τύχη|kalí tíchi|בהצלחה|behatslacha|祝你好运|zhù nǐ hǎoyùn
+Cheers!|¡Salud!|Santé !|Saúde!|Salute!|Γεια μας!|ya mas!|לחיים!|lechayim!|干杯！|gānbēi!`),
 T('quest','Questions and phrases',`
-What?|¿Qué?|Quoi ?|O quê?|Cosa?|Τι;|ti?|מה?|ma?
-Who?|¿Quién?|Qui ?|Quem?|Chi?|Ποιος;|pios?|מי?|mi?
-Where?|¿Dónde?|Où ?|Onde?|Dove?|Πού;|pu?|איפה?|eifo?
-When?|¿Cuándo?|Quand ?|Quando?|Quando?|Πότε;|póte?|מתי?|matai?
-Why?|¿Por qué?|Pourquoi ?|Por quê?|Perché?|Γιατί;|yiatí?|למה?|lama?
-How?|¿Cómo?|Comment ?|Como?|Come?|Πώς;|pos?|איך?|eich?
-My name is...|Me llamo...|Je m'appelle...|Meu nome é...|Mi chiamo...|Με λένε...|me léne...|קוראים לי...|kor'im li...
-Do you speak English?|¿Hablas inglés?|Parlez-vous anglais ?|Você fala inglês?|Parli inglese?|Μιλάς αγγλικά;|milás angliká?|אתה מדבר אנגלית?|ata medaber anglit?
-I don't understand|No entiendo|Je ne comprends pas|Não entendo|Non capisco|Δεν καταλαβαίνω|den katalavéno|אני לא מבין|ani lo mevin
-Can you help me?|¿Me puedes ayudar?|Pouvez-vous m'aider ?|Pode me ajudar?|Puoi aiutarmi?|Μπορείς να με βοηθήσεις;|borís na me voithísis?|אתה יכול לעזור לי?|ata yachol la'azor li?
-I love you|Te quiero|Je t'aime|Eu te amo|Ti amo|Σ' αγαπώ|s'agapó|אני אוהב אותך|ani ohev otach
-How much?|¿Cuánto?|Combien ?|Quanto?|Quanto?|Πόσο;|póso?|כמה?|kama?
-Which?|¿Cuál?|Lequel ?|Qual?|Quale?|Ποιο;|pio?|איזה?|eize?
-What is this?|¿Qué es esto?|Qu'est-ce que c'est ?|O que é isso?|Cos'è questo?|Τι είναι αυτό;|ti íne aftó?|מה זה?|ma ze?
-What's your name?|¿Cómo te llamas?|Comment tu t'appelles ?|Qual é o seu nome?|Come ti chiami?|Πώς σε λένε;|pos se léne?|איך קוראים לך?|eich kor'im lecha?
-Where are you from?|¿De dónde eres?|D'où viens-tu ?|De onde você é?|Di dove sei?|Από πού είσαι;|apó pu íse?|מאיפה אתה?|me'eifo ata?
-I'm from...|Soy de...|Je viens de...|Sou de...|Sono di...|Είμαι από...|íme apó...|אני מ...|ani mi...
-Speak more slowly, please|Más despacio, por favor|Plus lentement, s'il vous plaît|Mais devagar, por favor|Più lentamente, per favore|Πιο αργά, παρακαλώ|pio argá, parakaló|לאט יותר, בבקשה|le'at yoter, bevakasha
-Can you repeat that?|¿Puedes repetir?|Pouvez-vous répéter ?|Pode repetir?|Puoi ripetere?|Μπορείς να το επαναλάβεις;|borís na to epanalávis?|אתה יכול לחזור על זה?|ata yachol lachzor al ze?
-I don't know|No sé|Je ne sais pas|Não sei|Non lo so|Δεν ξέρω|den xéro|אני לא יודע|ani lo yode'a`),
+What?|¿Qué?|Quoi ?|O quê?|Cosa?|Τι;|ti?|מה?|ma?|什么？|shénme?
+Who?|¿Quién?|Qui ?|Quem?|Chi?|Ποιος;|pios?|מי?|mi?|谁？|shéi?
+Where?|¿Dónde?|Où ?|Onde?|Dove?|Πού;|pu?|איפה?|eifo?|哪里？|nǎlǐ?
+When?|¿Cuándo?|Quand ?|Quando?|Quando?|Πότε;|póte?|מתי?|matai?|什么时候？|shénme shíhou?
+Why?|¿Por qué?|Pourquoi ?|Por quê?|Perché?|Γιατί;|yiatí?|למה?|lama?|为什么？|wèishénme?
+How?|¿Cómo?|Comment ?|Como?|Come?|Πώς;|pos?|איך?|eich?|怎么？|zěnme?
+My name is...|Me llamo...|Je m'appelle...|Meu nome é...|Mi chiamo...|Με λένε...|me léne...|קוראים לי...|kor'im li...|我叫……|wǒ jiào...
+Do you speak English?|¿Hablas inglés?|Parlez-vous anglais ?|Você fala inglês?|Parli inglese?|Μιλάς αγγλικά;|milás angliká?|אתה מדבר אנגלית?|ata medaber anglit?|你会说英语吗？|nǐ huì shuō Yīngyǔ ma?
+I don't understand|No entiendo|Je ne comprends pas|Não entendo|Non capisco|Δεν καταλαβαίνω|den katalavéno|אני לא מבין|ani lo mevin|我不明白|wǒ bù míngbai
+Can you help me?|¿Me puedes ayudar?|Pouvez-vous m'aider ?|Pode me ajudar?|Puoi aiutarmi?|Μπορείς να με βοηθήσεις;|borís na me voithísis?|אתה יכול לעזור לי?|ata yachol la'azor li?|你能帮我吗？|nǐ néng bāng wǒ ma?
+I love you|Te quiero|Je t'aime|Eu te amo|Ti amo|Σ' αγαπώ|s'agapó|אני אוהב אותך|ani ohev otach|我爱你|wǒ ài nǐ
+How much?|¿Cuánto?|Combien ?|Quanto?|Quanto?|Πόσο;|póso?|כמה?|kama?|多少？|duōshao?
+Which?|¿Cuál?|Lequel ?|Qual?|Quale?|Ποιο;|pio?|איזה?|eize?|哪个？|nǎge?
+What is this?|¿Qué es esto?|Qu'est-ce que c'est ?|O que é isso?|Cos'è questo?|Τι είναι αυτό;|ti íne aftó?|מה זה?|ma ze?|这是什么？|zhè shì shénme?
+What's your name?|¿Cómo te llamas?|Comment tu t'appelles ?|Qual é o seu nome?|Come ti chiami?|Πώς σε λένε;|pos se léne?|איך קוראים לך?|eich kor'im lecha?|你叫什么名字？|nǐ jiào shénme míngzi?
+Where are you from?|¿De dónde eres?|D'où viens-tu ?|De onde você é?|Di dove sei?|Από πού είσαι;|apó pu íse?|מאיפה אתה?|me'eifo ata?|你是哪里人？|nǐ shì nǎlǐ rén?
+I'm from...|Soy de...|Je viens de...|Sou de...|Sono di...|Είμαι από...|íme apó...|אני מ...|ani mi...|我来自……|wǒ láizì...
+Speak more slowly, please|Más despacio, por favor|Plus lentement, s'il vous plaît|Mais devagar, por favor|Più lentamente, per favore|Πιο αργά, παρακαλώ|pio argá, parakaló|לאט יותר, בבקשה|le'at yoter, bevakasha|请说慢一点|qǐng shuō màn yìdiǎn
+Can you repeat that?|¿Puedes repetir?|Pouvez-vous répéter ?|Pode repetir?|Puoi ripetere?|Μπορείς να το επαναλάβεις;|borís na to epanalávis?|אתה יכול לחזור על זה?|ata yachol lachzor al ze?|你能再说一遍吗？|nǐ néng zài shuō yí biàn ma?
+I don't know|No sé|Je ne sais pas|Não sei|Non lo so|Δεν ξέρω|den xéro|אני לא יודע|ani lo yode'a|我不知道|wǒ bù zhīdào`),
 T('num','Numbers',`
-one|uno|un|um|uno|ένα|éna|אחת|achat
-two|dos|deux|dois|due|δύο|dío|שתיים|shtayim
-three|tres|trois|três|tre|τρία|tría|שלוש|shalosh
-four|cuatro|quatre|quatro|quattro|τέσσερα|téssera|ארבע|arba
-five|cinco|cinq|cinco|cinque|πέντε|pénde|חמש|chamesh
-six|seis|six|seis|sei|έξι|éxi|שש|shesh
-seven|siete|sept|sete|sette|επτά|eptá|שבע|sheva
-eight|ocho|huit|oito|otto|οκτώ|októ|שמונה|shmone
-nine|nueve|neuf|nove|nove|εννέα|ennéa|תשע|tesha
-ten|diez|dix|dez|dieci|δέκα|déka|עשר|eser
-zero|cero|zéro|zero|zero|μηδέν|midén|אפס|efes
-eleven|once|onze|onze|undici|έντεκα|éndeka|אחת עשרה|achat esre
-twelve|doce|douze|doze|dodici|δώδεκα|dódeka|שתים עשרה|shtem esre
-fifteen|quince|quinze|quinze|quindici|δεκαπέντε|dekapénde|חמש עשרה|chamesh esre
-twenty|veinte|vingt|vinte|venti|είκοσι|íkosi|עשרים|esrim
-thirty|treinta|trente|trinta|trenta|τριάντα|triánda|שלושים|shloshim
-fifty|cincuenta|cinquante|cinquenta|cinquanta|πενήντα|penínda|חמישים|chamishim
-one hundred|cien|cent|cem|cento|εκατό|ekató|מאה|me'a
-one thousand|mil|mille|mil|mille|χίλια|chília|אלף|elef`),
+one|uno|un|um|uno|ένα|éna|אחת|achat|一|yī
+two|dos|deux|dois|due|δύο|dío|שתיים|shtayim|二|èr
+three|tres|trois|três|tre|τρία|tría|שלוש|shalosh|三|sān
+four|cuatro|quatre|quatro|quattro|τέσσερα|téssera|ארבע|arba|四|sì
+five|cinco|cinq|cinco|cinque|πέντε|pénde|חמש|chamesh|五|wǔ
+six|seis|six|seis|sei|έξι|éxi|שש|shesh|六|liù
+seven|siete|sept|sete|sette|επτά|eptá|שבע|sheva|七|qī
+eight|ocho|huit|oito|otto|οκτώ|októ|שמונה|shmone|八|bā
+nine|nueve|neuf|nove|nove|εννέα|ennéa|תשע|tesha|九|jiǔ
+ten|diez|dix|dez|dieci|δέκα|déka|עשר|eser|十|shí
+zero|cero|zéro|zero|zero|μηδέν|midén|אפס|efes|零|líng
+eleven|once|onze|onze|undici|έντεκα|éndeka|אחת עשרה|achat esre|十一|shíyī
+twelve|doce|douze|doze|dodici|δώδεκα|dódeka|שתים עשרה|shtem esre|十二|shí'èr
+fifteen|quince|quinze|quinze|quindici|δεκαπέντε|dekapénde|חמש עשרה|chamesh esre|十五|shíwǔ
+twenty|veinte|vingt|vinte|venti|είκοσι|íkosi|עשרים|esrim|二十|èrshí
+thirty|treinta|trente|trinta|trenta|τριάντα|triánda|שלושים|shloshim|三十|sānshí
+fifty|cincuenta|cinquante|cinquenta|cinquanta|πενήντα|penínda|חמישים|chamishim|五十|wǔshí
+one hundred|cien|cent|cem|cento|εκατό|ekató|מאה|me'a|一百|yìbǎi
+one thousand|mil|mille|mil|mille|χίλια|chília|אלף|elef|一千|yìqiān`),
 T('food','Food and drink',`
-water|agua|eau|água|acqua|νερό|neró|מים|mayim
-bread|pan|pain|pão|pane|ψωμί|psomí|לחם|lechem
-coffee|café|café|café|caffè|καφές|kafés|קפה|kafe
-wine|vino|vin|vinho|vino|κρασί|krasí|יין|yayin
-cheese|queso|fromage|queijo|formaggio|τυρί|tirí|גבינה|gvina
-apple|manzana|pomme|maçã|mela|μήλο|mílo|תפוח|tapuach
-fish|pescado|poisson|peixe|pesce|ψάρι|psári|דג|dag
-milk|leche|lait|leite|latte|γάλα|gála|חלב|chalav
-I'm hungry|Tengo hambre|J'ai faim|Estou com fome|Ho fame|Πεινάω|pináo|אני רעב|ani ra'ev
-The bill, please|La cuenta, por favor|L'addition, s'il vous plaît|A conta, por favor|Il conto, per favore|Τον λογαριασμό, παρακαλώ|ton logariazmó, parakaló|החשבון, בבקשה|hacheshbon, bevakasha
-meat|carne|viande|carne|carne|κρέας|kréas|בשר|basar
-chicken|pollo|poulet|frango|pollo|κοτόπουλο|kotópoulo|עוף|of
-rice|arroz|riz|arroz|riso|ρύζι|rízi|אורז|orez
-egg|huevo|œuf|ovo|uovo|αυγό|avgó|ביצה|beitsa
-salt|sal|sel|sal|sale|αλάτι|aláti|מלח|melach
-sugar|azúcar|sucre|açúcar|zucchero|ζάχαρη|záchari|סוכר|sukar
-tea|té|thé|chá|tè|τσάι|tsái|תה|te
-beer|cerveza|bière|cerveja|birra|μπίρα|bíra|בירה|bira
-breakfast|desayuno|petit-déjeuner|café da manhã|colazione|πρωινό|proinó|ארוחת בוקר|aruchat boker
-dinner|cena|dîner|jantar|cena|δείπνο|dípno|ארוחת ערב|aruchat erev
-It's delicious|Está delicioso|C'est délicieux|Está delicioso|È delizioso|Είναι νόστιμο|íne nóstimo|זה טעים|ze ta'im
-I'm thirsty|Tengo sed|J'ai soif|Estou com sede|Ho sete|Διψάω|dipsáo|אני צמא|ani tsame`),
+water|agua|eau|água|acqua|νερό|neró|מים|mayim|水|shuǐ
+bread|pan|pain|pão|pane|ψωμί|psomí|לחם|lechem|面包|miànbāo
+coffee|café|café|café|caffè|καφές|kafés|קפה|kafe|咖啡|kāfēi
+wine|vino|vin|vinho|vino|κρασί|krasí|יין|yayin|葡萄酒|pútaojiǔ
+cheese|queso|fromage|queijo|formaggio|τυρί|tirí|גבינה|gvina|奶酪|nǎilào
+apple|manzana|pomme|maçã|mela|μήλο|mílo|תפוח|tapuach|苹果|píngguǒ
+fish|pescado|poisson|peixe|pesce|ψάρι|psári|דג|dag|鱼|yú
+milk|leche|lait|leite|latte|γάλα|gála|חלב|chalav|牛奶|niúnǎi
+I'm hungry|Tengo hambre|J'ai faim|Estou com fome|Ho fame|Πεινάω|pináo|אני רעב|ani ra'ev|我饿了|wǒ è le
+The bill, please|La cuenta, por favor|L'addition, s'il vous plaît|A conta, por favor|Il conto, per favore|Τον λογαριασμό, παρακαλώ|ton logariazmó, parakaló|החשבון, בבקשה|hacheshbon, bevakasha|请买单|qǐng mǎidān
+meat|carne|viande|carne|carne|κρέας|kréas|בשר|basar|肉|ròu
+chicken|pollo|poulet|frango|pollo|κοτόπουλο|kotópoulo|עוף|of|鸡肉|jīròu
+rice|arroz|riz|arroz|riso|ρύζι|rízi|אורז|orez|米饭|mǐfàn
+egg|huevo|œuf|ovo|uovo|αυγό|avgó|ביצה|beitsa|鸡蛋|jīdàn
+salt|sal|sel|sal|sale|αλάτι|aláti|מלח|melach|盐|yán
+sugar|azúcar|sucre|açúcar|zucchero|ζάχαρη|záchari|סוכר|sukar|糖|táng
+tea|té|thé|chá|tè|τσάι|tsái|תה|te|茶|chá
+beer|cerveza|bière|cerveja|birra|μπίρα|bíra|בירה|bira|啤酒|píjiǔ
+breakfast|desayuno|petit-déjeuner|café da manhã|colazione|πρωινό|proinó|ארוחת בוקר|aruchat boker|早饭|zǎofàn
+dinner|cena|dîner|jantar|cena|δείπνο|dípno|ארוחת ערב|aruchat erev|晚饭|wǎnfàn
+It's delicious|Está delicioso|C'est délicieux|Está delicioso|È delizioso|Είναι νόστιμο|íne nóstimo|זה טעים|ze ta'im|很好吃|hěn hǎochī
+I'm thirsty|Tengo sed|J'ai soif|Estou com sede|Ho sete|Διψάω|dipsáo|אני צמא|ani tsame|我渴了|wǒ kě le`),
 T('fam','Family and people',`
-mother|madre|mère|mãe|madre|μητέρα|mitéra|אמא|ima
-father|padre|père|pai|padre|πατέρας|patéras|אבא|aba
-brother|hermano|frère|irmão|fratello|αδελφός|adelfós|אח|ach
-sister|hermana|sœur|irmã|sorella|αδελφή|adelfí|אחות|achot
-son|hijo|fils|filho|figlio|γιος|yios|בן|ben
-daughter|hija|fille|filha|figlia|κόρη|kóri|בת|bat
-grandmother|abuela|grand-mère|avó|nonna|γιαγιά|yiayiá|סבתא|savta
-grandfather|abuelo|grand-père|avô|nonno|παππούς|pappoús|סבא|saba
-friend|amigo|ami|amigo|amico|φίλος|fílos|חבר|chaver
-family|familia|famille|família|famiglia|οικογένεια|ikoyénia|משפחה|mishpacha
-husband|esposo|mari|marido|marito|σύζυγος|sízigos|בעל|ba'al
-wife|esposa|femme|esposa|moglie|γυναίκα|yinéka|אישה|isha
-child|niño|enfant|criança|bambino|παιδί|pedí|ילד|yeled
-baby|bebé|bébé|bebê|bebè|μωρό|moró|תינוק|tinok
-parents|padres|parents|pais|genitori|γονείς|gonís|הורים|horim
-uncle|tío|oncle|tio|zio|θείος|thíos|דוד|dod
-aunt|tía|tante|tia|zia|θεία|thía|דודה|doda
-cousin|primo|cousin|primo|cugino|ξάδελφος|xádelfos|בן דוד|ben dod
-man|hombre|homme|homem|uomo|άντρας|ándras|גבר|gever
-people|gente|gens|gente|gente|άνθρωποι|ánthropi|אנשים|anashim`),
+mother|madre|mère|mãe|madre|μητέρα|mitéra|אמא|ima|妈妈|māma
+father|padre|père|pai|padre|πατέρας|patéras|אבא|aba|爸爸|bàba
+brother|hermano|frère|irmão|fratello|αδελφός|adelfós|אח|ach|哥哥、弟弟|gēge (older), dìdi (younger)
+sister|hermana|sœur|irmã|sorella|αδελφή|adelfí|אחות|achot|姐姐、妹妹|jiějie (older), mèimei (younger)
+son|hijo|fils|filho|figlio|γιος|yios|בן|ben|儿子|érzi
+daughter|hija|fille|filha|figlia|κόρη|kóri|בת|bat|女儿|nǚ'ér
+grandmother|abuela|grand-mère|avó|nonna|γιαγιά|yiayiá|סבתא|savta|奶奶|nǎinai (father's side)
+grandfather|abuelo|grand-père|avô|nonno|παππούς|pappoús|סבא|saba|爷爷|yéye (father's side)
+friend|amigo|ami|amigo|amico|φίλος|fílos|חבר|chaver|朋友|péngyou
+family|familia|famille|família|famiglia|οικογένεια|ikoyénia|משפחה|mishpacha|家人|jiārén
+husband|esposo|mari|marido|marito|σύζυγος|sízigos|בעל|ba'al|丈夫|zhàngfu
+wife|esposa|femme|esposa|moglie|γυναίκα|yinéka|אישה|isha|妻子|qīzi
+child|niño|enfant|criança|bambino|παιδί|pedí|ילד|yeled|孩子|háizi
+baby|bebé|bébé|bebê|bebè|μωρό|moró|תינוק|tinok|宝宝|bǎobao
+parents|padres|parents|pais|genitori|γονείς|gonís|הורים|horim|父母|fùmǔ
+uncle|tío|oncle|tio|zio|θείος|thíos|דוד|dod|叔叔|shūshu (father's younger brother)
+aunt|tía|tante|tia|zia|θεία|thía|דודה|doda|阿姨|āyí (mother's sister)
+cousin|primo|cousin|primo|cugino|ξάδελφος|xádelfos|בן דוד|ben dod|表哥|biǎogē (older male cousin)
+man|hombre|homme|homem|uomo|άντρας|ándras|גבר|gever|男人|nánrén
+people|gente|gens|gente|gente|άνθρωποι|ánthropi|אנשים|anashim|人们|rénmen`),
 T('travel','Travel and directions',`
-Where is...?|¿Dónde está...?|Où est... ?|Onde fica...?|Dov'è...?|Πού είναι...;|pu íne...?|איפה...?|eifo...?
-train station|estación de tren|gare|estação de trem|stazione|σιδηροδρομικός σταθμός|sidirodromikós stathmós|תחנת רכבת|tachanat rakevet
-airport|aeropuerto|aéroport|aeroporto|aeroporto|αεροδρόμιο|aerodrómio|שדה תעופה|sde te'ufa
-hotel|hotel|hôtel|hotel|albergo|ξενοδοχείο|xenodochío|מלון|malon
-ticket|tiquete|billet|passagem|biglietto|εισιτήριο|isitírio|כרטיס|kartis
-left|izquierda|gauche|esquerda|sinistra|αριστερά|aristerá|שמאל|smol
-right|derecha|droite|direita|destra|δεξιά|dexiá|ימין|yamin
-straight ahead|derecho|tout droit|em frente|dritto|ευθεία|efthía|ישר|yashar
-How much is it?|¿Cuánto cuesta?|C'est combien ?|Quanto custa?|Quanto costa?|Πόσο κάνει;|póso káni?|כמה זה עולה?|kama ze ole?
-bathroom|baño|toilettes|banheiro|bagno|τουαλέτα|toualéta|שירותים|sherutim
-car|carro|voiture|carro|macchina|αυτοκίνητο|aftokínito|מכונית|mechonit
-bus|bus|bus|ônibus|autobus|λεωφορείο|leoforío|אוטובוס|otobus
-taxi|taxi|taxi|táxi|taxi|ταξί|taxí|מונית|monit
-passport|pasaporte|passeport|passaporte|passaporto|διαβατήριο|diavatírio|דרכון|darkon
-beach|playa|plage|praia|spiaggia|παραλία|paralía|חוף|chof
-street|calle|rue|rua|strada|δρόμος|drómos|רחוב|rechov
-map|mapa|carte|mapa|mappa|χάρτης|chártis|מפה|mapa
-near|cerca|près|perto|vicino|κοντά|kondá|קרוב|karov
-far|lejos|loin|longe|lontano|μακριά|makriá|רחוק|rachok
-I'm lost|Estoy perdido|Je suis perdu|Estou perdido|Mi sono perso|Χάθηκα|cháthika|הלכתי לאיבוד|halachti le'ibud`),
+Where is...?|¿Dónde está...?|Où est... ?|Onde fica...?|Dov'è...?|Πού είναι...;|pu íne...?|איפה...?|eifo...?|……在哪里？|...zài nǎlǐ?
+train station|estación de tren|gare|estação de trem|stazione|σιδηροδρομικός σταθμός|sidirodromikós stathmós|תחנת רכבת|tachanat rakevet|火车站|huǒchēzhàn
+airport|aeropuerto|aéroport|aeroporto|aeroporto|αεροδρόμιο|aerodrómio|שדה תעופה|sde te'ufa|机场|jīchǎng
+hotel|hotel|hôtel|hotel|albergo|ξενοδοχείο|xenodochío|מלון|malon|酒店|jiǔdiàn
+ticket|tiquete|billet|passagem|biglietto|εισιτήριο|isitírio|כרטיס|kartis|票|piào
+left|izquierda|gauche|esquerda|sinistra|αριστερά|aristerá|שמאל|smol|左边|zuǒbian
+right|derecha|droite|direita|destra|δεξιά|dexiá|ימין|yamin|右边|yòubian
+straight ahead|derecho|tout droit|em frente|dritto|ευθεία|efthía|ישר|yashar|一直走|yìzhí zǒu
+How much is it?|¿Cuánto cuesta?|C'est combien ?|Quanto custa?|Quanto costa?|Πόσο κάνει;|póso káni?|כמה זה עולה?|kama ze ole?|多少钱？|duōshao qián?
+bathroom|baño|toilettes|banheiro|bagno|τουαλέτα|toualéta|שירותים|sherutim|洗手间|xǐshǒujiān
+car|carro|voiture|carro|macchina|αυτοκίνητο|aftokínito|מכונית|mechonit|汽车|qìchē
+bus|bus|bus|ônibus|autobus|λεωφορείο|leoforío|אוטובוס|otobus|公共汽车|gōnggòng qìchē
+taxi|taxi|taxi|táxi|taxi|ταξί|taxí|מונית|monit|出租车|chūzūchē
+passport|pasaporte|passeport|passaporte|passaporto|διαβατήριο|diavatírio|דרכון|darkon|护照|hùzhào
+beach|playa|plage|praia|spiaggia|παραλία|paralía|חוף|chof|海滩|hǎitān
+street|calle|rue|rua|strada|δρόμος|drómos|רחוב|rechov|街道|jiēdào
+map|mapa|carte|mapa|mappa|χάρτης|chártis|מפה|mapa|地图|dìtú
+near|cerca|près|perto|vicino|κοντά|kondá|קרוב|karov|近|jìn
+far|lejos|loin|longe|lontano|μακριά|makriá|רחוק|rachok|远|yuǎn
+I'm lost|Estoy perdido|Je suis perdu|Estou perdido|Mi sono perso|Χάθηκα|cháthika|הלכתי לאיבוד|halachti le'ibud|我迷路了|wǒ mílù le`),
 T('time','Time and days',`
-today|hoy|aujourd'hui|hoje|oggi|σήμερα|símera|היום|hayom
-tomorrow|mañana|demain|amanhã|domani|αύριο|ávrio|מחר|machar
-yesterday|ayer|hier|ontem|ieri|χθες|chthes|אתמול|etmol
-now|ahora|maintenant|agora|adesso|τώρα|tóra|עכשיו|achshav
-morning|mañana|matin|manhã|mattina|πρωί|proí|בוקר|boker
-week|semana|semaine|semana|settimana|εβδομάδα|evdomáda|שבוע|shavua
-Monday|lunes|lundi|segunda-feira|lunedì|Δευτέρα|Deftéra|יום שני|yom sheni
-Friday|viernes|vendredi|sexta-feira|venerdì|Παρασκευή|Paraskeví|יום שישי|yom shishi
-Sunday|domingo|dimanche|domingo|domenica|Κυριακή|Kiriakí|יום ראשון|yom rishon
-What time is it?|¿Qué hora es?|Quelle heure est-il ?|Que horas são?|Che ore sono?|Τι ώρα είναι;|ti óra íne?|מה השעה?|ma hasha'a?
-Tuesday|martes|mardi|terça-feira|martedì|Τρίτη|Tríti|יום שלישי|yom shlishi
-Wednesday|miércoles|mercredi|quarta-feira|mercoledì|Τετάρτη|Tetárti|יום רביעי|yom revi'i
-Thursday|jueves|jeudi|quinta-feira|giovedì|Πέμπτη|Pémpti|יום חמישי|yom chamishi
-Saturday|sábado|samedi|sábado|sabato|Σάββατο|Sávvato|שבת|shabat
-night|noche|nuit|noite|notte|νύχτα|níchta|לילה|layla
-hour|hora|heure|hora|ora|ώρα|óra|שעה|sha'a
-month|mes|mois|mês|mese|μήνας|mínas|חודש|chodesh
-year|año|année|ano|anno|χρόνος|chrónos|שנה|shana
-later|más tarde|plus tard|mais tarde|più tardi|αργότερα|argótera|אחר כך|achar kach
-always|siempre|toujours|sempre|sempre|πάντα|pánda|תמיד|tamid
-never|nunca|jamais|nunca|mai|ποτέ|poté|אף פעם|af pa'am`),
+today|hoy|aujourd'hui|hoje|oggi|σήμερα|símera|היום|hayom|今天|jīntiān
+tomorrow|mañana|demain|amanhã|domani|αύριο|ávrio|מחר|machar|明天|míngtiān
+yesterday|ayer|hier|ontem|ieri|χθες|chthes|אתמול|etmol|昨天|zuótiān
+now|ahora|maintenant|agora|adesso|τώρα|tóra|עכשיו|achshav|现在|xiànzài
+morning|mañana|matin|manhã|mattina|πρωί|proí|בוקר|boker|早上|zǎoshang
+week|semana|semaine|semana|settimana|εβδομάδα|evdomáda|שבוע|shavua|星期|xīngqī
+Monday|lunes|lundi|segunda-feira|lunedì|Δευτέρα|Deftéra|יום שני|yom sheni|星期一|xīngqīyī
+Friday|viernes|vendredi|sexta-feira|venerdì|Παρασκευή|Paraskeví|יום שישי|yom shishi|星期五|xīngqīwǔ
+Sunday|domingo|dimanche|domingo|domenica|Κυριακή|Kiriakí|יום ראשון|yom rishon|星期天|xīngqītiān
+What time is it?|¿Qué hora es?|Quelle heure est-il ?|Que horas são?|Che ore sono?|Τι ώρα είναι;|ti óra íne?|מה השעה?|ma hasha'a?|现在几点？|xiànzài jǐ diǎn?
+Tuesday|martes|mardi|terça-feira|martedì|Τρίτη|Tríti|יום שלישי|yom shlishi|星期二|xīngqī'èr
+Wednesday|miércoles|mercredi|quarta-feira|mercoledì|Τετάρτη|Tetárti|יום רביעי|yom revi'i|星期三|xīngqīsān
+Thursday|jueves|jeudi|quinta-feira|giovedì|Πέμπτη|Pémpti|יום חמישי|yom chamishi|星期四|xīngqīsì
+Saturday|sábado|samedi|sábado|sabato|Σάββατο|Sávvato|שבת|shabat|星期六|xīngqīliù
+night|noche|nuit|noite|notte|νύχτα|níchta|לילה|layla|夜晚|yèwǎn
+hour|hora|heure|hora|ora|ώρα|óra|שעה|sha'a|小时|xiǎoshí
+month|mes|mois|mês|mese|μήνας|mínas|חודש|chodesh|月|yuè
+year|año|année|ano|anno|χρόνος|chrónos|שנה|shana|年|nián
+later|más tarde|plus tard|mais tarde|più tardi|αργότερα|argótera|אחר כך|achar kach|晚一点|wǎn yìdiǎn
+always|siempre|toujours|sempre|sempre|πάντα|pánda|תמיד|tamid|总是|zǒngshì
+never|nunca|jamais|nunca|mai|ποτέ|poté|אף פעם|af pa'am|从不|cóngbù`),
 T('verbs','Everyday verbs',`
-to eat|comer|manger|comer|mangiare|τρώω|tróo|לאכול|le'echol
-to drink|beber|boire|beber|bere|πίνω|píno|לשתות|lishtot
-to go|ir|aller|ir|andare|πηγαίνω|piyéno|ללכת|lalechet
-to speak|hablar|parler|falar|parlare|μιλάω|miláo|לדבר|ledaber
-to want|querer|vouloir|querer|volere|θέλω|thélo|לרצות|lirtsot
-to know (a fact)|saber|savoir|saber|sapere|ξέρω|xéro|לדעת|lada'at
-to see|ver|voir|ver|vedere|βλέπω|vlépo|לראות|lir'ot
-to love|amar|aimer|amar|amare|αγαπώ|agapó|לאהוב|le'ehov
-to sleep|dormir|dormir|dormir|dormire|κοιμάμαι|kimáme|לישון|lishon
-to live|vivir|vivre|viver|vivere|ζω|zo|לחיות|lichyot
-to come|venir|venir|vir|venire|έρχομαι|érchome|לבוא|lavo
-to do / to make|hacer|faire|fazer|fare|κάνω|káno|לעשות|la'asot
-to work|trabajar|travailler|trabalhar|lavorare|δουλεύω|doulévo|לעבוד|la'avod
-to buy|comprar|acheter|comprar|comprare|αγοράζω|agorázo|לקנות|liknot
-to read|leer|lire|ler|leggere|διαβάζω|diavázo|לקרוא|likro
-to write|escribir|écrire|escrever|scrivere|γράφω|gráfo|לכתוב|lichtov
-to understand|entender|comprendre|entender|capire|καταλαβαίνω|katalavéno|להבין|lehavin
-to learn|aprender|apprendre|aprender|imparare|μαθαίνω|mathéno|ללמוד|lilmod
-to open|abrir|ouvrir|abrir|aprire|ανοίγω|anígo|לפתוח|liftoach
-to wait|esperar|attendre|esperar|aspettare|περιμένω|periméno|לחכות|lechakot
-to pay|pagar|payer|pagar|pagare|πληρώνω|pliróno|לשלם|leshalem`),
+to eat|comer|manger|comer|mangiare|τρώω|tróo|לאכול|le'echol|吃|chī
+to drink|beber|boire|beber|bere|πίνω|píno|לשתות|lishtot|喝|hē
+to go|ir|aller|ir|andare|πηγαίνω|piyéno|ללכת|lalechet|去|qù
+to speak|hablar|parler|falar|parlare|μιλάω|miláo|לדבר|ledaber|说|shuō
+to want|querer|vouloir|querer|volere|θέλω|thélo|לרצות|lirtsot|想要|xiǎngyào
+to know (a fact)|saber|savoir|saber|sapere|ξέρω|xéro|לדעת|lada'at|知道|zhīdào
+to see|ver|voir|ver|vedere|βλέπω|vlépo|לראות|lir'ot|看见|kànjiàn
+to love|amar|aimer|amar|amare|αγαπώ|agapó|לאהוב|le'ehov|爱|ài
+to sleep|dormir|dormir|dormir|dormire|κοιμάμαι|kimáme|לישון|lishon|睡觉|shuìjiào
+to live|vivir|vivre|viver|vivere|ζω|zo|לחיות|lichyot|生活|shēnghuó
+to come|venir|venir|vir|venire|έρχομαι|érchome|לבוא|lavo|来|lái
+to do / to make|hacer|faire|fazer|fare|κάνω|káno|לעשות|la'asot|做|zuò
+to work|trabajar|travailler|trabalhar|lavorare|δουλεύω|doulévo|לעבוד|la'avod|工作|gōngzuò
+to buy|comprar|acheter|comprar|comprare|αγοράζω|agorázo|לקנות|liknot|买|mǎi
+to read|leer|lire|ler|leggere|διαβάζω|diavázo|לקרוא|likro|读|dú
+to write|escribir|écrire|escrever|scrivere|γράφω|gráfo|לכתוב|lichtov|写|xiě
+to understand|entender|comprendre|entender|capire|καταλαβαίνω|katalavéno|להבין|lehavin|明白|míngbai
+to learn|aprender|apprendre|aprender|imparare|μαθαίνω|mathéno|ללמוד|lilmod|学习|xuéxí
+to open|abrir|ouvrir|abrir|aprire|ανοίγω|anígo|לפתוח|liftoach|打开|dǎkāi
+to wait|esperar|attendre|esperar|aspettare|περιμένω|periméno|לחכות|lechakot|等|děng
+to pay|pagar|payer|pagar|pagare|πληρώνω|pliróno|לשלם|leshalem|付钱|fùqián`),
 T('feel','Describing things',`
-happy|feliz|heureux|feliz|felice|χαρούμενος|charoúmenos|שמח|sameach
-sad|triste|triste|triste|triste|λυπημένος|lipiménos|עצוב|atsuv
-tired|cansado|fatigué|cansado|stanco|κουρασμένος|kourazménos|עייף|ayef
-good|bueno|bon|bom|buono|καλός|kalós|טוב|tov
-bad|malo|mauvais|ruim|cattivo|κακός|kakós|רע|ra
-big|grande|grand|grande|grande|μεγάλος|megálos|גדול|gadol
-small|pequeño|petit|pequeno|piccolo|μικρός|mikrós|קטן|katan
-beautiful|hermoso|beau|bonito|bello|όμορφος|ómorfos|יפה|yafe
-hot|caliente|chaud|quente|caldo|ζεστός|zestós|חם|cham
-cold|frío|froid|frio|freddo|κρύος|kríos|קר|kar
-new|nuevo|nouveau|novo|nuovo|καινούργιος|kenoúryios|חדש|chadash
-old (thing)|viejo|vieux|velho|vecchio|παλιός|paliós|ישן|yashan
-cheap|barato|bon marché|barato|economico|φτηνός|ftinós|זול|zol
-expensive|caro|cher|caro|caro|ακριβός|akrivós|יקר|yakar
-easy|fácil|facile|fácil|facile|εύκολος|éfkolos|קל|kal
-difficult|difícil|difficile|difícil|difficile|δύσκολος|dískolos|קשה|kashe
-fast|rápido|rapide|rápido|veloce|γρήγορος|grígoros|מהיר|mahir
-slow|lento|lent|lento|lento|αργός|argós|איטי|iti
-busy|ocupado|occupé|ocupado|occupato|απασχολημένος|apascholiménos|עסוק|asuk
-angry|bravo|fâché|bravo|arrabbiato|θυμωμένος|thimoménos|כועס|ko'es`),
+happy|feliz|heureux|feliz|felice|χαρούμενος|charoúmenos|שמח|sameach|高兴|gāoxìng
+sad|triste|triste|triste|triste|λυπημένος|lipiménos|עצוב|atsuv|难过|nánguò
+tired|cansado|fatigué|cansado|stanco|κουρασμένος|kourazménos|עייף|ayef|累|lèi
+good|bueno|bon|bom|buono|καλός|kalós|טוב|tov|好|hǎo
+bad|malo|mauvais|ruim|cattivo|κακός|kakós|רע|ra|坏|huài
+big|grande|grand|grande|grande|μεγάλος|megálos|גדול|gadol|大|dà
+small|pequeño|petit|pequeno|piccolo|μικρός|mikrós|קטן|katan|小|xiǎo
+beautiful|hermoso|beau|bonito|bello|όμορφος|ómorfos|יפה|yafe|漂亮|piàoliang
+hot|caliente|chaud|quente|caldo|ζεστός|zestós|חם|cham|热|rè
+cold|frío|froid|frio|freddo|κρύος|kríos|קר|kar|冷|lěng
+new|nuevo|nouveau|novo|nuovo|καινούργιος|kenoúryios|חדש|chadash|新|xīn
+old (thing)|viejo|vieux|velho|vecchio|παλιός|paliós|ישן|yashan|旧|jiù
+cheap|barato|bon marché|barato|economico|φτηνός|ftinós|זול|zol|便宜|piányi
+expensive|caro|cher|caro|caro|ακριβός|akrivós|יקר|yakar|贵|guì
+easy|fácil|facile|fácil|facile|εύκολος|éfkolos|קל|kal|容易|róngyì
+difficult|difícil|difficile|difícil|difficile|δύσκολος|dískolos|קשה|kashe|难|nán
+fast|rápido|rapide|rápido|veloce|γρήγορος|grígoros|מהיר|mahir|快|kuài
+slow|lento|lent|lento|lento|αργός|argós|איטי|iti|慢|màn
+busy|ocupado|occupé|ocupado|occupato|απασχολημένος|apascholiménos|עסוק|asuk|忙|máng
+angry|bravo|fâché|bravo|arrabbiato|θυμωμένος|thimoménos|כועס|ko'es|生气|shēngqì`),
 T('col','Colours',`
-red|rojo|rouge|vermelho|rosso|κόκκινο|kókkino|אדום|adom
-blue|azul|bleu|azul|blu|μπλε|ble|כחול|kachol
-green|verde|vert|verde|verde|πράσινο|prásino|ירוק|yarok
-yellow|amarillo|jaune|amarelo|giallo|κίτρινο|kítrino|צהוב|tsahov
-black|negro|noir|preto|nero|μαύρο|mávro|שחור|shachor
-white|blanco|blanc|branco|bianco|άσπρο|áspro|לבן|lavan
-orange|naranja|orange|laranja|arancione|πορτοκαλί|portokalí|כתום|katom
-pink|rosa|rose|rosa|rosa|ροζ|roz|ורוד|varod
-grey|gris|gris|cinza|grigio|γκρι|gri|אפור|afor
-brown|café|marron|marrom|marrone|καφέ|kafé|חום|chum`),
+red|rojo|rouge|vermelho|rosso|κόκκινο|kókkino|אדום|adom|红色|hóngsè
+blue|azul|bleu|azul|blu|μπλε|ble|כחול|kachol|蓝色|lánsè
+green|verde|vert|verde|verde|πράσινο|prásino|ירוק|yarok|绿色|lǜsè
+yellow|amarillo|jaune|amarelo|giallo|κίτρινο|kítrino|צהוב|tsahov|黄色|huángsè
+black|negro|noir|preto|nero|μαύρο|mávro|שחור|shachor|黑色|hēisè
+white|blanco|blanc|branco|bianco|άσπρο|áspro|לבן|lavan|白色|báisè
+orange|naranja|orange|laranja|arancione|πορτοκαλί|portokalí|כתום|katom|橙色|chéngsè
+pink|rosa|rose|rosa|rosa|ροζ|roz|ורוד|varod|粉色|fěnsè
+grey|gris|gris|cinza|grigio|γκρι|gri|אפור|afor|灰色|huīsè
+brown|café|marron|marrom|marrone|καφέ|kafé|חום|chum|棕色|zōngsè`),
 T('home','At home',`
-house|casa|maison|casa|casa|σπίτι|spíti|בית|bayit
-door|puerta|porte|porta|porta|πόρτα|pórta|דלת|delet
-window|ventana|fenêtre|janela|finestra|παράθυρο|paráthiro|חלון|chalon
-kitchen|cocina|cuisine|cozinha|cucina|κουζίνα|kouzína|מטבח|mitbach
-bedroom|habitación|chambre|quarto|camera da letto|υπνοδωμάτιο|ipnodomátio|חדר שינה|chadar sheina
-bed|cama|lit|cama|letto|κρεβάτι|kreváti|מיטה|mita
-table|mesa|table|mesa|tavolo|τραπέζι|trapézi|שולחן|shulchan
-chair|silla|chaise|cadeira|sedia|καρέκλα|karékla|כיסא|kise
-key|llave|clé|chave|chiave|κλειδί|klidí|מפתח|mafte'ach
-phone|teléfono|téléphone|telefone|telefono|τηλέφωνο|tiléfono|טלפון|telefon`)
+house|casa|maison|casa|casa|σπίτι|spíti|בית|bayit|房子|fángzi
+door|puerta|porte|porta|porta|πόρτα|pórta|דלת|delet|门|mén
+window|ventana|fenêtre|janela|finestra|παράθυρο|paráthiro|חלון|chalon|窗户|chuānghu
+kitchen|cocina|cuisine|cozinha|cucina|κουζίνα|kouzína|מטבח|mitbach|厨房|chúfáng
+bedroom|habitación|chambre|quarto|camera da letto|υπνοδωμάτιο|ipnodomátio|חדר שינה|chadar sheina|卧室|wòshì
+bed|cama|lit|cama|letto|κρεβάτι|kreváti|מיטה|mita|床|chuáng
+table|mesa|table|mesa|tavolo|τραπέζι|trapézi|שולחן|shulchan|桌子|zhuōzi
+chair|silla|chaise|cadeira|sedia|καρέκλα|karékla|כיסא|kise|椅子|yǐzi
+key|llave|clé|chave|chiave|κλειδί|klidí|מפתח|mafte'ach|钥匙|yàoshi
+phone|teléfono|téléphone|telefone|telefono|τηλέφωνο|tiléfono|טלפון|telefon|手机|shǒujī`)
 ];
 const MED=[
 T('med1','The body',`
@@ -877,7 +878,16 @@ he:I(`
 יצא מהכלים|yatsa mehakelim|He went out of the vessels|He lost his temper
 לעשות סלט|la'asot salat|To make a salad|To mix things up, make a mess
 קטן עליי|katan alai|Small on me|No problem, easy for me
-לשים פס|lasim pas|To put a stripe|To not care, ignore`)};
+לשים פס|lasim pas|To put a stripe|To not care, ignore`),
+zh:I(`
+马马虎虎|mǎmahūhū|Horse horse, tiger tiger|So-so, not great
+对牛弹琴|duì niú tán qín|To play the lute to a cow|To talk to someone who will never understand
+画蛇添足|huà shé tiān zú|To draw a snake and add feet|To spoil something by adding too much
+入乡随俗|rù xiāng suí sú|Enter the village, follow its customs|When in Rome, do as the Romans do
+一石二鸟|yì shí èr niǎo|One stone, two birds|To solve two problems with one action
+塞翁失马|sài wēng shī mǎ|The old man at the border lost his horse|A blessing in disguise
+井底之蛙|jǐng dǐ zhī wā|A frog at the bottom of a well|Someone with a very narrow view of the world
+吃醋|chī cù|To eat vinegar|To be jealous in love`)};
 const IV=[0,1,3,7,16,35];
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -893,9 +903,10 @@ try{const j=JSON.parse(localStorage.getItem('polyglot:v1')||'null');if(j){Object
 const saveLocal=()=>{try{localStorage.setItem('polyglot:v1',JSON.stringify({S,P,D}))}catch(e){}};
 
 const allLangs=()=>[...LANGS.map(l=>({id:l[0],own:l[1],en:l[2],tts:l[3],sp:l[4],builtin:true})),...S.custom.map(c=>({id:c.id,own:c.name,en:c.name,builtin:false}))];
-const lbl=l=>(l.id==='he'||l.id==='el')?l.own+' ('+l.en+')':l.own;
+const SCRIPTS=['el','he','zh']; // other writing systems: always show how it sounds and the English
+const lbl=l=>SCRIPTS.includes(l.id)?l.own+' ('+l.en+')':l.own;
 const lang=id=>allLangs().find(l=>l.id===id)||{id,own:id,en:id};
-const tg=()=>S.target,bs=()=>S.base;
+const tg=()=>S.target,bs=()=>S.base,scr=()=>SCRIPTS.includes(tg());
 
 function builtinItems(topic){
   const t=tg(),b=bs();if(COL[t]==null)return[];
@@ -903,7 +914,7 @@ function builtinItems(topic){
   return topic.rows.map((r,i)=>({id:topic.id+':'+i,t:r[COL[t]],tr:TRC[t]!=null?(r[TRC[t]]||''):'',b:r[COL[b]]||r[0],en:r[0],src:topic.n})).filter(x=>x.t);
 }
 const decks=kind=>Object.values(D).filter(d=>d.lang===tg()&&(d.kind||'words')===kind).sort((a,b)=>a.created-b.created);
-const showEn=i=>!!i&&!!i.en&&(tg()==='he'||tg()==='el');
+const showEn=i=>!!i&&!!i.en&&scr();
 const deckItems=d=>(d.items||[]).map((x,i)=>({id:d.id+':'+i,t:x.t,tr:x.tr||'',b:x.b,en:x.en||(d.base==='en'?x.b:''),lit:x.lit,ex:x.ex,exb:x.exb,src:d.title}));
 function sources(){
   const s=TOPICS.map(t=>({key:t.id,name:t.n,group:t.group,items:builtinItems(t)})).filter(s=>s.items.length);
@@ -962,14 +973,14 @@ async function initSync(){
 /* ---------- speech ---------- */
 let tts=null,audioEl=null,recState=null;
 const SYN=window.speechSynthesis||null;
-const PREF={es:['es-co','es-419','es-us','es-mx','es'],pt:['pt-br','pt'],en:['en-us','en-gb','en'],fr:['fr-fr','fr'],it:['it-it','it'],el:['el'],he:['he','iw']};
+const PREF={es:['es-co','es-419','es-us','es-mx','es'],pt:['pt-br','pt'],en:['en-us','en-gb','en'],fr:['fr-fr','fr'],it:['it-it','it'],el:['el'],he:['he','iw'],zh:['zh-cn','cmn-cn','zh-hans','zh-sg','zh-tw','cmn','zh']};
 const NOVELTY=/eddy|flo\b|grand|reed|rocko|sandy|shelley|bad news|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|kathy|ralph/i;
 const norm=s=>String(s||'').toLowerCase().replace(/_/g,'-');
 const clean=t=>String(t).replace(/\.\.\./g,'').replace(/…/g,'').trim();
 function voicesFor(lid){
   const p=PREF[lid];if(!SYN||!p)return[];
-  const base=p[p.length-1];const alt=lid==='he'?['he','iw']:[base];
-  return SYN.getVoices().filter(v=>alt.includes(norm(v.lang).split('-')[0]));
+  const base=p[p.length-1];const alt=lid==='he'?['he','iw']:lid==='zh'?['zh','cmn']:[base];
+  return SYN.getVoices().filter(v=>alt.includes(norm(v.lang).split('-')[0])&&!/-(hk|mo)\b/.test(norm(v.lang)));
 }
 function pickVoice(lid){
   const vs=voicesFor(lid);if(!vs.length)return null;
@@ -1043,7 +1054,7 @@ $('#swapBtn').addEventListener('click',()=>{if(COL[S.target]==null)return;setLan
 $('#addCancel').addEventListener('click',()=>$('#addDlg').hidden=true);
 $('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#addName').value.trim();if(!n)return;
   const ex=allLangs().find(l=>l.own.toLowerCase()===n.toLowerCase()||l.en.toLowerCase()===n.toLowerCase());
-  let id=ex?.id;if(!id){id='x-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30);S.custom.push({id,name:n})}
+  let id=ex?.id||(/^(mandar[ií]n( chinese)?|chinese|chino( mandar[ií]n)?|普通话|汉语)$/i.test(n)?'zh':'');if(!id){id='x-'+n.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,30);S.custom.push({id,name:n})}
   $('#addDlg').hidden=true;renderPickers();setLangs(S.base,id);go('tutor');
 });
 
@@ -1075,7 +1086,7 @@ function renderStage(){
   <div class="word"><div class="small mut">${esc(it.src)}</div>
     <div class="big" dir="auto" style="margin-top:6px">${esc(it.t)}</div>
     ${it.tr?`<div class="tr">${esc(it.tr)}</div>`:''}
-    ${it.en&&(tg()==='he'||tg()==='el')?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}
+    ${it.en&&scr()?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}
     <div style="margin-top:12px">${sp}</div>
     ${ses.rev?`<div class="meaning" dir="auto">${esc(it.b)}${canSpeak()&&COL[bs()]!=null?` <button class="spk sm" data-say="${esc(it.b)}" data-l="${bs()}" aria-label="Listen to the meaning">${SPK}</button>`:''}</div>${canRec?`<div class="row" style="justify-content:center;margin-top:8px"><button class="link" id="recBtn">${recState?'Stop recording':(S.recs||[]).includes(tg()+'|'+clean(it.t))?'Record again':'Record your own pronunciation'}</button>${(S.recs||[]).includes(tg()+'|'+clean(it.t))&&!recState?'<button class="link" id="recDel">Use the phone voice</button>':''}</div>`:''}${it.ex?`<div class="ex" dir="auto"><div>${esc(it.ex)}</div><div class="mut small">${esc(it.exb||'')}</div></div>`:''}`:''}
   </div>
@@ -1120,7 +1131,8 @@ function renderTopics(){
   $('#topics').innerHTML=h;
   $('#topics').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{startSession(b.dataset.k);window.scrollTo({top:0,behavior:'smooth'})});
   const tt=$('#toTutor');if(tt)tt.onclick=()=>go('tutor');
-  $('#learnNote').hidden=!['el','he'].includes(tg())&&!['el','he'].includes(bs());
+  const ln=$('#learnNote'),ls=[tg(),bs()];ln.hidden=!ls.some(l=>SCRIPTS.includes(l));
+  ln.textContent=[ls.includes('zh')?'Mandarin uses simplified characters. The pinyin underneath shows how each word sounds, with its tone; 不 and 一 are marked with the tone you really hear. See “The 4 tones” in the Speak tab.':'',ls.some(l=>l==='el'||l==='he')?'Greek and Hebrew adjectives are given in the masculine form; Greek verbs in the "I" form, as dictionaries list them.':''].filter(Boolean).join(' ');
 }
 
 /* ---------- quiz ---------- */
@@ -1153,12 +1165,12 @@ function renderQuiz(){
     $('#qAgain').onclick=()=>startQuiz(quiz.kind,quiz.qs.length);$('#qBack').onclick=()=>go('learn');return}
   const q=quiz.qs[quiz.i],it=q.it,L=tg();
   let prompt;
-  if(q.type==='listen')prompt=`<div class="lbl">Listen and choose the meaning</div><div style="margin:14px 0"><button class="spk" style="width:72px;height:72px" data-say="${esc(it.t)}" aria-label="Play again">${SPK}</button></div>${quiz.picked!=null?`<div class="big" dir="auto">${esc(it.t)}</div>${showEn(it)?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}`:''}`;
+  if(q.type==='listen')prompt=`<div class="lbl">Listen and choose the meaning</div><div style="margin:14px 0"><button class="spk" style="width:72px;height:72px" data-say="${esc(it.t)}" aria-label="Play again">${SPK}</button></div>${quiz.picked!=null?`<div class="big" dir="auto">${esc(it.t)}</div>${it.tr?`<div class="tr">${esc(it.tr)}</div>`:''}${showEn(it)?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}`:''}`;
   else if(q.type==='b2t')prompt=`<div class="lbl">How do you say this in ${esc(lbl(lang(L)))}?</div><div class="big" dir="auto" style="margin-top:8px">${esc(it.b)}</div>`;
   else prompt=`<div class="lbl">${q.type==='idiom'?'What does this idiom mean?':'What does this mean?'}</div><div class="big" dir="auto" style="margin-top:8px">${esc(it.t)}</div>${it.tr?`<div class="tr">${esc(it.tr)}</div>`:''}${showEn(it)?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}`;
   el.innerHTML=`<div class="row"><span class="lbl">Question ${quiz.i+1} of ${quiz.qs.length}</span><span class="sp"></span><span class="lbl">${quiz.score} correct</span></div><div class="bar"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div>
   <div class="word">${prompt}</div>
-  <div class="opts">${q.opts.map((o,j)=>{let c='';if(quiz.picked!=null){if(o===q.ans)c='good';else if(j===quiz.picked)c='badc'}return`<button class="opt ${c}" dir="auto" data-o="${j}" ${quiz.picked!=null?'disabled':''}>${esc(o)}${q.type==='b2t'&&showEn(enOf(o))?`<span class="oen">English: ${esc(enOf(o).en)}</span>`:''}</button>`}).join('')}</div>
+  <div class="opts">${q.opts.map((o,j)=>{let c='';if(quiz.picked!=null){if(o===q.ans)c='good';else if(j===quiz.picked)c='badc'}return`<button class="opt ${c}" dir="auto" data-o="${j}" ${quiz.picked!=null?'disabled':''}>${esc(o)}${q.type==='b2t'&&showEn(enOf(o))?`<span class="oen">${enOf(o).tr?esc(enOf(o).tr)+' · ':''}English: ${esc(enOf(o).en)}</span>`:''}</button>`}).join('')}</div>
   ${quiz.picked!=null?'<button class="btn pri wide" id="qNext">Next</button>':''}`;
   el.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const j=+b.dataset.o;quiz.picked=j;const ok=q.opts[j]===q.ans;if(ok){quiz.score++;activity(10)}else activity(1);renderQuiz();if(q.type!=='idiom')say(it.t,L)});
   const n=$('#qNext');if(n)n.onclick=()=>{quiz.i++;quiz.picked=null;if(quiz.i>=quiz.qs.length&&quiz.kind==='words'){day().quiz=true;S.updated=Date.now();mark('settings');renderRoutine()}renderQuiz();const nq=quiz.qs[quiz.i];if(nq&&nq.type==='listen')say(nq.it.t,L)};
@@ -1283,7 +1295,7 @@ $('#idMore').onclick=()=>generate('idioms','',8);
 async function send(text){
   text=text.trim();if(!text||!sample||busy)return;const{b,t}=names();
   busy=true;$('#askIn').value='';$('#askMsg').textContent='';
-  const sys=`You are a warm, patient ${t} tutor. The student speaks ${b} and is learning ${t}. Explain in ${b}, with examples in ${t} (add a romanization if ${t} uses a non-Latin script). When the student writes in ${t}, gently correct mistakes and explain why.${tg()==='he'||tg()==='el'?` Every time you write ${t} (a word, phrase or sentence), put right after it, in parentheses, its romanization and its English meaning, like this: ${tg()==='he'?'שלום (shalom, English: hello)':'καλημέρα (kaliméra, English: good morning)'}. Always give the English, even if the student speaks another language.`:''} Keep answers short and suited to reading on a phone. Plain text only: no markdown, no asterisks, no headings.\n\nStudent: `;
+  const sys=`You are a warm, patient ${t} tutor. The student speaks ${b} and is learning ${t}. Explain in ${b}, with examples in ${t} (add a romanization if ${t} uses a non-Latin script). When the student writes in ${t}, gently correct mistakes and explain why.${scr()?` Every time you write ${t} (a word, phrase or sentence), put right after it, in parentheses, its romanization and its English meaning, like this: ${{he:'שלום (shalom, English: hello)',el:'καλημέρα (kaliméra, English: good morning)',zh:'你好 (nǐ hǎo, English: hello)'}[tg()]}${tg()==='zh'?'. Use simplified characters and pinyin with tone marks':''}. Always give the English, even if the student speaks another language.`:''} Keep answers short and suited to reading on a phone. Plain text only: no markdown, no asterisks, no headings.\n\nStudent: `;
   chat.push({role:'user',content:(chat.length?'':sys)+text,show:text});
   const reply={role:'assistant',content:'…'};chat.push(reply);renderTutor();
   try{
@@ -1312,7 +1324,8 @@ const PRAISE={
   pt:[['Muito bem!','','Very good!'],['Ótimo!','','Great!'],['Parabéns!','','Well done!']],
   it:[['Molto bene!','','Very good!'],['Bravo!','','Well done!'],['Ottimo!','','Great!']],
   el:[['Μπράβο!','Brávo!','Well done!'],['Πολύ καλά!','Polí kalá!','Very good!'],['Τέλεια!','Téleia!','Perfect!']],
-  he:[['כל הכבוד!','kol hakavod!','Well done!'],['מצוין!','metsuyan!','Excellent!'],['יופי!','yofi!','Great!']]
+  he:[['כל הכבוד!','kol hakavod!','Well done!'],['מצוין!','metsuyan!','Excellent!'],['יופי!','yofi!','Great!']],
+  zh:[['太棒了！','tài bàng le!','Awesome!'],['很好！','hěn hǎo!','Very good!'],['真厉害！','zhēn lìhai!','Impressive!']]
 };
 // Like a kid: picture sets. Each word is looked up in the built-in lessons, so it works in every language.
 const KIDS=[
@@ -1332,8 +1345,11 @@ const PAIRS={
   es:[['pero','perro'],['caro','carro'],['coro','corro'],['rojo','rollo'],['pelo','pero'],['cana','caña'],['pena','peña'],['mesa','misa']],
   fr:[['poisson','poison'],['dessus','dessous'],['vu','vous'],['rue','roue'],['cheveux','chevaux']],
   it:[['pala','palla'],['caro','carro'],['sete','sette'],['nono','nonno'],['papa','pappa']],
-  pt:[['avó','avô'],['caro','carro'],['pais','país'],['vovó','vovô']]
+  pt:[['avó','avô'],['caro','carro'],['pais','país'],['vovó','vovô']],
+  zh:[['妈','马'],['买','卖'],['汤','糖'],['四','十'],['水','睡'],['书','树'],['眼睛','眼镜'],['问','吻']]
 };
+const PTR={妈:'mā · mother',马:'mǎ · horse',买:'mǎi · to buy',卖:'mài · to sell',汤:'tāng · soup',糖:'táng · sugar',四:'sì · four',十:'shí · ten',水:'shuǐ · water',睡:'shuì · to sleep',书:'shū · book',树:'shù · tree',眼睛:'yǎnjing · eyes',眼镜:'yǎnjìng · glasses',问:'wèn · to ask',吻:'wěn · to kiss'};
+const ptr=w=>tg()==='zh'&&PTR[w]?`<span class="oen">${esc(PTR[w])}</span>`:'';
 // Talk with me: beginner conversations, English | Spanish (Colombia). "___" means: say your own word there.
 const TALK=[
   {id:'meet',t:'Nice to meet you',e:'👋',who:'sofia',l:[
@@ -1392,9 +1408,25 @@ const TALK=[
     ['you','Thank you, doctor.','Gracias, doctora.']]}
 ];
 
+/* Mandarin lines for "Talk with me", same order as TALK: [Mandarin, pinyin, note?] */
+const TALKZH={
+  meet:[['你好！我叫索菲亚。你叫什么名字？','Nǐ hǎo! Wǒ jiào Suǒfēiyà. Nǐ jiào shénme míngzi?'],['你好！我叫___。','Nǐ hǎo! Wǒ jiào ___.'],['很高兴认识你！你是哪里人？','Hěn gāoxìng rènshi nǐ! Nǐ shì nǎlǐ rén?'],['我来自___。你呢？','Wǒ láizì ___. Nǐ ne?','你呢?(nǐ ne?) sends the question back: "and you?"'],['我来自波哥大。你好吗？','Wǒ láizì Bōgēdà. Nǐ hǎo ma?'],['我很好，谢谢。','Wǒ hěn hǎo, xièxie.'],['太好了！回头见！','Tài hǎo le! Huítóu jiàn!'],['再见！回头见！','Zàijiàn! Huítóu jiàn!']],
+  cafe:[['早上好！您想喝什么？','Zǎoshang hǎo! Nín xiǎng hē shénme?','您 (nín) is the polite "you", like "usted".'],['请给我一杯黑咖啡。','Qǐng gěi wǒ yì bēi hēi kāfēi.','一杯 (yì bēi) means "one cup of".'],['要吃点什么吗？','Yào chī diǎn shénme ma?'],['好的，请给我一个奶酪面包。','Hǎo de, qǐng gěi wǒ yí gè nǎilào miànbāo.'],['给您。还要别的吗？','Gěi nín. Hái yào bié de ma?'],['不用了，谢谢。多少钱？','Búyòng le, xièxie. Duōshao qián?','不用了 (búyòng le) is the polite "no, thank you".'],['五千比索。','Wǔqiān bǐsuǒ.'],['给您。谢谢！','Gěi nín. Xièxie!'],['祝您愉快！','Zhù nín yúkuài!']],
+  dir:[['请问，洗手间在哪里？','Qǐngwèn, xǐshǒujiān zài nǎlǐ?','请问 (qǐngwèn) means "may I ask". Use it before any question to a stranger.'],['一直走，然后左转。','Yìzhí zǒu, ránhòu zuǒ zhuǎn.'],['远吗？','Yuǎn ma?'],['不远，很近。','Bù yuǎn, hěn jìn.'],['非常感谢！','Fēicháng gǎnxiè!'],['不客气。','Bú kèqi.']],
+  market:[['您好！您需要什么？','Nín hǎo! Nín xūyào shénme?'],['苹果怎么卖？','Píngguǒ zěnme mài?','怎么卖?(zěnme mài?) is what people ask at the market: "how do you sell it?"'],['两千比索一磅。','Liǎngqiān bǐsuǒ yí bàng.'],['请给我两磅。','Qǐng gěi wǒ liǎng bàng.','"Two of something" is 两 (liǎng), not 二 (èr).'],['给您。还要别的吗？','Gěi nín. Hái yào bié de ma?'],['不用了，就这些。谢谢！','Búyòng le, jiù zhèxiē. Xièxie!'],['谢谢，慢走！','Xièxie, màn zǒu!','慢走 (màn zǒu) is word for word "walk slowly". Shopkeepers say it for "take care".']],
+  air:[['下午好。请出示您的护照。','Xiàwǔ hǎo. Qǐng chūshì nín de hùzhào.'],['给您。','Gěi nín.'],['您飞往哪里？','Nín fēi wǎng nǎlǐ?'],['去麦德林。','Qù Màidélín.'],['您要托运行李吗？','Nín yào tuōyùn xíngli ma?'],['要，一件行李。','Yào, yí jiàn xíngli.','Chinese often answers by repeating the verb: 要吗?(do you want?) → 要 (yes).'],['靠窗还是靠过道？','Kào chuāng háishi kào guòdào?'],['靠窗，谢谢。','Kào chuāng, xièxie.'],['这是您的登机牌。十二号登机口。','Zhè shì nín de dēngjīpái. Shí\'èr hào dēngjīkǒu.'],['非常感谢！','Fēicháng gǎnxiè!']],
+  doc:[['早上好。您哪里不舒服？','Zǎoshang hǎo. Nín nǎlǐ bù shūfu?','Doctors ask "where are you uncomfortable?"'],['我头疼，还发烧。','Wǒ tóuténg, hái fāshāo.'],['什么时候开始的？','Shénme shíhou kāishǐ de?'],['昨天开始的。','Zuótiān kāishǐ de.'],['您对什么药过敏吗？','Nín duì shénme yào guòmǐn ma?'],['没有。','Méiyǒu.'],['这个药每八小时吃一次，多休息。','Zhège yào měi bā xiǎoshí chī yí cì, duō xiūxi.','In Chinese you "eat" medicine: 吃药 (chī yào).'],['谢谢医生。','Xièxie yīshēng.']]
+};
+for(const s of TALK)(TALKZH[s.id]||[]).forEach((z,i)=>{const l=s.l[i];if(l){l[4]=z[0];l[5]=z[1];l[6]=z[2]}});
+
 /* speech recognition: checks what the learner says */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
-const fold=s=>String(s||'').normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g,'').toLowerCase().replace(/[¿?¡!.,;:"“”'’()\-–—…·]/g,' ').replace(/\s+/g,' ').trim();
+const foldL=s=>String(s||'').normalize('NFD').replace(/[̀-֑ͯ-ׇ]/g,'').toLowerCase().replace(/[¿?¡!.,;:"“”'’()\-–—…·]/g,' ').replace(/\s+/g,' ').trim();
+const HAN=/[\u3400-\u9fff]/;
+// Mandarin: no spaces or punctuation; digits become characters; words that sound exactly the same count as the same
+const ZSAME={她:'他',它:'他',两:'二',吗:'妈',嘛:'妈',在:'再',作:'做',坐:'做',座:'做',时:'十',食:'十',石:'十',期:'七',妻:'七',叔:'书',输:'书',堂:'糖',塘:'糖',事:'是',市:'是',世:'是',鱼:'于',余:'于',那:'哪',号:'好',肆:'四',码:'马',麦:'卖',文:'闻'};
+function zNum(n){n=+n;const d='零一二三四五六七八九';if(n<10)return d[n];if(n<20)return'十'+(n%10?d[n%10]:'');if(n>9999)return String(n);let o='',z=false;for(const[u,c]of[[1000,'千'],[100,'百'],[10,'十'],[1,'']]){const k=n/u|0;n%=u;if(k){if(z&&o)o+='零';o+=d[k]+c;z=false}else z=true}return o}
+const fold=s=>{const f=foldL(s);return HAN.test(f)||tg()==='zh'?f.replace(/\d+/g,zNum).replace(/[\s\p{P}]/gu,'').replace(/./gu,c=>ZSAME[c]||c):f};
 function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
 function sim(a,b){a=fold(a);b=fold(b);if(!a||!b)return 0;return 1-lev(a,b)/Math.max(a.length,b.length)}
 let srOn=null,srOff=false;
@@ -1423,7 +1455,7 @@ function micError(e){
 function praise(){const p=PRAISE[tg()];if(!p)return null;const x=p[Math.random()*p.length|0];say(x[0],tg(),{pitch:CHARS.poly.pitch,quiet:true});return x}
 const pTxt=x=>x?`<bdi>${esc(x[0])}</bdi>${x[1]?` <span class="mut small">${esc(x[1])}</span>`:''}${x[2]?` <span class="mut small">· ${esc(x[2])}</span>`:''}`:'';
 const polySays=h=>`<div class="poly"><div class="av" style="background:${CHARS.poly.color}22">${CHARS.poly.emoji}</div><div class="bub">${h}</div></div>`;
-const enLine=it=>(it.tr?`<div class="tr">${esc(it.tr)}</div>`:'')+((tg()==='he'||tg()==='el')&&it.en?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:'');
+const enLine=it=>(it.tr?`<div class="tr">${esc(it.tr)}</div>`:'')+(scr()&&it.en?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:'');
 
 let SP={v:'hub'};
 const kidsStore=()=>{S.kids=S.kids||{};return S.kids[tg()]||(S.kids[tg()]={})};
@@ -1435,6 +1467,7 @@ function renderSpeak(){
   const el=$('#speak');if(!el)return;
   if(SP.v==='kids')return renderKidsHub(el);
   if(SP.v==='kplay')return renderKidsPlay(el);
+  if(SP.v==='tones')return renderTones(el);
   if(SP.v==='say')return renderSayHub(el);
   if(SP.v==='splay')return renderSayPlay(el);
   if(SP.v==='talk')return renderTalkHub(el);
@@ -1446,6 +1479,7 @@ function renderSpeak(){
   el.innerHTML=`${polySays(`<b>Hi! I'm Poly.</b> I'll help you learn ${esc(lbl(L))} the way children do: first listen, then repeat, then talk.`)}
   <div class="list" style="margin-top:16px">
     <button class="topic hub" data-go="kids"><span class="hico">🧒</span><span><b>Like a kid</b><span class="small mut">Pictures and sounds. No reading needed. Start here.</span></span></button>
+    ${tg()==='zh'?'<button class="topic hub" data-go="tones"><span class="hico">🎵</span><span><b>The 4 tones</b><span class="small mut">The melody of Mandarin and how to read pinyin. Two minutes.</span></span></button>':''}
     <button class="topic hub" data-go="say"><span class="hico">🎯</span><span><b>Say it!</b><span class="small mut">Listen, repeat, get stars. Tricky sounds too.</span></span></button>
     <button class="topic hub" data-go="talk"><span class="hico">🗣️</span><span><b>Talk with me</b><span class="small mut">Short real conversations. Your turn to answer.</span></span></button>
     <button class="topic hub" data-go="write"><span class="hico">✍️</span><span><b>Phrases: Write it and Watch it</b><span class="small mut">Real everyday expressions, written in a notebook or played like a short video.</span></span></button>
@@ -1520,10 +1554,21 @@ function renderKidsPlay(el){
   const help=$('#kHelp');if(help)help.onclick=()=>{g.state='close';g.heard='';say(it.t,tg());renderSpeak()};
 }
 
+/* ---- Mandarin tones ---- */
+const TONES=[['妈','mā','mother','→','1st tone: high and flat, like holding a note','#e5484d'],['麻','má','hemp','↗','2nd tone: goes up, like asking "what?"','#e08a00'],['马','mǎ','horse','↘↗','3rd tone: low, dips, then rises a little','#2b9a4b'],['骂','mà','to scold','↘','4th tone: falls fast, like a firm "No!"','#2d7ff9'],['吗','ma','question word','·','Light tone: short and soft','#7d8b99']];
+function renderTones(el){
+  el.innerHTML=`<div class="row" style="margin-bottom:12px">${backBtn('hub')}<span class="sp"></span><h2 style="margin:0">🎵 The 4 tones</h2></div>
+  ${polySays('In Mandarin the <b>melody</b> changes the meaning. Same sound "ma", five different words. Tap each one and copy my melody.')}
+  <div class="list" style="margin-top:14px">${TONES.map(x=>`<div class="topic"><div class="row"><span class="tone" style="background:${x[5]}">${x[3]}</span><span style="flex:1"><b><span lang="zh-CN">${x[0]}</span> ${x[1]}</b> <span class="small">· ${x[2]}</span><span class="small mut" style="display:block">${esc(x[4])}</span></span><button class="spk sm" data-say="${x[0]}" data-slow="1" aria-label="Listen to ${x[1]}">${SPK}</button></div></div>`).join('')}</div>
+  <div class="ex" style="margin-top:14px"><b>How to read pinyin</b><div class="small" style="margin-top:4px">Pinyin is Mandarin written with our letters. The mark over the vowel is the tone.<br><b>q</b> ≈ "ch" with a smile · <b>x</b> ≈ "sh" with a smile · <b>j</b> ≈ "j" in jeep<br><b>zh</b> ≈ "j" in job · <b>c</b> ≈ "ts" in cats · <b>z</b> ≈ "ds" in kids · <b>ü</b> = French "u"</div></div>
+  <button class="btn pri wide" id="toPairs" style="margin-top:14px">👂 Practise tricky sounds</button>`;
+  wireBack(el);$('#toPairs').onclick=()=>startSay('pairs');
+}
+
 /* ---- Say it! ---- */
 function sayPool(){
   const out=[];for(const s of KIDS)out.push(...kidItems(s));
-  for(const t of TOPICS){if(t.only||!['greet','quest'].includes(t.id))continue;out.push(...builtinItems(t).filter(i=>i.t.split(' ').length<=5))}
+  for(const t of TOPICS){if(t.only||!['greet','quest'].includes(t.id))continue;out.push(...builtinItems(t).filter(i=>i.t.split(' ').length<=5&&!(HAN.test(i.t)&&i.t.length>9)))}
   const seen=new Set();return out.filter(i=>{const k=fold(i.t);if(seen.has(k))return false;seen.add(k);return true});
 }
 function renderSayHub(el){
@@ -1541,7 +1586,7 @@ function renderSayHub(el){
 function startSay(m){
   let qs;
   if(m==='pairs')qs=shuffle(PAIRS[tg()]).slice(0,6).map(p=>({pair:p,pick:Math.random()<.5?0:1}));
-  else{const pool=sayPool().filter(i=>m==='phr'?i.t.includes(' '):!i.t.includes(' '));qs=shuffle(pool).slice(0,8).map(it=>({it}))}
+  else{const pool=sayPool().filter(i=>(m==='phr')===(i.t.includes(' ')||(HAN.test(i.t)&&fold(i.t).length>3)));qs=shuffle(pool).slice(0,8).map(it=>({it}))}
   if(!qs.length){toast('Not enough words for this yet.');return}
   SP={v:'splay',m,qs,i:0,stars:0,state:'ask'};renderSpeak();window.scrollTo(0,0);
   if(m==='pairs')setTimeout(()=>say(qs[0].pair[qs[0].pick],tg(),),300);
@@ -1574,12 +1619,12 @@ function renderSayPlay(el){
     const[a,b]=q.pair,ans=q.pair[q.pick];
     body=g.state==='ask'
       ?`<div class="lbl">Which word did Poly say?</div><button class="spk" style="width:84px;height:84px;margin:12px auto;display:grid" data-say="${esc(ans)}" aria-label="Listen again">${SPK}</button>
-        <div class="pics two">${[a,b].map((w,j)=>`<button class="pic word" data-p="${j}">${esc(w)}</button>`).join('')}</div>`
-      :`<div class="lbl">${g.state==='good'?'Yes! It was':'It was'} <b>${esc(ans)}</b>. Now say both words:</div>
-        ${[a,b].map((w,j)=>`<div class="pairw"><div class="say-word" style="font-size:28px">${esc(w)}</div>${micRow(w,'p'+j)}${g.res?.['p'+j]?`<div class="stars" style="font-size:22px">${starStr(g.res['p'+j].n)}</div><div class="small mut" style="text-align:center">Poly heard: “${esc(g.res['p'+j].heard)}”</div>`:''}</div>`).join('')}`;
+        <div class="pics two">${[a,b].map((w,j)=>`<button class="pic word" data-p="${j}">${esc(w)}${ptr(w)}</button>`).join('')}</div>`
+      :`<div class="lbl">${g.state==='good'?'Yes! It was':'It was'} <b>${esc(ans)}</b>${PTR[ans]&&tg()==='zh'?` (${esc(PTR[ans])})`:''}. Now say both words:</div>
+        ${[a,b].map((w,j)=>`<div class="pairw"><div class="say-word" style="font-size:28px">${esc(w)}</div>${ptr(w)?`<div style="text-align:center">${ptr(w)}</div>`:''}${micRow(w,'p'+j)}${g.res?.['p'+j]?`<div class="stars" style="font-size:22px">${starStr(g.res['p'+j].n)}</div><div class="small mut" style="text-align:center">Poly heard: “${esc(g.res['p'+j].heard)}”</div>`:''}</div>`).join('')}`;
   }else{
     const it=q.it,r=g.res?.w;
-    body=`<div class="lbl">Listen, then say it</div><div class="say-word" dir="auto">${esc(it.t)}</div>${enLine(it)}${tg()!=='he'&&tg()!=='el'&&it.b&&it.b!==it.t?`<div class="small mut" style="text-align:center">${esc(it.b)}</div>`:''}
+    body=`<div class="lbl">Listen, then say it</div><div class="say-word" dir="auto">${esc(it.t)}</div>${enLine(it)}${(!scr()||bs()!=='en')&&it.b&&it.b!==it.t?`<div class="small mut" style="text-align:center">${esc(it.b)}</div>`:''}
       ${micRow(it.t,'w')}
       ${r?`<div class="stars">${starStr(r.n)}</div><div class="small mut" style="text-align:center">${r.heard?`Poly heard: “${esc(r.heard)}”`:''} ${r.n===3?'Perfect!':r.n===2?'Almost! Try once more.':'Listen with 🐢 and try again.'}</div>`:''}
       ${g.state==='rec'?`<div class="row" style="justify-content:center;margin-top:10px"><button class="btn" data-say="${esc(it.t)}">🦜 Poly</button><button class="btn" id="sMine">▶ You</button></div><div class="row" style="justify-content:center;margin-top:8px"><button class="btn" data-rate="3">😊 Same!</button><button class="btn" data-rate="2">🙂 Close</button><button class="btn" data-rate="1">🔁 Again</button></div>`:''}
@@ -1603,12 +1648,15 @@ function renderSayPlay(el){
 }
 
 /* ---- Talk with me ---- */
-const talkLangs=()=>['es','en'].includes(tg());
-const tCol=()=>tg()==='es'?2:1,bCol=()=>bs()==='es'?2:1;
+const talkLangs=()=>['es','en','zh'].includes(tg());
+const tCol=()=>({es:2,zh:4})[tg()]||1,bCol=()=>({es:2,zh:4})[bs()]||1;
+const tNote=ln=>tg()==='zh'?ln[6]:bs()==='zh'?'':ln[3];
+const tPin=ln=>tg()==='zh'&&ln[5]?`<div class="small tpin">${esc(ln[5])}</div>`:'';
+const tMean=ln=>esc(ln[bCol()])+(tg()==='zh'&&bs()==='es'?`<br><span class="lbl">English</span> ${esc(ln[1])}`:'');
 function renderTalkHub(el){
   const st=talkStore();
   el.innerHTML=`<div class="row" style="margin-bottom:12px">${backBtn('hub')}<span class="sp"></span><h2 style="margin:0">🗣️ Talk with me</h2></div>
-  ${talkLangs()?polySays('My friends will talk to you. When you see <b>Your turn</b>, say the line out loud. ___ means: say your own word, like your name.'):polySays(`Conversations are ready for Spanish and English so far. ${ONLINE?'Try the Tutor tab: ask it to role-play with you.':'In the online version, the Tutor can role-play with you in any language.'}`)}
+  ${talkLangs()?polySays('My friends will talk to you. When you see <b>Your turn</b>, say the line out loud. ___ means: say your own word, like your name.'):polySays(`Conversations are ready for Spanish, English and Mandarin so far. ${ONLINE?'Try the Tutor tab: ask it to role-play with you.':'In the online version, the Tutor can role-play with you in any language.'}`)}
   ${talkLangs()?`<div class="list" style="margin-top:14px">${TALK.map(s=>{const c=CHARS[s.who];return`<button class="topic hub" data-s="${s.id}"><span class="hico" style="background:${c.color}22">${c.emoji}</span><span style="flex:1"><b>${s.e} ${esc(s.t)}</b><span class="small mut">with ${esc(c.name)}, ${esc(c.role)} · ${s.l.length} lines</span></span><span class="st">${starStr(st[s.id]||0)}</span></button>`}).join('')}</div>
   <label class="chk" style="margin-top:12px"><input type="checkbox" id="tTr" ${S.talkHide?'':'checked'}> Show the translation</label>`:''}`;
   wireBack(el);
@@ -1626,11 +1674,11 @@ function advanceTalk(){
 }
 function renderTalkPlay(el){
   const g=SP,sc=g.sc,c=CHARS[sc.who],tc=tCol(),bc=bCol(),showTr=!S.talkHide;
-  const line=(ln)=>{const me=ln[0]==='you';const txt=me&&ln.said?ln.said:ln[tc];return`<div class="chatline${me?' me':''}"><div class="av" style="background:${me?'var(--acc)':c.color}22">${me?'🙂':c.emoji}</div><div class="bub"><div dir="auto">${esc(txt)} ${me?'':`<button class="spk sm" data-say="${esc(ln[tc])}" data-p="${c.pitch}" aria-label="Listen">${SPK}</button>`}</div>${showTr?`<small>${esc(ln[bc])}</small>`:''}${ln[3]?`<small class="note">💡 ${esc(ln[3])}</small>`:''}</div></div>`};
+  const line=(ln)=>{const me=ln[0]==='you';const txt=me&&ln.said?ln.said:ln[tc];return`<div class="chatline${me?' me':''}"><div class="av" style="background:${me?'var(--acc)':c.color}22">${me?'🙂':c.emoji}</div><div class="bub"><div dir="auto">${esc(txt)} ${me?'':`<button class="spk sm" data-say="${esc(ln[tc])}" data-p="${c.pitch}" aria-label="Listen">${SPK}</button>`}</div>${tPin(ln)}${showTr?`<small>${tMean(ln)}</small>`:''}${tNote(ln)?`<small class="note">💡 ${esc(tNote(ln))}</small>`:''}</div></div>`};
   let turn='';
   if(g.i<sc.l.length){
     const ln=sc.l[g.i],r=g.res;
-    turn=`<div class="turn"><div class="lbl">Your turn 🎤</div><div class="say-word" dir="auto" style="font-size:24px;text-align:left">${esc(ln[tc])}</div>${showTr?`<div class="small mut">${esc(ln[bc])}</div>`:''}${ln[3]?`<div class="small note">💡 ${esc(ln[3])}</div>`:''}
+    turn=`<div class="turn"><div class="lbl">Your turn 🎤</div><div class="say-word" dir="auto" style="font-size:24px;text-align:left">${esc(ln[tc])}</div>${tPin(ln)}${showTr?`<div class="small mut">${tMean(ln)}</div>`:''}${tNote(ln)?`<div class="small note">💡 ${esc(tNote(ln))}</div>`:''}
       <div class="row" style="margin-top:10px">
         <button class="spk" data-say="${esc(ln[tc].replace('___','…'))}" aria-label="Hear it">${SPK}</button>
         <button class="btn" data-say="${esc(ln[tc].replace('___','…'))}" data-slow="1" aria-label="Hear it slowly">🐢</button>
@@ -1664,53 +1712,53 @@ function renderTalkPlay(el){
 
 
 /* ---- Write it (notebook) and Watch it (reel): phrase packs ----
-   Each row: [English, Spanish (Colombia), French, Portuguese (Brazil), Italian, Greek, Greek sounds, Hebrew, Hebrew sounds]
+   Each row: [English, Spanish (Colombia), French, Portuguese (Brazil), Italian, Greek, Greek sounds, Hebrew, Hebrew sounds, Mandarin, pinyin]
    Casual phrases: each language uses its own natural way to say it, not a word-for-word copy. */
 const WPACKS=[
   {id:'street',n:'Street talk',e:'😎',scene:'night',p:[
-    {e:'☕',r:['Spill the tea!','¡Cuénteme el chisme!','Raconte-moi tout !','Me conta a fofoca!','Raccontami tutto!','Πες τα όλα!','Pes ta óla!','ספר לי הכול!','sapér li hakól!']},
-    {e:'💪',r:['I\'m game!','¡Hágale!','Je suis partant !','Tô dentro!','Ci sto!','Μέσα!','Mésa!','אני בעניין!','aní ba\'inyán!'],n:'"¡Hágale!" is pure Colombian: "let\'s do it, I\'m in".'},
-    {e:'🧢',r:['No cap.','En serio, sin mentiras.','Sans mentir.','Sem mentira.','Senza scherzi.','Χωρίς πλάκα.','Chorís pláka.','בלי צחוק.','blí tsxók.'],n:'"No cap" is young people\'s English for "no lie, for real".'},
-    {e:'🤫',r:['Say less.','¡Listo, no diga más!','T\'as pas besoin d\'en dire plus.','Fechou!','Detto fatto!','Έγινε!','Égine!','סגור!','sagúr!'],n:'In Colombia, "¡Listo!" means OK, done, deal. You will hear it all day.'},
-    {e:'🎧',r:['That\'s a vibe!','¡Qué buena vibra!','C\'est trop stylé !','Que vibe boa!','Che atmosfera!','Τι ωραία φάση!','Ti oréa fási!','איזה וייב!','éize váib!']},
-    {e:'😮',r:['For real?','¿En serio?','Sérieux ?','Sério?','Davvero?','Σοβαρά;','Sovará?','ברצינות?','bertsinút?'],n:'Greek uses ; as its question mark.'},
-    {e:'🤯',r:['That\'s wild!','¡Qué locura!','C\'est dingue !','Que loucura!','Pazzesco!','Τρέλα!','Tréla!','מטורף!','metoráf!']},
-    {e:'🎯',r:['You nailed it!','¡Se lució!','T\'as géré !','Mandou bem!','Hai spaccato!','Τα σπας!','Ta spas!','פגעת בול!','pagáta bul!']}]},
+    {e:'☕',r:['Spill the tea!','¡Cuénteme el chisme!','Raconte-moi tout !','Me conta a fofoca!','Raccontami tutto!','Πες τα όλα!','Pes ta óla!','ספר לי הכול!','sapér li hakól!','快说说八卦！','kuài shuōshuo bāguà!'],zn:'八卦 (bāguà) means gossip.'},
+    {e:'💪',r:['I\'m game!','¡Hágale!','Je suis partant !','Tô dentro!','Ci sto!','Μέσα!','Mésa!','אני בעניין!','aní ba\'inyán!','算我一个！','suàn wǒ yí gè!'],zn:'Word for word: "count me as one".',n:'"¡Hágale!" is pure Colombian: "let\'s do it, I\'m in".'},
+    {e:'🧢',r:['No cap.','En serio, sin mentiras.','Sans mentir.','Sem mentira.','Senza scherzi.','Χωρίς πλάκα.','Chorís pláka.','בלי צחוק.','blí tsxók.','真的，不骗你。','zhēn de, bú piàn nǐ.'],zn:'Word for word: "really, I\'m not tricking you".',n:'"No cap" is young people\'s English for "no lie, for real".'},
+    {e:'🤫',r:['Say less.','¡Listo, no diga más!','T\'as pas besoin d\'en dire plus.','Fechou!','Detto fatto!','Έγινε!','Égine!','סגור!','sagúr!','懂了！','dǒng le!'],zn:'Short and natural: "got it!"',n:'In Colombia, "¡Listo!" means OK, done, deal. You will hear it all day.'},
+    {e:'🎧',r:['That\'s a vibe!','¡Qué buena vibra!','C\'est trop stylé !','Que vibe boa!','Che atmosfera!','Τι ωραία φάση!','Ti oréa fási!','איזה וייב!','éize váib!','太有感觉了！','tài yǒu gǎnjué le!'],zn:'太…了 (tài … le) means "so …!" You will hear it all the time.'},
+    {e:'😮',r:['For real?','¿En serio?','Sérieux ?','Sério?','Davvero?','Σοβαρά;','Sovará?','ברצינות?','bertsinút?','真的吗？','zhēn de ma?'],zn:'Add 吗 (ma) at the end and any sentence becomes a yes/no question.',n:'Greek uses ; as its question mark.'},
+    {e:'🤯',r:['That\'s wild!','¡Qué locura!','C\'est dingue !','Que loucura!','Pazzesco!','Τρέλα!','Tréla!','מטורף!','metoráf!','太疯狂了！','tài fēngkuáng le!']},
+    {e:'🎯',r:['You nailed it!','¡Se lució!','T\'as géré !','Mandou bem!','Hai spaccato!','Τα σπας!','Ta spas!','פגעת בול!','pagáta bul!','干得漂亮！','gàn de piàoliang!'],zn:'漂亮 (piàoliang) also means "beautiful".'}]},
   {id:'react',n:'Everyday reactions',e:'😲',scene:'beach',p:[
-    {e:'🙀',r:['No way!','¡No puede ser!','Pas possible !','Não acredito!','Non ci credo!','Δεν το πιστεύω!','Den to pistévo!','אין מצב!','éin matsáv!']},
-    {e:'🤩',r:['Awesome!','¡Qué bacano!','Génial !','Que legal!','Che figata!','Τέλειο!','Téleio!','אחלה!','achlá!'],n:'"Bacano" and "chévere" are the Colombian words for cool, awesome.'},
-    {e:'🙈',r:['Oops!','¡Uy!','Oups !','Opa!','Ops!','Ωχ!','Och!','אופס!','úps!']},
-    {e:'🤷',r:['Whatever.','Lo que sea.','Peu importe.','Tanto faz.','Vabbè.','Ό,τι να \'ναι.','Óti na \'ne.','לא משנה.','lo meshané.']},
-    {e:'😅',r:['My bad!','¡Qué pena!','C\'est ma faute !','Foi mal!','Colpa mia!','Δικό μου λάθος!','Dikó mou láthos!','טעות שלי!','ta\'út shelí!'],n:'In Colombia, "¡Qué pena!" means "sorry, how embarrassing", not "what a pity".'},
-    {e:'😌',r:['Calm down!','¡Tranquilo!','Du calme !','Calma!','Calma!','Ηρέμησε!','Iréimise!','תירגע!','tiragá!']},
-    {e:'😂',r:['I\'m dying of laughter!','¡Me muero de la risa!','Je suis mort de rire !','Tô morrendo de rir!','Muoio dal ridere!','Πέθανα στα γέλια!','Péthana sta gélia!','מתתי מצחוק!','méti mitsxók!']},
-    {e:'🫠',r:['It is what it is.','Es lo que hay.','C\'est comme ça.','É o que tem.','È così.','Αυτά είναι.','Aftá íne.','ככה זה.','kácha ze.']}]},
+    {e:'🙀',r:['No way!','¡No puede ser!','Pas possible !','Não acredito!','Non ci credo!','Δεν το πιστεύω!','Den to pistévo!','אין מצב!','éin matsáv!','不会吧！','bú huì ba!']},
+    {e:'🤩',r:['Awesome!','¡Qué bacano!','Génial !','Que legal!','Che figata!','Τέλειο!','Téleio!','אחלה!','achlá!','太棒了！','tài bàng le!'],n:'"Bacano" and "chévere" are the Colombian words for cool, awesome.'},
+    {e:'🙈',r:['Oops!','¡Uy!','Oups !','Opa!','Ops!','Ωχ!','Och!','אופס!','úps!','哎呀！','āiyā!']},
+    {e:'🤷',r:['Whatever.','Lo que sea.','Peu importe.','Tanto faz.','Vabbè.','Ό,τι να \'ναι.','Óti na \'ne.','לא משנה.','lo meshané.','随便。','suíbiàn.'],zn:'With friends it means "anything is fine". Said coldly, it can sound rude.'},
+    {e:'😅',r:['My bad!','¡Qué pena!','C\'est ma faute !','Foi mal!','Colpa mia!','Δικό μου λάθος!','Dikó mou láthos!','טעות שלי!','ta\'út shelí!','我的错！','wǒ de cuò!'],n:'In Colombia, "¡Qué pena!" means "sorry, how embarrassing", not "what a pity".'},
+    {e:'😌',r:['Calm down!','¡Tranquilo!','Du calme !','Calma!','Calma!','Ηρέμησε!','Irémise!','תירגע!','tiragá!','冷静！','lěngjìng!']},
+    {e:'😂',r:['I\'m dying of laughter!','¡Me muero de la risa!','Je suis mort de rire !','Tô morrendo de rir!','Muoio dal ridere!','Πέθανα στα γέλια!','Péthana sta gélia!','מתתי מצחוק!','méti mitsxók!','笑死我了！','xiào sǐ wǒ le!'],zn:'死 (sǐ) means "to die". People use it to exaggerate, as in English.'},
+    {e:'🫠',r:['It is what it is.','Es lo que hay.','C\'est comme ça.','É o que tem.','È così.','Αυτά είναι.','Aftá íne.','ככה זה.','kácha ze.','就这样吧。','jiù zhèyàng ba.']}]},
   {id:'feel',n:'How I feel',e:'🥺',scene:'snow',p:[
-    {e:'😩',r:['What a nuisance!','¡Qué fastidio!','Quelle plaie !','Que saco!','Che seccatura!','Τι μπελάς!','Ti belás!','איזה מטרד!','éize mitrád!']},
-    {e:'😳',r:['I\'m embarrassed to admit it.','Me da pena admitirlo.','J\'ai honte de l\'avouer.','Tenho vergonha de admitir.','Mi vergogno ad ammetterlo.','Ντρέπομαι να το παραδεχτώ.','Drépome na to paradechtó.','מביך אותי להודות.','mevích otí lehodót.'],n:'Colombians say "me da pena" for "I\'m embarrassed". In Spain it is "me da vergüenza".'},
-    {e:'😤',r:['I\'m fed up!','¡Estoy mamado!','J\'en ai marre !','Tô de saco cheio!','Sono stufo!','Βαρέθηκα!','Varéthika!','נמאס לי!','nim\'ás li!'],n:'"Estoy mamado" is Colombian slang: tired of it, fed up. Use it with friends, not at work.'},
-    {e:'🤤',r:['I\'m starving!','¡Me muero de hambre!','Je meurs de faim !','Tô morrendo de fome!','Muoio di fame!','Πεθαίνω της πείνας!','Pethéno tis pínas!','אני מת מרעב!','aní met mera\'áv!']},
-    {e:'🥱',r:['I\'m bored.','Estoy aburrido.','Je m\'ennuie.','Tô entediado.','Mi annoio.','Βαριέμαι.','Variéme.','משעמם לי.','meshamém li.']},
-    {e:'🥳',r:['I can\'t wait!','¡No veo la hora!','J\'ai hâte !','Mal posso esperar!','Non vedo l\'ora!','Ανυπομονώ!','Anipomonó!','אני לא יכול לחכות!','aní lo yachól lechakót!']},
-    {e:'🤨',r:['That\'s weird.','Qué raro.','C\'est bizarre.','Que estranho.','Che strano.','Περίεργο.','Períergo.','מוזר.','muzár.']},
-    {e:'😄',r:['I\'m so happy!','¡Estoy feliz!','Je suis trop content !','Tô muito feliz!','Sono felicissimo!','Είμαι πολύ χαρούμενος!','Íme polí charúmenos!','אני כל כך שמח!','aní kol kach saméach!']}]},
+    {e:'😩',r:['What a nuisance!','¡Qué fastidio!','Quelle plaie !','Que saco!','Che seccatura!','Τι μπελάς!','Ti belás!','איזה מטרד!','éize mitrád!','真烦人！','zhēn fánrén!']},
+    {e:'😳',r:['I\'m embarrassed to admit it.','Me da pena admitirlo.','J\'ai honte de l\'avouer.','Tenho vergonha de admitir.','Mi vergogno ad ammetterlo.','Ντρέπομαι να το παραδεχτώ.','Drépome na to paradechtó.','מביך אותי להודות.','mevích otí lehodót.','我不好意思承认。','wǒ bù hǎoyìsi chéngrèn.'],zn:'不好意思 (bù hǎoyìsi) on its own is also a light "sorry" or "excuse me".',n:'Colombians say "me da pena" for "I\'m embarrassed". In Spain it is "me da vergüenza".'},
+    {e:'😤',r:['I\'m fed up!','¡Estoy mamado!','J\'en ai marre !','Tô de saco cheio!','Sono stufo!','Βαρέθηκα!','Varéthika!','נמאס לי!','nim\'ás li!','我受够了！','wǒ shòu gòu le!'],n:'"Estoy mamado" is Colombian slang: tired of it, fed up. Use it with friends, not at work.'},
+    {e:'🤤',r:['I\'m starving!','¡Me muero de hambre!','Je meurs de faim !','Tô morrendo de fome!','Muoio di fame!','Πεθαίνω της πείνας!','Pethéno tis pínas!','אני מת מרעב!','aní met mera\'áv!','饿死我了！','è sǐ wǒ le!']},
+    {e:'🥱',r:['I\'m bored.','Estoy aburrido.','Je m\'ennuie.','Tô entediado.','Mi annoio.','Βαριέμαι.','Variéme.','משעמם לי.','meshamém li.','我好无聊。','wǒ hǎo wúliáo.']},
+    {e:'🥳',r:['I can\'t wait!','¡No veo la hora!','J\'ai hâte !','Mal posso esperar!','Non vedo l\'ora!','Ανυπομονώ!','Anipomonó!','אני לא יכול לחכות!','aní lo yachól lechakót!','我等不及了！','wǒ děng bù jí le!']},
+    {e:'🤨',r:['That\'s weird.','Qué raro.','C\'est bizarre.','Que estranho.','Che strano.','Περίεργο.','Períergo.','מוזר.','muzár.','真奇怪。','zhēn qíguài.']},
+    {e:'😄',r:['I\'m so happy!','¡Estoy feliz!','Je suis trop content !','Tô muito feliz!','Sono felicissimo!','Είμαι πολύ χαρούμενος!','Íme polí charúmenos!','אני כל כך שמח!','aní kol kach saméach!','我太开心了！','wǒ tài kāixīn le!']}]},
   {id:'plans',n:'Friends and plans',e:'🧑‍🤝‍🧑',scene:'city',p:[
-    {e:'👋',r:['What\'s up?','¿Qué más?','Quoi de neuf ?','E aí?','Che si dice?','Τι λέει;','Ti léi?','מה קורה?','ma koré?'],n:'"¿Qué más?" is how Colombians say "what\'s up?" It does not mean "what else?" here.'},
-    {e:'🎉',r:['Let\'s hang out!','¡Parchemos!','On se voit ?','Bora sair?','Usciamo?','Πάμε για καφέ;','Páme ya kafé?','בוא ניפגש!','bo nipagésh!'],n:'"Parchar" is Colombian for hanging out with friends. A "parche" is your group of friends.'},
-    {e:'🏃',r:['I\'m on my way!','¡Voy en camino!','J\'arrive !','Tô indo!','Sto arrivando!','Έρχομαι!','Érchome!','אני בדרך!','aní badérech!']},
-    {e:'⏰',r:['I\'m running late.','Voy tarde.','Je suis en retard.','Tô atrasado.','Sono in ritardo.','Αργώ.','Argó.','אני מאחר.','aní me\'achér.']},
-    {e:'🚀',r:['Let\'s go!','¡Vamos pues!','On y va !','Bora!','Andiamo!','Πάμε!','Páme!','יאללה!','yálla!'],n:'Colombians add "pues" to everything: "¡Vamos pues!", "¡Hágale pues!"'},
-    {e:'✌️',r:['See you later!','¡Nos pillamos!','À plus !','Até mais!','Ci vediamo!','Τα λέμε!','Ta léme!','נתראה!','nitra\'é!']},
-    {e:'📱',r:['Text me.','Me escribe al WhatsApp.','Envoie-moi un texto.','Me manda mensagem.','Scrivimi.','Στείλε μου μήνυμα.','Stíle mou mínima.','שלח לי הודעה.','shlach li hoda\'á.']},
-    {e:'👌',r:['Sounds good!','¡Me parece bien!','Ça marche !','Beleza!','Va bene!','Εντάξει!','Endáxi!','סבבה!','sabába!']}]}
+    {e:'👋',r:['What\'s up?','¿Qué más?','Quoi de neuf ?','E aí?','Che si dice?','Τι λέει;','Ti léi?','מה קורה?','ma koré?','最近怎么样？','zuìjìn zěnmeyàng?'],zn:'Word for word: "how is it lately?"',n:'"¿Qué más?" is how Colombians say "what\'s up?" It does not mean "what else?" here.'},
+    {e:'🎉',r:['Let\'s hang out!','¡Parchemos!','On se voit ?','Bora sair?','Usciamo?','Πάμε για καφέ;','Páme ya kafé?','בוא ניפגש!','bo nipagésh!','一起出去玩吧！','yìqǐ chūqù wán ba!'],zn:'玩 (wán) means "to play". Adults use it for going out too.',n:'"Parchar" is Colombian for hanging out with friends. A "parche" is your group of friends.'},
+    {e:'🏃',r:['I\'m on my way!','¡Voy en camino!','J\'arrive !','Tô indo!','Sto arrivando!','Έρχομαι!','Érchome!','אני בדרך!','aní badérech!','我在路上了！','wǒ zài lùshang le!']},
+    {e:'⏰',r:['I\'m running late.','Voy tarde.','Je suis en retard.','Tô atrasado.','Sono in ritardo.','Αργώ.','Argó.','אני מאחר.','aní me\'achér.','我要迟到了。','wǒ yào chídào le.']},
+    {e:'🚀',r:['Let\'s go!','¡Vamos pues!','On y va !','Bora!','Andiamo!','Πάμε!','Páme!','יאללה!','yálla!','走吧！','zǒu ba!'],zn:'吧 (ba) at the end turns it into a suggestion: "let\'s…"',n:'Colombians add "pues" to everything: "¡Vamos pues!", "¡Hágale pues!"'},
+    {e:'✌️',r:['See you later!','¡Nos pillamos!','À plus !','Até mais!','Ci vediamo!','Τα λέμε!','Ta léme!','נתראה!','nitra\'é!','回头见！','huítóu jiàn!']},
+    {e:'📱',r:['Text me.','Me escribe al WhatsApp.','Envoie-moi un texto.','Me manda mensagem.','Scrivimi.','Στείλε μου μήνυμα.','Stíle mou mínima.','שלח לי הודעה.','shlach li hoda\'á.','给我发微信。','gěi wǒ fā wēixìn.'],zn:'微信 (Wēixìn) is WeChat, the app almost everybody in China uses.'},
+    {e:'👌',r:['Sounds good!','¡Me parece bien!','Ça marche !','Beleza!','Va bene!','Εντάξει!','Endáxi!','סבבה!','sabába!','听起来不错！','tīng qǐlái búcuò!']}]}
 ];
 const wStore=()=>{S.write=S.write||{};return S.write[tg()]||(S.write[tg()]={})};
 function wItems(pk){
   const t=tg(),b=bs();if(COL[t]==null)return[];
-  return pk.p.map(x=>{const r=x.r;return{t:r[COL[t]],tr:TRC[t]!=null?r[TRC[t]]:'',en:r[0],b:COL[b]!=null?r[COL[b]]:r[0],btr:TRC[b]!=null?r[TRC[b]]:'',pic:x.e,n:x.n}}).filter(i=>i.t);
+  return pk.p.map(x=>{const r=x.r;return{t:r[COL[t]],tr:TRC[t]!=null?r[TRC[t]]:'',en:r[0],b:COL[b]!=null?r[COL[b]]:r[0],btr:TRC[b]!=null?r[TRC[b]]:'',pic:x.e,n:x.n,zn:x.zn}}).filter(i=>i.t);
 }
 const isRtl=s=>/[\u0590-\u05FF]/.test(s||'');
-const wNote=it=>it.n&&(tg()==='es'||bs()==='es')?it.n:'';
+const wNote=it=>tg()==='zh'?it.zn||'':it.n&&(tg()==='es'||bs()==='es')?it.n:'';
 function wStop(){(SP.timers||[]).forEach(clearTimeout);if(SP.timers)SP.timers=[];try{SYN?.cancel()}catch(e){}}
 function wLater(fn,ms){const g=SP,id=setTimeout(()=>{if(SP===g)fn()},ms);(g.timers=g.timers||[]).push(id)}
 
@@ -1727,8 +1775,8 @@ function renderWriteHub(el){
 
 /* ✍️ Write it: the notebook page fills in, line by line */
 function startWrite(pk){SP={v:'wplay',pk,items:wItems(pk),shown:-1,timers:[]};renderSpeak();window.scrollTo(0,0);wLater(()=>writeLine(0),500)}
-const wDur=s=>Math.min(2.4,.45+.065*[...s].length);
-function inkLine(txt,cls,i,part){return`<span class="wl ${cls}" id="wl${i}${part}" ${isRtl(txt)?'dir="rtl"':''}><span class="ink">${esc(txt)}</span><span class="pen" aria-hidden="true">🖊️</span></span>`}
+const wDur=s=>Math.min(2.4,.45+(HAN.test(s)?.2:.065)*[...s].length);
+function inkLine(txt,cls,i,part){return`<span class="wl ${cls}" id="wl${i}${part}" ${isRtl(txt)?'dir="rtl"':HAN.test(txt)?'lang="zh-CN"':''}><span class="ink">${esc(txt)}</span><span class="pen" aria-hidden="true">🖊️</span></span>`}
 function writeInk(id,dur){const e=$('#'+id);if(!e)return;e.style.setProperty('--d',dur+'s');e.classList.add('go');wLater(()=>{e.classList.remove('go');e.classList.add('done')},dur*1000+50)}
 function writeLine(i){
   const g=SP;if(i>=g.items.length){g.shown=g.items.length;const f=$('#wFin');if(f)f.hidden=false;return}
@@ -1746,7 +1794,7 @@ function renderWritePlay(el){
   ${g.items.map((it,i)=>{const note=wNote(it);return`<div class="wrow${i<=g.shown?' on':''}" id="wr${i}"><span class="wst">${it.pic}</span><div class="wtx">
     ${inkLine(it.t,'tg'+(i<g.shown?' done':''),i,'a')}${it.tr?`<div class="wx${i<g.shown?' on':''} small">${esc(it.tr)}</div>`:''}
     ${same?'':inkLine(it.b,'mn'+(i<g.shown?' done':''),i,'b')}${it.btr?`<div class="wx${i<g.shown?' on':''} small">${esc(it.btr)}</div>`:''}
-    ${(tg()==='he'||tg()==='el')&&bs()!=='en'?`<div class="wx${i<g.shown?' on':''} small"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}
+    ${scr()&&bs()!=='en'?`<div class="wx${i<g.shown?' on':''} small"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}
     ${note?`<div class="wx note small${i<g.shown?' on':''}">💡 ${esc(note)}</div>`:''}
     </div><button class="spk sm" data-say="${esc(it.t)}" aria-label="Listen">${SPK}</button></div>`}).join('')}
   </div>
@@ -1783,7 +1831,7 @@ function renderWatchPlay(el){
   <div class="bar"><i style="width:${g.i/n*100}%"></i></div>
   <button class="reel" id="vTap" style="background:${SCENES[pk.scene]}" aria-label="${g.paused?'Play':'Pause'}">
     <div class="rtxt"><div class="rbig" dir="auto">${esc(it.t)}</div>${it.tr?`<div class="rtr">${esc(it.tr)}</div>`:''}
-    <div class="rsub${g.step||g.paused?' on':''}" id="vMean"><span dir="auto">${same?esc(it.en):esc(it.b)}</span>${it.btr?`<div class="rtr">${esc(it.btr)}</div>`:''}${(tg()==='he'||tg()==='el')&&bs()!=='en'?`<div class="rtr">English: ${esc(it.en)}</div>`:''}</div></div>
+    <div class="rsub${g.step||g.paused?' on':''}" id="vMean"><span dir="auto">${same?esc(it.en):esc(it.b)}</span>${it.btr?`<div class="rtr">${esc(it.btr)}</div>`:''}${scr()&&bs()!=='en'?`<div class="rtr">English: ${esc(it.en)}</div>`:''}</div></div>
     <div class="rcast"><span class="rchar">🦜</span><span class="rmood">${it.pic}</span></div>
     ${g.paused?'<div class="rpause">▶</div>':''}
   </button>
@@ -1853,9 +1901,9 @@ function renderSettings(){
   <label class="fld">Speaking speed <span class="mut small" id="rateV"></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05"></label>
   ${tts?`<label class="chk"><input type="checkbox" id="cv"> Use Claude’s voice instead of the phone’s</label>`:''}
   <p class="small mut">Missing a voice, or it sounds wrong? Install a better one. <b>iPhone:</b> Settings › Accessibility › Spoken Content › Voices › pick the language (for Spanish choose a Latin American voice, Colombia if listed) and download an Enhanced or Premium voice. <b>Android:</b> Settings › System › Languages › Text-to-speech output › Google › Install voice data › Español (Colombia or Estados Unidos). Then come back and choose it above.</p>
-  <div class="ex small"><b>Hebrew and Greek voices</b>${['he','el'].map(id=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(lbl(lang(id)))}: ${voicesFor(id).length?'installed ✓':'not installed yet'}</span><button type="button" class="spk sm" data-test="${id}" aria-label="Test ${esc(lang(id).en)} voice">${SPK}</button></div>`).join('')}
-  <p style="margin:8px 0 0"><b>iPhone:</b> Settings › Accessibility › Spoken Content › Voices › <b>Hebrew</b> › Carmit (Enhanced) ⬇, then go back › <b>Greek</b> › Melina (Enhanced) ⬇.</p>
-  <p style="margin:6px 0 0"><b>Android:</b> Settings › search “Text-to-speech” › Google (gear) › Install voice data › <b>עברית (Hebrew)</b> ⬇ and <b>Ελληνικά (Greek)</b> ⬇. Use Wi-Fi; each is a small download.</p>
+  <div class="ex small"><b>Hebrew, Greek and Mandarin voices</b>${['he','el','zh'].map(id=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(lbl(lang(id)))}: ${voicesFor(id).length?'installed ✓':'not installed yet'}</span><button type="button" class="spk sm" data-test="${id}" aria-label="Test ${esc(lang(id).en)} voice">${SPK}</button></div>`).join('')}
+  <p style="margin:8px 0 0"><b>iPhone:</b> Settings › Accessibility › Spoken Content › Voices › <b>Hebrew</b> › Carmit (Enhanced) ⬇, then go back › <b>Greek</b> › Melina (Enhanced) ⬇, and <b>Chinese (China mainland)</b> › Tingting (Enhanced) ⬇.</p>
+  <p style="margin:6px 0 0"><b>Android:</b> Settings › search “Text-to-speech” › Google (gear) › Install voice data › <b>עברית (Hebrew)</b> ⬇, <b>Ελληνικά (Greek)</b> ⬇ and <b>中文 / 普通话 (Chinese, China)</b> ⬇. Not Cantonese (粤语). Use Wi-Fi; each is a small download.</p>
   <p style="margin:6px 0 0">Then close and reopen Polyglot, and press the speaker to test.</p></div>
   <h3>Install as an app</h3>
   <p class="small" style="margin-top:4px" id="instSteps">${installSteps()}</p>${!ONLINE&&installEvt&&!isStandalone()?'<button type="button" class="btn pri wide" id="instBtn2">Install app</button>':''}
@@ -1907,7 +1955,7 @@ function renderAll(restart){
   if(restart||!ses){if(sources().length)startSession('mix');else{ses=null;renderStage()}}
   renderTopics();
   if(S.tab==='idioms')renderIdioms();if(S.tab==='quiz')renderQuiz();if(S.tab==='tutor')renderTutor();
-  if(typeof SP!=='undefined'){wStop();SP={v:SP.back||({kplay:'kids',splay:'say',tplay:'talk',wplay:'write',vplay:'write'})[SP.v]||SP.v};if(S.tab==='speak')renderSpeak()}
+  if(typeof SP!=='undefined'){wStop();if(SP.v==='tones'&&tg()!=='zh')SP={v:'hub'};SP={v:SP.back||({kplay:'kids',splay:'say',tplay:'talk',wplay:'write',vplay:'write'})[SP.v]||SP.v};if(S.tab==='speak')renderSpeak()}
 }
 renderAll(true);go(S.tab||'learn');
 if(window.claude?.use){
