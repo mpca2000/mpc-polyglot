@@ -146,6 +146,10 @@ nav button[aria-current=true]{color:var(--acc)}
 a{color:var(--acc);font-weight:600}
 h3{font-size:19px}
 .routine{display:grid;gap:12px;padding:16px}
+.jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.job{display:flex;align-items:center;gap:6px;min-height:52px;padding:6px 7px;border-radius:14px;border:2px solid var(--line);background:var(--soft);line-height:1.2;text-align:start}
+.job b{font-size:13.5px;min-width:0;overflow-wrap:break-word}.job .je{font-size:22px;line-height:1.1}.job[aria-pressed=true]{border-color:var(--acc);background:var(--card)}
+#stage{scroll-margin-top:12px}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .step{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--soft);line-height:1.2}
 .step b{font-size:14px}
@@ -183,6 +187,7 @@ input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc)}
 <main>
 <section class="view" id="v-learn">
   <div class="card install" id="installBar" hidden></div>
+  <div class="card routine" id="jobCard"></div>
   <div class="card routine" id="routine"></div>
   <div class="card stage" id="stage"></div>
   <h2>Lessons</h2>
@@ -814,7 +819,80 @@ I'll call a colleague who speaks your language.|Voy a llamar a un compañero que
 Enjoy your stay!|¡Que disfrute su estadía!`)
 ].map(t=>({...t,only:['es','en'],group:'air'}));
 TOPICS.push(...AIR);
-const GROUPS={med:t=>`🩺 Medical ${t==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}`,air:t=>`✈️ Airport work · ${t==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}<div class="small mut" style="font-weight:400">What staff say to travelers</div>`};
+const INT=[
+T('int1','Interpreting: key phrases',`
+Hello, I am your interpreter today.|Hola, hoy soy su intérprete.
+I will interpret everything that is said.|Voy a interpretar todo lo que se diga.
+Everything stays confidential.|Todo es confidencial.
+Please speak directly to each other.|Por favor, hablen directamente entre ustedes.
+Please pause after each sentence.|Por favor, haga una pausa después de cada frase.
+Could you repeat that, please?|¿Me lo puede repetir, por favor?
+Could you speak more slowly?|¿Puede hablar más despacio?
+Could you speak a little louder?|¿Puede hablar un poco más duro?
+One person at a time, please.|Uno a la vez, por favor.
+The interpreter needs a clarification.|El intérprete necesita una aclaración.
+What do you mean by that?|¿Qué quiere decir con eso?
+That word has two meanings.|Esa palabra tiene dos significados.
+There is no exact word for that.|No hay una palabra exacta para eso.
+Let me explain the term.|Permítame explicar el término.
+I can't give advice, only interpret.|No puedo dar consejos, solo interpretar.
+Please ask the doctor that question.|Por favor, hágale esa pregunta al doctor.
+Did you understand everything?|¿Entendió todo?
+Do you have any questions?|¿Tiene alguna pregunta?
+I made a mistake. Let me correct it.|Cometí un error. Permítame corregirlo.
+Thank you for your patience.|Gracias por su paciencia.`),
+T('int2','Documents and translation',`
+translator|el traductor
+interpreter|el intérprete
+source language|el idioma de origen
+target language|el idioma de destino
+certified translation|la traducción certificada
+draft|el borrador
+deadline|la fecha de entrega
+birth certificate|el registro civil de nacimiento
+marriage certificate|el registro civil de matrimonio
+power of attorney|el poder notarial
+contract|el contrato
+invoice|la factura
+signature|la firma
+seal, stamp|el sello
+witness|el testigo
+How many words is the document?|¿Cuántas palabras tiene el documento?
+When do you need it?|¿Para cuándo lo necesita?
+I charge per word.|Cobro por palabra.
+Please check the names and dates.|Por favor, revise los nombres y las fechas.
+The translation is ready.|La traducción está lista.`),
+T('int3','Appointments and legal words',`
+appointment|la cita
+form|el formulario
+court|el juzgado
+judge|el juez
+lawyer|el abogado
+hearing|la audiencia
+rights|los derechos
+oath|el juramento
+fine|la multa
+work permit|el permiso de trabajo
+Please raise your right hand.|Por favor, levante la mano derecha.
+Do you swear to tell the truth?|¿Jura decir la verdad?
+You have the right to an interpreter.|Usted tiene derecho a un intérprete.
+Answer yes or no, please.|Responda sí o no, por favor.
+What is your date of birth?|¿Cuál es su fecha de nacimiento?
+What is your current address?|¿Cuál es su dirección actual?
+Sign here, please.|Firme aquí, por favor.
+Read this before you sign.|Lea esto antes de firmar.
+Bring your identification.|Traiga su identificación.
+Your next appointment is on Monday.|Su próxima cita es el lunes.`)
+].map(t=>({...t,only:['es','en'],group:'int'}));
+TOPICS.push(...INT);
+/* Jobs: les = lessons for the job, talk = conversation where the learner is the one working,
+   gen = general lessons used when the job lessons don't exist in that language */
+const JOBS=[
+  {id:'med',n:'Hospital',e:'🏥',d:'Symptoms, medicines and what to ask a patient.',les:['med4','med2','med3','med5','med1'],talk:'wmed',gen:['quest','feel','num','fam','time']},
+  {id:'air',n:'Airport',e:'✈️',d:'Check-in, security, boarding and baggage.',les:['air1','air2','air3','air4','air5','air6'],talk:'wair',gen:['travel','quest','num','time']},
+  {id:'int',n:'Translation',e:'🌐',d:'Interpret, translate documents and help at appointments.',les:['int1','int2','int3','med4','med3'],talk:'wint',gen:['quest','verbs','time','num']}
+];
+const GROUPS={med:t=>`🩺 Medical ${t==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}`,air:t=>`✈️ Airport work · ${t==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}<div class="small mut" style="font-weight:400">What staff say to travelers</div>`,int:t=>`🌐 Translation work · ${t==='en'?'English':'Spanish<span class="small mut"> · Colombia</span>'}`};
 const I=s=>s.trim().split('\n').map(r=>{const[t,tr,lit,b]=r.split('|').map(x=>x.trim());return{t,tr,lit,b}});
 const IDIOMS={
 en:I(`
@@ -923,6 +1001,10 @@ function sources(){
   for(const d of decks('words'))s.push({key:d.id,name:d.title,items:deckItems(d),deck:d});
   return s;
 }
+const job=()=>JOBS.find(j=>j.id===S.job)||null;
+const pickSrc=(src,ids)=>ids.map(id=>src.find(s=>s.key===id)).filter(Boolean);
+/* lessons for the chosen job; without a job, everything */
+function jobSources(){const src=sources(),j=job();if(!j)return src;const a=pickSrc(src,j.les);if(a.length)return a;const g=pickSrc(src,j.gen);return g.length?g:src}
 const prog=()=>P[tg()]||(P[tg()]={});
 const known=items=>items.filter(i=>(prog()[i.id]?.b||0)>=2).length;
 
@@ -1064,7 +1146,7 @@ $('#addForm').addEventListener('submit',e=>{e.preventDefault();const n=$('#addNa
 let ses=null;
 function startSession(key){
   const src=sources(),p=prog(),d=today();let items,title;
-  if(key==='mix'){items=src.flatMap(s=>s.items);title='Daily practice'}
+  if(key==='mix'){items=jobSources().flatMap(s=>s.items);title='Daily practice'}
   else{const s=src.find(x=>x.key===key);if(!s)return;items=s.items;title=s.name}
   const due=shuffle(items.filter(i=>p[i.id]&&p[i.id].d<=d));
   const fresh=items.filter(i=>!p[i.id]);
@@ -1099,11 +1181,24 @@ function renderStage(){
   const rb=$('#recBtn');if(rb)rb.onclick=()=>toggleRec(it.t,tg());
   const rd=$('#recDel');if(rd)rd.onclick=()=>delRec(it.t,tg());
 }
+/* ---------- your job: go straight to it ---------- */
+function renderJob(){
+  const el=$('#jobCard'),j=job(),mine=j?jobSources():[],own=j&&mine.some(s=>j.les.includes(s.key));
+  el.innerHTML=`<div><h3>Learn for your job</h3><div class="small mut">${j?j.d:'Tap yours and start with what you need.'}</div></div>
+  <div class="jobs">${[...JOBS,{id:'',n:'Everything',e:'🌎'}].map(x=>`<button class="job" data-job="${x.id}" aria-pressed="${(j?j.id:'')===x.id}"><span class="je">${x.e}</span><b>${x.n}</b></button>`).join('')}</div>
+  ${j?`${own?'':'<p class="small mut" style="margin:0">The job lessons are in Spanish and English so far. Here are the general lessons that help most.</p>'}
+  <div class="qchips">${mine.map(s=>`<button data-jl="${esc(s.key)}">${esc(s.name)}</button>`).join('')}</div>
+  ${talkLangs()?'<button class="btn wide" id="jobTalk"><span aria-hidden="true">🗣️ </span><span>Practice a conversation at work</span></button>':''}`:''}`;
+  const show=()=>$('#stage').scrollIntoView({behavior:'smooth',block:'start'});
+  el.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{S.job=b.dataset.job;S.updated=Date.now();mark('settings');quiz=null;renderAll(true)});
+  el.querySelectorAll('[data-jl]').forEach(b=>b.onclick=()=>{startSession(b.dataset.jl);show()});
+  const t=$('#jobTalk');if(t)t.onclick=()=>{go('speak');startTalk(j.talk)};
+}
 /* ---------- daily routine ---------- */
 function day(){if(!S.day||S.day.d!==today())S.day={d:today(),cards:0,quiz:false,idiom:false};return S.day}
 const CHK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
 function renderRoutine(){
-  const d=day(),g=S.goal||10,ids=idiomItems(),io=ids.length?ids[today()%ids.length]:null;
+  const d=day(),g=S.goal||10,every=idiomItems(),med=S.job==='med'?every.filter(i=>i.group==='med'):[],ids=med.length?med:every,io=ids.length?ids[today()%ids.length]:null;
   const steps=[{k:'cards',done:d.cards>=g,t:`Learn ${g} cards`,s:`${Math.min(d.cards,g)} of ${g}`},{k:'quiz',done:d.quiz,t:'Quick quiz',s:'5 questions'},{k:'idiom',done:d.idiom,t:'Idiom of the day',s:io?(d.idiom?'Seen':'Tap to see it'):'None yet'}];
   const all=steps.every(x=>x.done);
   $('#routine').innerHTML=`<div class="row"><h3>${all?'Routine done for today':'Today’s routine'}</h3><span class="sp"></span><span class="small mut">${all?'See you tomorrow':'About 5 minutes'}</span></div>
@@ -1124,11 +1219,11 @@ function grade(g){
   mark('prog-'+tg());activity(g?5:1);renderStage();renderTopics();renderRoutine();
 }
 function renderTopics(){
-  const src=sources(),p=prog(),d=today();
-  const all=src.flatMap(s=>s.items);const due=all.filter(i=>p[i.id]&&p[i.id].d<=d).length;
+  const j=job(),mine=j?jobSources():[],src=[...mine,...sources().filter(s=>!mine.some(m=>m.key===s.key))],p=prog(),d=today();
+  const all=(mine.length?mine:src).flatMap(s=>s.items);const due=all.filter(i=>p[i.id]&&p[i.id].d<=d).length;
   let h='';
   if(all.length)h+=`<button class="topic" data-k="mix"><div class="row"><b>Daily practice</b><span class="sp"></span><span class="small mut">${due} due · ${known(all)}/${all.length} known</span></div><div class="bar"><i style="width:${all.length?known(all)/all.length*100:0}%"></i></div></button>`;
-  h+=src.map((s,j)=>{const k=known(s.items);return(s.group&&src[j-1]?.group!==s.group?`<div class="grp">${GROUPS[s.group](tg())}</div>`:'')+`<button class="topic" data-k="${esc(s.key)}"><div class="row"><b dir="auto">${esc(s.name)}</b><span class="sp"></span><span class="small mut">${k}/${s.items.length}</span></div><div class="bar"><i style="width:${k/s.items.length*100}%"></i></div></button>`}).join('');
+  h+=src.map((s,i)=>{const k=known(s.items),n=mine.length;return(n&&i===0?`<div class="grp">${j.e} ${j.n}</div>`:n&&i===n?'<div class="grp">All the other lessons</div>':'')+(i>=n&&s.group&&(i===n||src[i-1]?.group!==s.group)?`<div class="grp">${GROUPS[s.group](tg())}</div>`:'')+`<button class="topic" data-k="${esc(s.key)}"><div class="row"><b dir="auto">${esc(s.name)}</b><span class="sp"></span><span class="small mut">${k}/${s.items.length}</span></div><div class="bar"><i style="width:${k/s.items.length*100}%"></i></div></button>`}).join('');
   if(!src.length)h=`<div class="card" style="margin:0"><b>No lessons for ${esc(lbl(lang(tg())))} yet</b><p class="mut" style="margin-bottom:12px">Ask your tutor to make the first one: greetings, numbers, food, anything.</p><button class="btn pri" id="toTutor">Create a lesson</button></div>`;
   $('#topics').innerHTML=h;
   $('#topics').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{startSession(b.dataset.k);window.scrollTo({top:0,behavior:'smooth'})});
@@ -1141,7 +1236,7 @@ function renderTopics(){
 let quiz=null;
 function quizPool(kind){
   if(kind==='idioms')return idiomItems().map(i=>({...i,q:i.t,a:i.b}));
-  return sources().flatMap(s=>s.items);
+  return jobSources().flatMap(s=>s.items);
 }
 function startQuiz(kind,n=5){
   const pool=quizPool(kind);
@@ -1368,12 +1463,12 @@ const idTr=(x,k)=>{const c=IDT.get(k)?.[UIL.indexOf(bs())];if(!c||c==='-')return
 function idiomItems(){
   const base=(IDIOMS[tg()]||[]).map((x,i)=>({...idTr(x,tg()+i),id:'idiom:'+i,src:'Built in'}));
   const med=(MED_IDIOMS[tg()]||[]).map((x,i)=>({...idTr(x,'m'+i),id:'medidiom:'+i,src:'Medical',group:'med'}));
-  return[...base,...med,...decks('idioms').flatMap(deckItems)];
+  return[...(S.job==='med'?[...med,...base]:[...base,...med]),...decks('idioms').flatMap(deckItems)];
 }
 function renderIdioms(){
   const L=lang(tg()),items=idiomItems();
   $('#idTitle').textContent=lbl(L)+' idioms';
-  $('#idList').innerHTML=items.length?items.map((i,j)=>(i.group==='med'&&items[j-1]?.group!=='med'?`<div class="grp">🩺 Medical idioms</div>`:'')+`<div class="card idiom" style="margin:0"><div class="h"><div><b dir="auto">${esc(i.t)}</b>${i.tr?`<div class="tr" style="margin-top:2px">${esc(i.tr)}</div>`:''}${showEn(i)?`<div class="en"><span class="lbl">English</span> ${esc(i.en)}</div>`:''}</div>${canSpeak()?`<button class="spk" data-say="${esc(i.t)}" aria-label="Listen">${SPK}</button>`:''}</div>${i.lit&&i.lit!=='—'?`<div class="small mut">Literally: ${esc(i.lit)}</div>`:''}${showEn(i)&&i.b===i.en?'':`<div dir="auto"><span class="lbl">Means</span> ${esc(i.b)}</div>`}${i.ex?`<div class="ex" dir="auto"><div>${esc(i.ex)}</div><div class="mut small">${esc(i.exb||'')}</div></div>`:''}</div>`).join('')
+  $('#idList').innerHTML=items.length?items.map((i,j)=>(i.group==='med'&&items[j-1]?.group!=='med'?`<div class="grp">🩺 Medical idioms</div>`:i.group!=='med'&&items[j-1]?.group==='med'?'<div class="grp">More idioms</div>':'')+`<div class="card idiom" style="margin:0"><div class="h"><div><b dir="auto">${esc(i.t)}</b>${i.tr?`<div class="tr" style="margin-top:2px">${esc(i.tr)}</div>`:''}${showEn(i)?`<div class="en"><span class="lbl">English</span> ${esc(i.en)}</div>`:''}</div>${canSpeak()?`<button class="spk" data-say="${esc(i.t)}" aria-label="Listen">${SPK}</button>`:''}</div>${i.lit&&i.lit!=='—'?`<div class="small mut">Literally: ${esc(i.lit)}</div>`:''}${showEn(i)&&i.b===i.en?'':`<div dir="auto"><span class="lbl">Means</span> ${esc(i.b)}</div>`}${i.ex?`<div class="ex" dir="auto"><div>${esc(i.ex)}</div><div class="mut small">${esc(i.exb||'')}</div></div>`:''}</div>`).join('')
     :`<div class="card" style="margin:0"><p class="mut" style="margin:0">No idioms for ${esc(lbl(L))} yet. Ask the tutor below.</p></div>`;
   $('#idQuiz').disabled=items.length<4;
   $('#idMore').hidden=!sample;
@@ -1444,7 +1539,9 @@ const CHARS={
   jorge:{name:'Don Jorge',emoji:'👨🏽‍🦳',color:'#7d8b99',pitch:.8,role:'a neighbour'},
   luis:{name:'Luis',emoji:'🧑🏽‍✈️',color:'#2d7ff9',pitch:.85,role:'the airline agent'},
   ana:{name:'Dra. Ana',emoji:'👩🏽‍⚕️',color:'#16a3a3',pitch:1.1,role:'the doctor'},
-  carmen:{name:'Doña Carmen',emoji:'👵🏽',color:'#9b59b6',pitch:1.05,role:'the fruit seller'}
+  carmen:{name:'Doña Carmen',emoji:'👵🏽',color:'#9b59b6',pitch:1.05,role:'the fruit seller'},
+  rosa:{name:'Rosa',emoji:'👩🏽‍🦱',color:'#e07a5f',pitch:1.1,role:'a patient'},
+  andres:{name:'Andrés',emoji:'🧑🏽‍💼',color:'#5b7cfa',pitch:.9,role:'a traveler'}
 };
 const PRAISE={
   es:[['¡Muy bien!','','Very good!'],['¡Excelente!','','Excellent!'],['¡Bacano!','','Awesome! (Colombia)']],
@@ -1534,7 +1631,39 @@ const TALK=[
     ['them','Are you allergic to any medicine?','¿Es alérgico a algún medicamento?'],
     ['you','No, none.','No, a ninguno.'],
     ['them','Take this every 8 hours and rest.','Tómese esto cada 8 horas y descanse.'],
-    ['you','Thank you, doctor.','Gracias, doctora.']]}
+    ['you','Thank you, doctor.','Gracias, doctora.']]},
+  {id:'wmed',t:'Hospital: you are the nurse',e:'🏥',who:'rosa',l:[
+    ['you','Good morning. I\'m your nurse today.','Buenos días. Hoy soy su enfermero o enfermera.'],
+    ['them','Good morning. I don\'t feel well.','Buenos días. No me siento bien.'],
+    ['you','Where does it hurt?','¿Dónde le duele?'],
+    ['them','My stomach hurts.','Me duele el estómago.'],
+    ['you','Since when?','¿Desde cuándo?'],
+    ['them','Since last night.','Desde anoche.'],
+    ['you','Are you allergic to any medicine?','¿Es alérgica a algún medicamento?'],
+    ['them','Yes, to penicillin.','Sí, a la penicilina.'],
+    ['you','I\'m going to take your blood pressure.','Le voy a tomar la presión.'],
+    ['them','All right, thank you.','Está bien, gracias.'],
+    ['you','The doctor will be here soon.','El doctor viene pronto.']]},
+  {id:'wair',t:'Airport: you are the agent',e:'🛫',who:'andres',l:[
+    ['you','Good afternoon. Your passport, please.','Buenas tardes. Su pasaporte, por favor.'],
+    ['them','Here you go.','Aquí tiene.'],
+    ['you','How many bags are you checking?','¿Cuántas maletas va a documentar?'],
+    ['them','Two bags.','Dos maletas.'],
+    ['you','Put the bag here, please.','Ponga la maleta aquí, por favor.'],
+    ['them','Is my flight on time?','¿Mi vuelo está a tiempo?'],
+    ['you','Yes, it is on time.','Sí, está a tiempo.'],
+    ['them','Which gate is it?','¿Cuál es la puerta?'],
+    ['you','Gate 12. Have a good trip!','Puerta 12. ¡Buen viaje!']]},
+  {id:'wint',t:'Translation: you are the interpreter',e:'🌐',who:'ana',l:[
+    ['you','Hello, doctor. I am the interpreter.','Hola, doctora. Soy el intérprete.'],
+    ['them','Thank you for coming. The patient is ready.','Gracias por venir. El paciente está listo.'],
+    ['you','I will interpret everything. It is confidential.','Voy a interpretar todo. Es confidencial.'],
+    ['them','Ask him if he has pain.','Pregúntele si tiene dolor.'],
+    ['you','Please speak directly to the patient.','Por favor, háblele directamente al paciente.'],
+    ['them','Of course. He has to take this medicine twice a day.','Claro. Tiene que tomar este medicamento dos veces al día.'],
+    ['you','Could you repeat that, please?','¿Me lo puede repetir, por favor?'],
+    ['them','Twice a day, with food.','Dos veces al día, con comida.'],
+    ['you','Thank you. He has a question.','Gracias. Él tiene una pregunta.']]}
 ];
 
 /* Mandarin lines for "Talk with me", same order as TALK: [Mandarin, pinyin, note?] */
@@ -1544,7 +1673,10 @@ const TALKZH={
   dir:[['请问，洗手间在哪里？','Qǐngwèn, xǐshǒujiān zài nǎlǐ?','请问 (qǐngwèn) means "may I ask". Use it before any question to a stranger.'],['一直走，然后左转。','Yìzhí zǒu, ránhòu zuǒ zhuǎn.'],['远吗？','Yuǎn ma?'],['不远，很近。','Bù yuǎn, hěn jìn.'],['非常感谢！','Fēicháng gǎnxiè!'],['不客气。','Bú kèqi.']],
   market:[['您好！您需要什么？','Nín hǎo! Nín xūyào shénme?'],['苹果怎么卖？','Píngguǒ zěnme mài?','怎么卖?(zěnme mài?) is what people ask at the market: "how do you sell it?"'],['两千比索一磅。','Liǎngqiān bǐsuǒ yí bàng.'],['请给我两磅。','Qǐng gěi wǒ liǎng bàng.','"Two of something" is 两 (liǎng), not 二 (èr).'],['给您。还要别的吗？','Gěi nín. Hái yào bié de ma?'],['不用了，就这些。谢谢！','Búyòng le, jiù zhèxiē. Xièxie!'],['谢谢，慢走！','Xièxie, màn zǒu!','慢走 (màn zǒu) is word for word "walk slowly". Shopkeepers say it for "take care".']],
   air:[['下午好。请出示您的护照。','Xiàwǔ hǎo. Qǐng chūshì nín de hùzhào.'],['给您。','Gěi nín.'],['您飞往哪里？','Nín fēi wǎng nǎlǐ?'],['去麦德林。','Qù Màidélín.'],['您要托运行李吗？','Nín yào tuōyùn xíngli ma?'],['要，一件行李。','Yào, yí jiàn xíngli.','Chinese often answers by repeating the verb: 要吗?(do you want?) → 要 (yes).'],['靠窗还是靠过道？','Kào chuāng háishi kào guòdào?'],['靠窗，谢谢。','Kào chuāng, xièxie.'],['这是您的登机牌。十二号登机口。','Zhè shì nín de dēngjīpái. Shí\'èr hào dēngjīkǒu.'],['非常感谢！','Fēicháng gǎnxiè!']],
-  doc:[['早上好。您哪里不舒服？','Zǎoshang hǎo. Nín nǎlǐ bù shūfu?','Doctors ask "where are you uncomfortable?"'],['我头疼，还发烧。','Wǒ tóuténg, hái fāshāo.'],['什么时候开始的？','Shénme shíhou kāishǐ de?'],['昨天开始的。','Zuótiān kāishǐ de.'],['您对什么药过敏吗？','Nín duì shénme yào guòmǐn ma?'],['没有。','Méiyǒu.'],['这个药每八小时吃一次，多休息。','Zhège yào měi bā xiǎoshí chī yí cì, duō xiūxi.','In Chinese you "eat" medicine: 吃药 (chī yào).'],['谢谢医生。','Xièxie yīshēng.']]
+  doc:[['早上好。您哪里不舒服？','Zǎoshang hǎo. Nín nǎlǐ bù shūfu?','Doctors ask "where are you uncomfortable?"'],['我头疼，还发烧。','Wǒ tóuténg, hái fāshāo.'],['什么时候开始的？','Shénme shíhou kāishǐ de?'],['昨天开始的。','Zuótiān kāishǐ de.'],['您对什么药过敏吗？','Nín duì shénme yào guòmǐn ma?'],['没有。','Méiyǒu.'],['这个药每八小时吃一次，多休息。','Zhège yào měi bā xiǎoshí chī yí cì, duō xiūxi.','In Chinese you "eat" medicine: 吃药 (chī yào).'],['谢谢医生。','Xièxie yīshēng.']],
+  wmed:[['早上好。今天我是您的护士。','Zǎoshang hǎo. Jīntiān wǒ shì nín de hùshi.'],['早上好。我不舒服。','Zǎoshang hǎo. Wǒ bù shūfu.'],['您哪里疼？','Nín nǎlǐ téng?'],['我肚子疼。','Wǒ dùzi téng.'],['什么时候开始的？','Shénme shíhou kāishǐ de?'],['昨天晚上开始的。','Zuótiān wǎnshang kāishǐ de.'],['您对什么药过敏吗？','Nín duì shénme yào guòmǐn ma?'],['对青霉素过敏。','Duì qīngméisù guòmǐn.'],['我给您量一下血压。','Wǒ gěi nín liáng yíxià xuèyā.'],['好的，谢谢。','Hǎo de, xièxie.'],['医生马上就来。','Yīshēng mǎshàng jiù lái.']],
+  wair:[['下午好。请出示您的护照。','Xiàwǔ hǎo. Qǐng chūshì nín de hùzhào.'],['给您。','Gěi nín.'],['您要托运几件行李？','Nín yào tuōyùn jǐ jiàn xíngli?'],['两件。','Liǎng jiàn.'],['请把行李放在这里。','Qǐng bǎ xíngli fàng zài zhèlǐ.'],['我的航班准时吗？','Wǒ de hángbān zhǔnshí ma?'],['准时。','Zhǔnshí.'],['在几号登机口？','Zài jǐ hào dēngjīkǒu?'],['十二号登机口。祝您旅途愉快！','Shí\'èr hào dēngjīkǒu. Zhù nín lǚtú yúkuài!']],
+  wint:[['医生您好，我是翻译。','Yīshēng nín hǎo, wǒ shì fānyì.'],['谢谢您过来。病人准备好了。','Xièxie nín guòlái. Bìngrén zhǔnbèi hǎo le.'],['我会翻译所有的话，内容保密。','Wǒ huì fānyì suǒyǒu de huà, nèiróng bǎomì.'],['请问他疼不疼。','Qǐng wèn tā téng bu téng.'],['请直接跟病人说。','Qǐng zhíjiē gēn bìngrén shuō.'],['好的。这个药他一天要吃两次。','Hǎo de. Zhège yào tā yì tiān yào chī liǎng cì.'],['请您再说一遍，好吗？','Qǐng nín zài shuō yí biàn, hǎo ma?'],['一天两次，饭后吃。','Yì tiān liǎng cì, fàn hòu chī.'],['谢谢。他有一个问题。','Xièxie. Tā yǒu yí gè wèntí.']]
 };
 for(const s of TALK)(TALKZH[s.id]||[]).forEach((z,i)=>{const l=s.l[i];if(l){l[4]=z[0];l[5]=z[1];l[6]=z[2]}});
 
@@ -1607,6 +1739,7 @@ function renderSpeak(){
   const L=lang(tg());
   el.innerHTML=`${polySays(`<b>Hi! I'm Poly.</b> I'll help you learn ${esc(lbl(L))} the way children do: first listen, then repeat, then talk.`)}
   <div class="list" style="margin-top:16px">
+    ${job()&&talkLangs()?`<button class="topic hub" id="hubJob"><span class="hico">${job().e}</span><span><b>Practice a conversation at work</b><span class="small mut">${TALK.find(s=>s.id===job().talk).t}</span></span></button>`:''}
     <button class="topic hub" data-go="kids"><span class="hico">🧒</span><span><b>Like a kid</b><span class="small mut">Pictures and sounds. No reading needed. Start here.</span></span></button>
     ${tg()==='zh'?'<button class="topic hub" data-go="tones"><span class="hico">🎵</span><span><b>The 4 tones</b><span class="small mut">The melody of Mandarin and how to read pinyin. Two minutes.</span></span></button>':''}
     <button class="topic hub" data-go="say"><span class="hico">🎯</span><span><b>Say it!</b><span class="small mut">Listen, repeat, get stars. Tricky sounds too.</span></span></button>
@@ -1614,6 +1747,7 @@ function renderSpeak(){
     <button class="topic hub" data-go="write"><span class="hico">✍️</span><span><b>Phrases: Write it and Watch it</b><span class="small mut">Real everyday expressions, written in a notebook or played like a short video.</span></span></button>
   </div>
   <p class="small mut" style="margin-top:14px">${SR?'Tap 🎤 and speak: Poly listens and checks you. This uses your phone\'s speech service and needs internet.':'This phone can\'t check your voice here, so speak out loud and tap "I said it". You can still record yourself and compare.'}</p>`;
+  const hj=$('#hubJob');if(hj)hj.onclick=()=>startTalk(job().talk);
   el.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{SP={v:b.dataset.go};renderSpeak();window.scrollTo(0,0)});
 }
 const backBtn=(to,label='Back')=>`<button class="btn" data-back="${to}">← ${label}</button>`;
@@ -2482,6 +2616,29 @@ Try once more, or tap "I said it".|Inténtalo una vez más o toca "Ya lo dije".|
 · Great!|· ¡Muy bien!|· Super !|· Ótimo!|· Ottimo!|· Υπέροχα!|· נהדר!|· 真好！
 · Perfect!|· ¡Perfecto!|· Parfait !|· Perfeito!|· Perfetto!|· Τέλεια!|· מושלם!|· 完美！
 · Impressive!|· ¡Impresionante!|· Impressionnant !|· Impressionante!|· Impressionante!|· Εντυπωσιακό!|· מרשים!|· 真厉害！
+Learn for your job|Aprende para tu trabajo|Apprends pour ton travail|Aprenda para o seu trabalho|Impara per il tuo lavoro|Μάθε για τη δουλειά σου|ללמוד לעבודה|按职业学习
+Tap yours and start with what you need.|Toca el tuyo y empieza con lo que necesitas.|Choisis le tien et commence par l'essentiel.|Toque no seu e comece pelo que precisa.|Tocca il tuo e inizia da ciò che ti serve.|Πάτησε τη δική σου και ξεκίνα με ό,τι χρειάζεσαι.|בחרו את שלכם והתחילו במה שצריך.|点你的职业，从需要的内容开始。
+Hospital|Hospital|Hôpital|Hospital|Ospedale|Νοσοκομείο|בית חולים|医院
+Airport|Aeropuerto|Aéroport|Aeroporto|Aeroporto|Αεροδρόμιο|שדה תעופה|机场
+Translation|Traducción|Traduction|Tradução|Traduzione|Μετάφραση|תרגום|翻译
+Everything|Todo|Tout|Tudo|Tutto|Όλα|הכול|全部
+Symptoms, medicines and what to ask a patient.|Síntomas, medicinas y qué preguntarle a un paciente.|Symptômes, médicaments et questions à poser au patient.|Sintomas, remédios e o que perguntar ao paciente.|Sintomi, medicine e cosa chiedere a un paziente.|Συμπτώματα, φάρμακα και τι να ρωτήσεις έναν ασθενή.|תסמינים, תרופות ומה לשאול מטופל.|症状、药物，以及该问病人什么。
+Check-in, security, boarding and baggage.|Registro, seguridad, embarque y equipaje.|Enregistrement, sécurité, embarquement et bagages.|Check-in, segurança, embarque e bagagem.|Check-in, sicurezza, imbarco e bagagli.|Check-in, έλεγχος, επιβίβαση και αποσκευές.|צ'ק-אין, ביטחון, עלייה למטוס וכבודה.|值机、安检、登机和行李。
+Interpret, translate documents and help at appointments.|Interpretar, traducir documentos y acompañar en citas.|Interpréter, traduire des documents et aider aux rendez-vous.|Interpretar, traduzir documentos e ajudar em consultas.|Interpretare, tradurre documenti e aiutare agli appuntamenti.|Διερμηνεία, μετάφραση εγγράφων και βοήθεια σε ραντεβού.|תרגום בעל פה, תרגום מסמכים וליווי לפגישות.|口译、翻译文件、陪同预约。
+The job lessons are in Spanish and English so far. Here are the general lessons that help most.|Las lecciones de trabajo están por ahora entre español e inglés. Aquí tienes las lecciones generales que más ayudan.|Les leçons de métier existent pour l'instant entre l'espagnol et l'anglais. Voici les leçons générales les plus utiles.|As lições de trabalho existem por enquanto entre espanhol e inglês. Aqui estão as lições gerais que mais ajudam.|Le lezioni per il lavoro sono per ora tra spagnolo e inglese. Ecco le lezioni generali più utili.|Τα μαθήματα για τη δουλειά υπάρχουν προς το παρόν σε ισπανικά και αγγλικά. Εδώ είναι τα πιο χρήσιμα γενικά μαθήματα.|שיעורי העבודה קיימים כרגע בספרדית ובאנגלית. הנה השיעורים הכלליים שהכי יעזרו.|职业课程目前只有西班牙语和英语。这里是最有用的通用课程。
+Practice a conversation at work|Practica una conversación en el trabajo|Pratique une conversation au travail|Pratique uma conversa no trabalho|Prova una conversazione al lavoro|Κάνε μια συζήτηση στη δουλειά|תרגול שיחה בעבודה|练习工作对话
+All the other lessons|Todas las demás lecciones|Toutes les autres leçons|Todas as outras lições|Tutte le altre lezioni|Όλα τα άλλα μαθήματα|כל שאר השיעורים|其他所有课程
+More idioms|Más modismos|Autres expressions|Mais expressões|Altri modi di dire|Άλλοι ιδιωτισμοί|עוד ניבים|更多习语
+Interpreting: key phrases|Interpretar: frases clave|Interpréter : phrases clés|Interpretar: frases essenciais|Interpretare: frasi chiave|Διερμηνεία: βασικές φράσεις|תרגום בעל פה: משפטי מפתח|口译：关键句
+Documents and translation|Documentos y traducción|Documents et traduction|Documentos e tradução|Documenti e traduzione|Έγγραφα και μετάφραση|מסמכים ותרגום|文件与翻译
+Appointments and legal words|Citas y palabras legales|Rendez-vous et mots juridiques|Compromissos e termos jurídicos|Appuntamenti e parole legali|Ραντεβού και νομικές λέξεις|פגישות ומילים משפטיות|预约与法律词汇
+Translation work · English|Trabajo de traducción · Inglés|Métier de traducteur · Anglais|Trabalho de tradução · Inglês|Lavoro di traduzione · Inglese|Μεταφραστική εργασία · Αγγλικά|עבודת תרגום · אנגלית|翻译工作 · 英语
+Translation work · Spanish|Trabajo de traducción · Español|Métier de traducteur · Espagnol|Trabalho de tradução · Espanhol|Lavoro di traduzione · Spagnolo|Μεταφραστική εργασία · Ισπανικά|עבודת תרגום · ספרדית|翻译工作 · 西班牙语
+Hospital: you are the nurse|Hospital: tú eres quien atiende|Hôpital : c'est toi qui soignes|Hospital: você é quem atende|Ospedale: assisti tu il paziente|Νοσοκομείο: εσύ φροντίζεις τον ασθενή|בית חולים: אתם בצוות הסיעודי|医院：你是护士
+Airport: you are the agent|Aeropuerto: tú atiendes al viajero|Aéroport : c'est toi l'agent|Aeroporto: você atende o viajante|Aeroporto: assisti tu il viaggiatore|Αεροδρόμιο: εσύ εξυπηρετείς τον ταξιδιώτη|שדה תעופה: אתם נותנים את השירות|机场：你是工作人员
+Translation: you are the interpreter|Traducción: tú eres intérprete|Traduction : c'est toi l'interprète|Tradução: você é intérprete|Traduzione: l'interprete sei tu|Μετάφραση: εσύ είσαι διερμηνέας|תרגום: אתם המתורגמנים|翻译：你是口译员
+a patient|una paciente|une patiente|uma paciente|una paziente|μια ασθενής|מטופלת|一位病人
+a traveler|un viajero|un voyageur|um viajante|un viaggiatore|ένας ταξιδιώτης|נוסע|一位旅客
 `.trim().split('\n').map(l=>{const[k,...v]=l.split('|');return[k,v]}));
 // texts with a number or a name inside: {1} as it is, {1t} translated too, {1l} a language name, a¦b = one¦many
 const UIR=[
@@ -2570,7 +2727,7 @@ function setUI(){
 
 function renderAll(restart){
   setUI();
-  renderPickers();renderStats();renderRoutine();
+  renderPickers();renderStats();renderJob();renderRoutine();
   if(restart||!ses){if(sources().length)startSession('mix');else{ses=null;renderStage()}}
   renderTopics();
   if(S.tab==='idioms')renderIdioms();if(S.tab==='quiz')renderQuiz();if(S.tab==='tutor')renderTutor();
