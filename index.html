@@ -74,6 +74,7 @@ textarea{resize:vertical;min-height:70px}
 .wl{position:relative;display:block;width:max-content;max-width:100%;font-family:Caveat,'Segoe Print','Comic Sans MS',cursive;font-weight:700;line-height:1.1;overflow-wrap:anywhere}
 .wl.tg{font-size:clamp(28px,8vw,36px);color:light-dark(#1b1420,#f6eee4)}.wl.mn{font-size:clamp(24px,7vw,31px);color:light-dark(#d6332a,#ff8a7a)}
 .wl[dir=rtl]{font-family:'Noto Sans',sans-serif;font-size:clamp(22px,6.5vw,28px)}.wl[lang=zh-CN]{font-family:'Kaiti SC',STKaiti,KaiTi,'Noto Sans SC',sans-serif;line-height:1.25}
+html[dir=rtl] :is(.tr,.tpin,.wx,.rtr,.oen){unicode-bidi:plaintext}html[dir=rtl] :is(.wx,.tpin){text-align:right}
 .tone{display:grid;place-items:center;min-width:48px;height:48px;border-radius:12px;color:#fff;font-weight:700;font-size:20px}
 .wl .ink{display:inline-block;clip-path:inset(0 100% 0 0)}.wl[dir=rtl] .ink{clip-path:inset(0 0 0 100%)}
 .wl.go .ink{animation:wr var(--d) linear forwards}.wl.done .ink{clip-path:none}
@@ -899,7 +900,8 @@ const ONLINE=!!window.claude?.use;
 const ONLINE_URL='https://claude.ai/artifact/BXwDw73JP6TgDyDgSKyD3D',OFFLINE_URL='https://mpca2000.github.io/mpc-polyglot/';
 let S={base:'en',target:'es',custom:[],xp:0,streak:0,lastDay:0,updated:0,tab:'learn',goal:10,rate:.9,voice:{},claudeVoice:false,recs:[],day:null};
 let P={},D={};
-try{const j=JSON.parse(localStorage.getItem('polyglot:v1')||'null');if(j){Object.assign(S,j.S||{});P=j.P||{};D=j.D||{}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem('polyglot:v1')||'null');if(j){Object.assign(S,j.S||{});P=j.P||{};D=j.D||{}}
+  else{const l=(navigator.language||'').slice(0,2).toLowerCase(),b=l==='iw'?'he':l;if(b!=='en'&&COL[b]!=null){S.base=b;S.target='en'}}}catch(e){} // first visit: start in the phone's language
 const saveLocal=()=>{try{localStorage.setItem('polyglot:v1',JSON.stringify({S,P,D}))}catch(e){}};
 
 const allLangs=()=>[...LANGS.map(l=>({id:l[0],own:l[1],en:l[2],tts:l[3],sp:l[4],builtin:true})),...S.custom.map(c=>({id:c.id,own:c.name,en:c.name,builtin:false}))];
@@ -1165,7 +1167,7 @@ function renderQuiz(){
     $('#qAgain').onclick=()=>startQuiz(quiz.kind,quiz.qs.length);$('#qBack').onclick=()=>go('learn');return}
   const q=quiz.qs[quiz.i],it=q.it,L=tg();
   let prompt;
-  if(q.type==='listen')prompt=`<div class="lbl">Listen and choose the meaning</div><div style="margin:14px 0"><button class="spk" style="width:72px;height:72px" data-say="${esc(it.t)}" aria-label="Play again">${SPK}</button></div>${quiz.picked!=null?`<div class="big" dir="auto">${esc(it.t)}</div>${it.tr?`<div class="tr">${esc(it.tr)}</div>`:''}${showEn(it)?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}`:''}`;
+  if(q.type==='listen')prompt=`<div class="lbl">Listen and choose the meaning</div><div style="margin:14px 0"><button class="spk" style="width:72px;height:72px" data-say="${esc(it.t)}" aria-label="Listen again">${SPK}</button></div>${quiz.picked!=null?`<div class="big" dir="auto">${esc(it.t)}</div>${it.tr?`<div class="tr">${esc(it.tr)}</div>`:''}${showEn(it)?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}`:''}`;
   else if(q.type==='b2t')prompt=`<div class="lbl">How do you say this in ${esc(lbl(lang(L)))}?</div><div class="big" dir="auto" style="margin-top:8px">${esc(it.b)}</div>`;
   else prompt=`<div class="lbl">${q.type==='idiom'?'What does this idiom mean?':'What does this mean?'}</div><div class="big" dir="auto" style="margin-top:8px">${esc(it.t)}</div>${it.tr?`<div class="tr">${esc(it.tr)}</div>`:''}${showEn(it)?`<div class="en"><span class="lbl">English</span> ${esc(it.en)}</div>`:''}`;
   el.innerHTML=`<div class="row"><span class="lbl">Question ${quiz.i+1} of ${quiz.qs.length}</span><span class="sp"></span><span class="lbl">${quiz.score} correct</span></div><div class="bar"><i style="width:${quiz.i/quiz.qs.length*100}%"></i></div>
@@ -1776,7 +1778,7 @@ function renderWriteHub(el){
 /* ✍️ Write it: the notebook page fills in, line by line */
 function startWrite(pk){SP={v:'wplay',pk,items:wItems(pk),shown:-1,timers:[]};renderSpeak();window.scrollTo(0,0);wLater(()=>writeLine(0),500)}
 const wDur=s=>Math.min(2.4,.45+(HAN.test(s)?.2:.065)*[...s].length);
-function inkLine(txt,cls,i,part){return`<span class="wl ${cls}" id="wl${i}${part}" ${isRtl(txt)?'dir="rtl"':HAN.test(txt)?'lang="zh-CN"':''}><span class="ink">${esc(txt)}</span><span class="pen" aria-hidden="true">🖊️</span></span>`}
+function inkLine(txt,cls,i,part){return`<span class="wl ${cls}" id="wl${i}${part}" ${isRtl(txt)?'dir="rtl"':HAN.test(txt)?'dir="ltr" lang="zh-CN"':'dir="ltr"'}><span class="ink">${esc(txt)}</span><span class="pen" aria-hidden="true">🖊️</span></span>`}
 function writeInk(id,dur){const e=$('#'+id);if(!e)return;e.style.setProperty('--d',dur+'s');e.classList.add('go');wLater(()=>{e.classList.remove('go');e.classList.add('done')},dur*1000+50)}
 function writeLine(i){
   const g=SP;if(i>=g.items.length){g.shown=g.items.length;const f=$('#wFin');if(f)f.hidden=false;return}
@@ -1950,7 +1952,497 @@ $('#setBtn').onclick=()=>{renderSettings();$('#setDlg').hidden=false};
 $('#setClose').onclick=()=>{$('#setDlg').hidden=true};
 $('#setDlg').addEventListener('click',e=>{if(e.target.id==='setDlg')$('#setDlg').hidden=true});
 
+/* ---------- menus in the learner's language ----------
+   The app is written in English. Menus, buttons and hints appear in the language chosen in "I speak".
+   One line per text: English|es|fr|pt|it|el|he|zh. Add a line here when you add a new text; without one it stays in English.
+   Lessons themselves (dir="auto") are never touched. */
+const UIL=['es','fr','pt','it','el','he','zh'];
+const UIT=new Map(`
+Settings, voices and progress code|Ajustes, voces y código de progreso|Réglages, voix et code de progression|Ajustes, vozes e código de progresso|Impostazioni, voci e codice dei progressi|Ρυθμίσεις, φωνές και κωδικός προόδου|הגדרות, קולות וקוד התקדמות|设置、语音和进度代码
+by MPC · My Personal Collaborator|por MPC · My Personal Collaborator|par MPC · My Personal Collaborator|por MPC · My Personal Collaborator|di MPC · My Personal Collaborator|από την MPC · My Personal Collaborator|מאת MPC · My Personal Collaborator|MPC 出品 · My Personal Collaborator
+I speak|Hablo|Je parle|Eu falo|Parlo|Μιλάω|השפה שלי|我说
+I'm learning|Aprendo|J'apprends|Estou aprendendo|Sto imparando|Μαθαίνω|אני לומד/ת|我在学
+Swap languages|Intercambiar idiomas|Inverser les langues|Trocar os idiomas|Scambia le lingue|Εναλλαγή γλωσσών|החלפת שפות|交换语言
+Add another language…|Agregar otro idioma…|Ajouter une autre langue…|Adicionar outro idioma…|Aggiungi un'altra lingua…|Προσθήκη άλλης γλώσσας…|הוספת שפה אחרת…|添加其他语言…
+Saved on this device|Guardado en este dispositivo|Enregistré sur cet appareil|Salvo neste aparelho|Salvato su questo dispositivo|Αποθηκευμένο σε αυτή τη συσκευή|נשמר במכשיר הזה|已保存在本设备
+Saved on this phone · works offline|Guardado en este teléfono · funciona sin internet|Enregistré sur ce téléphone · marche hors ligne|Salvo neste telefone · funciona sem internet|Salvato su questo telefono · funziona offline|Αποθηκευμένο στο κινητό · λειτουργεί χωρίς ίντερνετ|נשמר בטלפון הזה · עובד בלי אינטרנט|已保存在本手机 · 可离线使用
+Syncing...|Sincronizando...|Synchronisation...|Sincronizando...|Sincronizzazione...|Συγχρονισμός...|מסנכרן...|正在同步...
+Saved on this device (sync is slow right now)|Guardado en este dispositivo (la sincronización está lenta)|Enregistré sur cet appareil (synchronisation lente en ce moment)|Salvo neste aparelho (a sincronização está lenta)|Salvato su questo dispositivo (sincronizzazione lenta)|Αποθηκευμένο στη συσκευή (ο συγχρονισμός αργεί)|נשמר במכשיר הזה (הסנכרון איטי כרגע)|已保存在本设备(同步较慢)
+Progress synced to your Claude account|Progreso sincronizado con tu cuenta de Claude|Progression synchronisée avec ton compte Claude|Progresso sincronizado com a sua conta Claude|Progressi sincronizzati con il tuo account Claude|Η πρόοδος συγχρονίστηκε με τον λογαριασμό σου Claude|ההתקדמות סונכרנה עם חשבון Claude שלך|进度已同步到你的 Claude 账号
+Could not sync just now. Saved on this device.|No se pudo sincronizar ahora. Guardado en este dispositivo.|Synchronisation impossible pour l'instant. Enregistré sur cet appareil.|Não deu para sincronizar agora. Salvo neste aparelho.|Impossibile sincronizzare ora. Salvato su questo dispositivo.|Δεν έγινε συγχρονισμός τώρα. Αποθηκεύτηκε στη συσκευή.|לא ניתן לסנכרן כרגע. נשמר במכשיר הזה.|暂时无法同步，已保存在本设备。
+Lessons|Lecciones|Leçons|Lições|Lezioni|Μαθήματα|שיעורים|课程
+Learn|Aprender|Apprendre|Aprender|Impara|Μάθε|לימוד|学习
+Speak|Hablar|Parler|Falar|Parla|Μίλα|דיבור|口语
+Quiz|Examen|Quiz|Teste|Quiz|Κουίζ|חידון|测验
+Idioms|Modismos|Expressions|Expressões|Modi di dire|Ιδιωτισμοί|ניבים|习语
+Tutor|Tutor|Tuteur|Tutor|Tutor|Δάσκαλος|מורה|老师
+Settings|Ajustes|Réglages|Ajustes|Impostazioni|Ρυθμίσεις|הגדרות|设置
+Done|Listo|OK|Pronto|Fatto|Τέλος|סיום|完成
+Cancel|Cancelar|Annuler|Cancelar|Annulla|Άκυρο|ביטול|取消
+Add|Agregar|Ajouter|Adicionar|Aggiungi|Προσθήκη|הוספה|添加
+Send|Enviar|Envoyer|Enviar|Invia|Αποστολή|שליחה|发送
+Back|Atrás|Retour|Voltar|Indietro|Πίσω|חזרה|返回
+← Stop|← Salir|Arrêter|Sair|Esci|Διακοπή|יציאה|退出
+Next|Siguiente|Suivant|Próximo|Avanti|Επόμενο|הבא|下一个
+Next ▶|Siguiente ▶|Suivant ▶|Próximo ▶|Avanti ▶|Επόμενο ▶|הבא|下一个 ▶
+Previous|Anterior|Précédent|Anterior|Precedente|Προηγούμενο|הקודם|上一个
+Play|Reproducir|Lire|Reproduzir|Riproduci|Αναπαραγωγή|הפעלה|播放
+Pause|Pausar|Pause|Pausar|Pausa|Παύση|השהיה|暂停
+Listen|Escuchar|Écouter|Ouvir|Ascolta|Άκουσε|האזנה|听
+Listen again|Escuchar otra vez|Réécouter|Ouvir de novo|Ascolta di nuovo|Άκουσε ξανά|האזנה חוזרת|再听一次
+Listen slowly|Escuchar despacio|Écouter lentement|Ouvir devagar|Ascolta lentamente|Άκουσε αργά|האזנה לאט|慢速听
+Listen to the meaning|Escuchar el significado|Écouter le sens|Ouvir o significado|Ascolta il significato|Άκουσε τη σημασία|האזנה לפירוש|听意思
+Say it|Dilo|Dis-le|Diga|Dillo|Πες το|אמרו את זה|说出来
+Hear it|Escuchar|Écouter|Ouvir|Ascolta|Άκουσέ το|האזנה|听
+Hear it slowly|Escuchar despacio|Écouter lentement|Ouvir devagar|Ascolta lentamente|Άκουσέ το αργά|האזנה לאט|慢速听
+Record yourself|Grábate|T'enregistrer|Gravar a sua voz|Registrati|Ηχογράφησε τη φωνή σου|הקלטה עצמית|录下你的声音
+Test voice|Probar la voz|Tester la voix|Testar a voz|Prova la voce|Δοκιμή φωνής|בדיקת הקול|测试语音
+Hide|Ocultar|Masquer|Ocultar|Nascondi|Απόκρυψη|הסתרה|隐藏
+English|Inglés|Anglais|Inglês|Inglese|Αγγλικά|אנגלית|英语
+Greetings and basics|Saludos y lo básico|Salutations et bases|Cumprimentos e o básico|Saluti e basi|Χαιρετισμοί και βασικά|ברכות ובסיס|问候与基础
+Questions and phrases|Preguntas y frases|Questions et phrases|Perguntas e frases|Domande e frasi|Ερωτήσεις και φράσεις|שאלות ומשפטים|问题与句子
+Numbers|Números|Nombres|Números|Numeri|Αριθμοί|מספרים|数字
+Food and drink|Comida y bebida|Nourriture et boissons|Comida e bebida|Cibo e bevande|Φαγητό και ποτό|אוכל ושתייה|食物和饮料
+Family and people|Familia y personas|Famille et personnes|Família e pessoas|Famiglia e persone|Οικογένεια και άνθρωποι|משפחה ואנשים|家庭与人
+Travel and directions|Viajes y direcciones|Voyages et directions|Viagens e direções|Viaggi e indicazioni|Ταξίδια και κατευθύνσεις|נסיעות והכוונה|旅行与方向
+Time and days|La hora y los días|L'heure et les jours|Horas e dias|Ore e giorni|Ώρα και μέρες|זמן וימים|时间与日期
+Everyday verbs|Verbos de todos los días|Verbes du quotidien|Verbos do dia a dia|Verbi quotidiani|Καθημερινά ρήματα|פעלים יומיומיים|日常动词
+Describing things|Describir cosas|Décrire les choses|Descrever coisas|Descrivere le cose|Περιγραφές|תיאורים|描述事物
+Colours|Colores|Couleurs|Cores|Colori|Χρώματα|צבעים|颜色
+At home|En casa|À la maison|Em casa|A casa|Στο σπίτι|בבית|在家里
+The body|El cuerpo|Le corps|O corpo|Il corpo|Το σώμα|הגוף|身体
+Symptoms|Síntomas|Symptômes|Sintomas|Sintomi|Συμπτώματα|תסמינים|症状
+At the clinic|En la clínica|À la clinique|Na clínica|In clinica|Στην κλινική|במרפאה|在诊所
+What the doctor asks|Lo que pregunta el médico|Ce que demande le médecin|O que o médico pergunta|Cosa chiede il medico|Τι ρωτάει ο γιατρός|מה הרופא שואל|医生会问什么
+Medicines and instructions|Medicinas e instrucciones|Médicaments et consignes|Remédios e instruções|Medicine e istruzioni|Φάρμακα και οδηγίες|תרופות והוראות|药物与说明
+Check-in counter|Mostrador de registro|Comptoir d'enregistrement|Balcão de check-in|Banco del check-in|Γκισέ check-in|דלפק הצ'ק-אין|值机柜台
+Security checkpoint|Control de seguridad|Contrôle de sécurité|Controle de segurança|Controllo di sicurezza|Έλεγχος ασφαλείας|בידוק ביטחוני|安检处
+Boarding gate|Puerta de embarque|Porte d'embarquement|Portão de embarque|Gate d'imbarco|Πύλη επιβίβασης|שער העלייה למטוס|登机口
+Immigration and customs|Inmigración y aduana|Immigration et douane|Imigração e alfândega|Immigrazione e dogana|Έλεγχος διαβατηρίων και τελωνείο|ביקורת גבולות ומכס|入境与海关
+Baggage claim|Reclamo de equipaje|Retrait des bagages|Retirada de bagagem|Ritiro bagagli|Παραλαβή αποσκευών|איסוף כבודה|行李提取
+Helping travelers|Ayudar a los viajeros|Aider les voyageurs|Ajudar os viajantes|Aiutare i viaggiatori|Βοήθεια σε ταξιδιώτες|עזרה לנוסעים|帮助旅客
+Medical English|Inglés médico|Anglais médical|Inglês médico|Inglese medico|Ιατρικά αγγλικά|אנגלית רפואית|医疗英语
+Medical Spanish|Español médico|Espagnol médical|Espanhol médico|Spagnolo medico|Ιατρικά ισπανικά|ספרדית רפואית|医疗西班牙语
+Airport work · English|Trabajo en el aeropuerto · Inglés|Travail à l'aéroport · Anglais|Trabalho no aeroporto · Inglês|Lavoro in aeroporto · Inglese|Εργασία στο αεροδρόμιο · Αγγλικά|עבודה בשדה התעופה · אנגלית|机场工作 · 英语
+Airport work · Spanish|Trabajo en el aeropuerto · Español|Travail à l'aéroport · Espagnol|Trabalho no aeroporto · Espanhol|Lavoro in aeroporto · Spagnolo|Εργασία στο αεροδρόμιο · Ισπανικά|עבודה בשדה התעופה · ספרדית|机场工作 · 西班牙语
+What staff say to travelers|Lo que el personal les dice a los viajeros|Ce que le personnel dit aux voyageurs|O que os funcionários dizem aos viajantes|Cosa dice il personale ai viaggiatori|Τι λέει το προσωπικό στους ταξιδιώτες|מה הצוות אומר לנוסעים|工作人员对旅客说的话
+Medical idioms|Modismos médicos|Expressions médicales|Expressões médicas|Modi di dire medici|Ιατρικοί ιδιωτισμοί|ניבים רפואיים|医疗习语
+Built in|Incluido|Inclus|Incluído|Incluso|Ενσωματωμένο|מובנה|内置
+Medical|Médico|Médical|Médico|Medico|Ιατρικό|רפואי|医疗
+Daily practice|Práctica diaria|Pratique du jour|Prática diária|Pratica quotidiana|Καθημερινή εξάσκηση|תרגול יומי|每日练习
+Pick a lesson below|Elige una lección abajo|Choisis une leçon ci-dessous|Escolha uma lição abaixo|Scegli una lezione qui sotto|Διάλεξε ένα μάθημα παρακάτω|בחרו שיעור למטה|在下面选一课
+Or create one with your tutor.|O crea una con tu tutor.|Ou crées-en une avec ton tuteur.|Ou crie uma com o seu tutor.|Oppure creane una con il tutor.|Ή φτιάξε ένα με τον δάσκαλό σου.|או צרו שיעור עם המורה.|或者和老师一起创建一课。
+Nicely done|¡Muy bien!|Bien joué|Muito bem|Ben fatto|Μπράβο|כל הכבוד|做得好
+Keep practising|Seguir practicando|Continuer à pratiquer|Continuar praticando|Continua a esercitarti|Συνέχισε την εξάσκηση|להמשיך לתרגל|继续练习
+Take a quick quiz|Hacer un examen rápido|Faire un petit quiz|Fazer um teste rápido|Fai un quiz veloce|Κάνε ένα γρήγορο κουίζ|חידון קצר|做个小测验
+Show meaning|Mostrar el significado|Afficher le sens|Mostrar o significado|Mostra il significato|Δείξε τη σημασία|הצגת הפירוש|显示意思
+Stop recording|Parar la grabación|Arrêter l'enregistrement|Parar a gravação|Ferma la registrazione|Διακοπή ηχογράφησης|עצירת ההקלטה|停止录音
+Record again|Grabar de nuevo|Réenregistrer|Gravar de novo|Registra di nuovo|Ηχογράφησε ξανά|הקלטה מחדש|重新录音
+Record your own pronunciation|Graba tu propia pronunciación|Enregistre ta prononciation|Grave a sua pronúncia|Registra la tua pronuncia|Ηχογράφησε την προφορά σου|הקליטו את ההגייה שלכם|录下你的发音
+Use the phone voice|Usar la voz del teléfono|Utiliser la voix du téléphone|Usar a voz do telefone|Usa la voce del telefono|Χρήση της φωνής του κινητού|שימוש בקול של הטלפון|使用手机语音
+Again|Otra vez|Encore|De novo|Ancora|Ξανά|שוב|再来
+show it soon|verla pronto|bientôt|mostrar logo|a breve|σε λίγο|בקרוב|很快再现
+Good|Bien|Bien|Bom|Bene|Καλά|טוב|记得
+Easy|Fácil|Facile|Fácil|Facile|Εύκολο|קל|简单
+Routine done for today|Rutina de hoy completa|Routine du jour terminée|Rotina de hoje concluída|Routine di oggi completata|Η σημερινή ρουτίνα ολοκληρώθηκε|השגרה להיום הושלמה|今天的任务完成了
+Today’s routine|Rutina de hoy|Routine du jour|Rotina de hoje|Routine di oggi|Σημερινή ρουτίνα|השגרה להיום|今日任务
+See you tomorrow|Hasta mañana|À demain|Até amanhã|A domani|Τα λέμε αύριο|נתראה מחר|明天见
+About 5 minutes|Unos 5 minutos|Environ 5 minutes|Uns 5 minutos|Circa 5 minuti|Περίπου 5 λεπτά|כ-5 דקות|大约 5 分钟
+Quick quiz|Examen rápido|Petit quiz|Teste rápido|Quiz veloce|Γρήγορο κουίζ|חידון קצר|小测验
+5 questions|5 preguntas|5 questions|5 perguntas|5 domande|5 ερωτήσεις|5 שאלות|5 道题
+Idiom of the day|Modismo del día|Expression du jour|Expressão do dia|Modo di dire del giorno|Ιδιωτισμός της ημέρας|הניב היומי|每日习语
+Seen|Visto|Vu|Vista|Visto|Το είδες|נצפה|已看
+Tap to see it|Toca para verlo|Touche pour voir|Toque para ver|Tocca per vederlo|Πάτησε για να το δεις|הקישו לצפייה|点按查看
+None yet|Aún no hay|Pas encore|Ainda não há|Ancora nessuno|Κανένας ακόμα|אין עדיין|还没有
+Ask your tutor to make the first one: greetings, numbers, food, anything.|Pídele a tu tutor que haga la primera: saludos, números, comida, lo que quieras.|Demande à ton tuteur de faire la première : salutations, nombres, nourriture, ce que tu veux.|Peça ao tutor para fazer a primeira: cumprimentos, números, comida, o que quiser.|Chiedi al tutor di fare la prima: saluti, numeri, cibo, quello che vuoi.|Ζήτα από τον δάσκαλο να φτιάξει το πρώτο: χαιρετισμούς, αριθμούς, φαγητό, ό,τι θέλεις.|בקשו מהמורה ליצור את הראשון: ברכות, מספרים, אוכל, כל דבר.|让老师做第一课：问候、数字、食物，什么都行。
+Create a lesson|Crear una lección|Créer une leçon|Criar uma lição|Crea una lezione|Δημιουργία μαθήματος|יצירת שיעור|创建课程
+You need at least four words first. Create a lesson with your tutor.|Primero necesitas al menos cuatro palabras. Crea una lección con tu tutor.|Il te faut d'abord au moins quatre mots. Crée une leçon avec ton tuteur.|Primeiro você precisa de pelo menos quatro palavras. Crie uma lição com o tutor.|Prima ti servono almeno quattro parole. Crea una lezione con il tutor.|Χρειάζεσαι πρώτα τουλάχιστον τέσσερις λέξεις. Φτιάξε ένα μάθημα με τον δάσκαλο.|צריך קודם לפחות ארבע מילים. צרו שיעור עם המורה.|你至少需要四个词。先和老师创建一课吧。
+Quick quiz · 5 questions|Examen rápido · 5 preguntas|Petit quiz · 5 questions|Teste rápido · 5 perguntas|Quiz veloce · 5 domande|Γρήγορο κουίζ · 5 ερωτήσεις|חידון קצר · 5 שאלות|小测验 · 5 题
+Long quiz · 15 questions|Examen largo · 15 preguntas|Long quiz · 15 questions|Teste longo · 15 perguntas|Quiz lungo · 15 domande|Μεγάλο κουίζ · 15 ερωτήσεις|חידון ארוך · 15 שאלות|长测验 · 15 题
+Quiz me on idioms|Examen de modismos|Quiz sur les expressions|Teste de expressões|Quiz sui modi di dire|Κουίζ ιδιωτισμών|חידון ניבים|习语测验
+Your score|Tu resultado|Ton score|Sua pontuação|Il tuo punteggio|Το σκορ σου|הניקוד שלך|你的得分
+Excellent!|¡Excelente!|Excellent !|Excelente!|Eccellente!|Εξαιρετικά!|מצוין!|太棒了！
+Good, keep going.|Bien, sigue así.|Bien, continue.|Bom, continue assim.|Bene, continua così.|Καλά, συνέχισε.|טוב, המשיכו כך.|不错，继续加油。
+Review the flashcards, then try again.|Repasa las tarjetas e inténtalo de nuevo.|Revois les cartes, puis réessaie.|Revise os cartões e tente de novo.|Ripassa le schede, poi riprova.|Επανάλαβε τις κάρτες και ξαναπροσπάθησε.|חזרו על הכרטיסיות ונסו שוב.|复习一下卡片，再试一次。
+Another quiz|Otro examen|Un autre quiz|Outro teste|Un altro quiz|Άλλο κουίζ|חידון נוסף|再来一次测验
+Back to flashcards|Volver a las tarjetas|Retour aux cartes|Voltar aos cartões|Torna alle schede|Πίσω στις κάρτες|חזרה לכרטיסיות|返回卡片
+Listen and choose the meaning|Escucha y elige el significado|Écoute et choisis le sens|Ouça e escolha o significado|Ascolta e scegli il significato|Άκουσε και διάλεξε τη σημασία|האזינו ובחרו את הפירוש|听一听，选出意思
+What does this idiom mean?|¿Qué significa este modismo?|Que veut dire cette expression ?|O que significa esta expressão?|Cosa significa questo modo di dire?|Τι σημαίνει αυτός ο ιδιωτισμός;|מה פירוש הניב הזה?|这个习语是什么意思？
+What does this mean?|¿Qué significa esto?|Qu'est-ce que ça veut dire ?|O que isto significa?|Cosa significa?|Τι σημαίνει αυτό;|מה זה אומר?|这是什么意思？
+Quiz me|Examíname|Teste-moi|Teste-me|Mettimi alla prova|Εξέτασέ με|בחנו אותי|考考我
+Means|Significa|Sens|Significa|Significa|Σημαίνει|פירוש|意思
+Ask the tutor for 8 more idioms|Pedirle al tutor 8 modismos más|Demander 8 expressions de plus au tuteur|Pedir mais 8 expressões ao tutor|Chiedi al tutor altri 8 modi di dire|Ζήτα από τον δάσκαλο 8 ακόμα ιδιωτισμούς|לבקש מהמורה עוד 8 ניבים|让老师再给 8 个习语
+Make a new lesson|Haz una lección nueva|Créer une nouvelle leçon|Crie uma nova lição|Crea una nuova lezione|Φτιάξε νέο μάθημα|יצירת שיעור חדש|创建新课程
+Any topic, any level. The tutor writes words, examples and translations, then adds them to your lessons.|Cualquier tema, cualquier nivel. El tutor escribe palabras, ejemplos y traducciones, y los agrega a tus lecciones.|N'importe quel sujet, n'importe quel niveau. Le tuteur écrit des mots, des exemples et des traductions, puis les ajoute à tes leçons.|Qualquer assunto, qualquer nível. O tutor escreve palavras, exemplos e traduções e adiciona tudo às suas lições.|Qualsiasi argomento, qualsiasi livello. Il tutor scrive parole, esempi e traduzioni e li aggiunge alle tue lezioni.|Οποιοδήποτε θέμα και επίπεδο. Ο δάσκαλος γράφει λέξεις, παραδείγματα και μεταφράσεις και τα προσθέτει στα μαθήματά σου.|כל נושא, כל רמה. המורה כותב מילים, דוגמאות ותרגומים ומוסיף אותם לשיעורים שלכם.|任何主题，任何水平。老师会写好单词、例句和翻译，并加入你的课程。
+e.g. at the doctor, business emails, slang|ej.: en el médico, correos de trabajo, jerga|p. ex. chez le médecin, e-mails professionnels, argot|ex.: no médico, e-mails de trabalho, gírias|es. dal medico, email di lavoro, slang|π.χ. στον γιατρό, επαγγελματικά email, αργκό|למשל: אצל הרופא, מיילים לעבודה, סלנג|例如：看医生、商务邮件、俚语
+Number of words|Número de palabras|Nombre de mots|Número de palavras|Numero di parole|Αριθμός λέξεων|מספר מילים|单词数量
+Create lesson|Crear lección|Créer la leçon|Criar lição|Crea lezione|Δημιουργία μαθήματος|יצירת שיעור|创建课程
+Ask your tutor|Pregúntale a tu tutor|Demande à ton tuteur|Pergunte ao seu tutor|Chiedi al tuo tutor|Ρώτησε τον δάσκαλό σου|שאלו את המורה|问老师
+Ask anything, or write a sentence to correct|Pregunta lo que quieras o escribe una frase para corregir|Pose une question ou écris une phrase à corriger|Pergunte o que quiser ou escreva uma frase para corrigir|Chiedi qualsiasi cosa o scrivi una frase da correggere|Ρώτα ό,τι θέλεις ή γράψε μια πρόταση για διόρθωση|שאלו כל דבר, או כתבו משפט לתיקון|随便问，或写一句话让老师改
+At the restaurant|En el restaurante|Au restaurant|No restaurante|Al ristorante|Στο εστιατόριο|במסעדה|在餐厅
+Shopping|De compras|Faire les courses|Compras|Fare acquisti|Ψώνια|קניות|购物
+At the doctor|En el médico|Chez le médecin|No médico|Dal medico|Στον γιατρό|אצל הרופא|看医生
+Weather|El clima|La météo|O tempo|Il tempo|Ο καιρός|מזג האוויר|天气
+Work and office|Trabajo y oficina|Travail et bureau|Trabalho e escritório|Lavoro e ufficio|Δουλειά και γραφείο|עבודה ומשרד|工作与办公室
+Colours and clothes|Colores y ropa|Couleurs et vêtements|Cores e roupas|Colori e vestiti|Χρώματα και ρούχα|צבעים ובגדים|颜色与衣服
+Slang young people use|Jerga de los jóvenes|L'argot des jeunes|Gírias dos jovens|Slang dei giovani|Αργκό των νέων|סלנג של צעירים|年轻人的俚语
+Phrasal verbs|Verbos con preposición (phrasal verbs)|Verbes à particule (phrasal verbs)|Phrasal verbs|Phrasal verbs|Phrasal verbs|פעלים מורכבים (phrasal verbs)|短语动词 (phrasal verbs)
+Correct my sentence…|Corrige mi frase…|Corrige ma phrase…|Corrija minha frase…|Correggi la mia frase…|Διόρθωσε την πρότασή μου…|תקנו את המשפט שלי…|改改我的句子…
+Explain the hardest grammar point for beginners|Explícame lo más difícil de la gramática para principiantes|Explique le point de grammaire le plus difficile pour débutants|Explique o ponto de gramática mais difícil para iniciantes|Spiega il punto di grammatica più difficile per principianti|Εξήγησε το πιο δύσκολο σημείο γραμματικής για αρχάριους|הסבירו את הנושא הכי קשה בדקדוק למתחילים|讲讲初学者最难的语法
+Have a short conversation with me|Ten una conversación corta conmigo|Fais une petite conversation avec moi|Tenha uma conversa curta comigo|Fai una breve conversazione con me|Κάνε μια σύντομη συζήτηση μαζί μου|נהלו איתי שיחה קצרה|和我聊几句
+Give me 5 phrases for my next trip|Dame 5 frases para mi próximo viaje|Donne-moi 5 phrases pour mon prochain voyage|Me dê 5 frases para a minha próxima viagem|Dammi 5 frasi per il mio prossimo viaggio|Δώσε μου 5 φράσεις για το επόμενο ταξίδι μου|תנו לי 5 משפטים לטיול הבא שלי|给我 5 句下次旅行用的话
+What is the difference between…|¿Cuál es la diferencia entre…?|Quelle est la différence entre…|Qual é a diferença entre…|Qual è la differenza tra…|Ποια είναι η διαφορά ανάμεσα σε…|מה ההבדל בין…|……有什么区别
+The tutor is starting…|El tutor está empezando…|Le tuteur démarre…|O tutor está iniciando…|Il tutor si sta avviando…|Ο δάσκαλος ξεκινάει…|המורה עולה…|老师正在启动…
+The tutor runs on Claude, so it needs internet.|El tutor usa Claude y necesita internet.|Le tuteur utilise Claude et a besoin d'internet.|O tutor usa o Claude e precisa de internet.|Il tutor usa Claude e ha bisogno di internet.|Ο δάσκαλος λειτουργεί με το Claude και χρειάζεται ίντερνετ.|המורה פועל על Claude וזקוק לאינטרנט.|老师由 Claude 提供，需要联网。
+Open the online version|Abre la versión en línea|Ouvre la version en ligne|Abra a versão online|Apri la versione online|Άνοιξε την online έκδοση|פתחו את הגרסה המקוונת|打开在线版
+to use it, then move your progress with the progress code under the gear.|para usarlo y pasa tu progreso con el código que está en el engranaje.|pour l'utiliser, puis transfère ta progression avec le code dans les réglages.|para usá-lo e leve o seu progresso com o código que está na engrenagem.|per usarlo, poi trasferisci i progressi con il codice sotto l'ingranaggio.|για να τον χρησιμοποιήσεις και μετάφερε την πρόοδό σου με τον κωδικό στο γρανάζι.|כדי להשתמש בו, והעבירו את ההתקדמות עם הקוד שבגלגל השיניים.|即可使用，再用齿轮里的进度代码转移进度。
+The tutor is busy. Wait a minute and try again.|El tutor está ocupado. Espera un minuto e inténtalo de nuevo.|Le tuteur est occupé. Attends une minute et réessaie.|O tutor está ocupado. Espere um minuto e tente de novo.|Il tutor è occupato. Aspetta un minuto e riprova.|Ο δάσκαλος είναι απασχολημένος. Περίμενε ένα λεπτό και ξαναπροσπάθησε.|המורה עסוק. חכו דקה ונסו שוב.|老师正忙，请等一分钟再试。
+The tutor was turned off for this app.|El tutor está desactivado para esta aplicación.|Le tuteur est désactivé pour cette application.|O tutor foi desativado para este aplicativo.|Il tutor è disattivato per questa app.|Ο δάσκαλος είναι απενεργοποιημένος για αυτή την εφαρμογή.|המורה כבוי באפליקציה הזו.|本应用已关闭老师功能。
+Something went wrong. Please try again.|Algo salió mal. Inténtalo de nuevo.|Un problème est survenu. Réessaie.|Algo deu errado. Tente de novo.|Qualcosa è andato storto. Riprova.|Κάτι πήγε στραβά. Ξαναπροσπάθησε.|משהו השתבש. נסו שוב.|出了点问题，请再试一次。
+Your tutor is writing the lesson…|Tu tutor está escribiendo la lección…|Ton tuteur écrit la leçon…|O tutor está escrevendo a lição…|Il tutor sta scrivendo la lezione…|Ο δάσκαλος γράφει το μάθημα…|המורה כותב את השיעור…|老师正在写课程…
+Type a topic first, or tap one of the ideas.|Escribe un tema primero o toca una de las ideas.|Écris d'abord un sujet, ou touche une des idées.|Digite um assunto primeiro ou toque em uma das ideias.|Scrivi prima un argomento o tocca una delle idee.|Γράψε πρώτα ένα θέμα ή πάτησε μια από τις ιδέες.|כתבו קודם נושא, או הקישו על אחד הרעיונות.|先输入主题，或点一个建议。
+Add a language|Agregar un idioma|Ajouter une langue|Adicionar um idioma|Aggiungi una lingua|Προσθήκη γλώσσας|הוספת שפה|添加语言
+Built-in lessons cover the eight main languages. For any other language, the tutor creates lessons and idioms for you.|Las lecciones incluidas cubren los ocho idiomas principales. Para cualquier otro, el tutor te crea lecciones y modismos.|Les leçons incluses couvrent les huit langues principales. Pour toute autre langue, le tuteur crée des leçons et des expressions pour toi.|As lições incluídas cobrem os oito idiomas principais. Para qualquer outro, o tutor cria lições e expressões para você.|Le lezioni incluse coprono le otto lingue principali. Per qualsiasi altra lingua, il tutor crea lezioni e modi di dire per te.|Τα έτοιμα μαθήματα καλύπτουν τις οκτώ βασικές γλώσσες. Για κάθε άλλη γλώσσα, ο δάσκαλος φτιάχνει μαθήματα και ιδιωτισμούς για σένα.|השיעורים המובנים מכסים את שמונה השפות העיקריות. לכל שפה אחרת המורה יוצר עבורכם שיעורים וניבים.|内置课程涵盖八种主要语言。其他语言由老师为你创建课程和习语。
+e.g. German, Japanese, Arabic|ej.: alemán, japonés, árabe|p. ex. allemand, japonais, arabe|ex.: alemão, japonês, árabe|es. tedesco, giapponese, arabo|π.χ. γερμανικά, ιαπωνικά, αραβικά|למשל: גרמנית, יפנית, ערבית|例如：德语、日语、阿拉伯语
+Mandarin uses simplified characters. The pinyin underneath shows how each word sounds, with its tone; 不 and 一 are marked with the tone you really hear. See “The 4 tones” in the Speak tab.|El mandarín usa caracteres simplificados. El pinyin que está debajo muestra cómo suena cada palabra, con su tono; 不 y 一 llevan el tono que de verdad se oye. Mira “Los 4 tonos” en la pestaña Hablar.|Le mandarin utilise les caractères simplifiés. Le pinyin en dessous montre comment chaque mot se prononce, avec son ton ; 不 et 一 portent le ton que l'on entend vraiment. Voir « Les 4 tons » dans l'onglet Parler.|O mandarim usa caracteres simplificados. O pinyin embaixo mostra como cada palavra soa, com o seu tom; 不 e 一 levam o tom que se ouve de verdade. Veja “Os 4 tons” na aba Falar.|Il mandarino usa i caratteri semplificati. Il pinyin sotto mostra come suona ogni parola, con il suo tono; 不 e 一 hanno il tono che si sente davvero. Vedi “I 4 toni” nella scheda Parla.|Τα μανδαρινικά χρησιμοποιούν απλοποιημένους χαρακτήρες. Το πινγίν από κάτω δείχνει πώς ακούγεται κάθε λέξη, με τον τόνο της· τα 不 και 一 έχουν τον τόνο που πραγματικά ακούς. Δες «Οι 4 τόνοι» στην καρτέλα Μίλα.|במנדרינית משתמשים בסימניות מפושטות. הפין-יין שמתחת מראה איך כל מילה נשמעת, עם הטון שלה; 不 ו-一 מסומנים בטון שבאמת שומעים. ראו "4 הטונים" בלשונית דיבור.|普通话使用简体字。下面的拼音显示每个词的读音和声调；“不”和“一”标的是实际读出的声调。请看“口语”里的“四个声调”。
+Greek and Hebrew adjectives are given in the masculine form; Greek verbs in the "I" form, as dictionaries list them.|Los adjetivos en griego y hebreo van en masculino; los verbos griegos, en la forma de "yo", como en los diccionarios.|Les adjectifs grecs et hébreux sont donnés au masculin ; les verbes grecs à la forme « je », comme dans les dictionnaires.|Os adjetivos em grego e hebraico estão no masculino; os verbos gregos, na forma "eu", como nos dicionários.|Gli aggettivi greci ed ebraici sono al maschile; i verbi greci alla forma "io", come nei dizionari.|Τα επίθετα στα ελληνικά και στα εβραϊκά δίνονται στο αρσενικό· τα ελληνικά ρήματα στο πρώτο πρόσωπο, όπως στα λεξικά.|שמות התואר ביוונית ובעברית מופיעים בלשון זכר; הפעלים ביוונית בגוף ראשון, כמו במילונים.|希腊语和希伯来语形容词用阳性形式；希腊语动词用“我”的形式，与词典一致。
+Hi! I'm Poly.|¡Hola! Soy Poly.|Salut ! Je suis Poly.|Oi! Eu sou a Poly.|Ciao! Sono Poly.|Γεια! Είμαι ο Πόλι.|היי! אני פולי.|你好！我是 Poly。
+Like a kid|Como un niño|Comme un enfant|Como uma criança|Come un bambino|Σαν παιδί|כמו ילד|像孩子一样学
+Pictures and sounds. No reading needed. Start here.|Dibujos y sonidos. No hace falta leer. Empieza aquí.|Des images et des sons. Pas besoin de lire. Commence ici.|Imagens e sons. Não precisa ler. Comece aqui.|Immagini e suoni. Non serve leggere. Comincia qui.|Εικόνες και ήχοι. Δεν χρειάζεται διάβασμα. Ξεκίνα εδώ.|תמונות וצלילים. לא צריך לקרוא. התחילו כאן.|图片和声音，不用认字。从这里开始。
+Say it!|¡Dilo!|Dis-le !|Diga!|Dillo!|Πες το!|אמרו את זה!|说出来！
+Listen, repeat, get stars. Tricky sounds too.|Escucha, repite y gana estrellas. También sonidos difíciles.|Écoute, répète, gagne des étoiles. Les sons difficiles aussi.|Ouça, repita, ganhe estrelas. Sons difíceis também.|Ascolta, ripeti, guadagna stelle. Anche i suoni difficili.|Άκουσε, επανάλαβε, κέρδισε αστέρια. Και δύσκολοι ήχοι.|האזינו, חזרו, זכו בכוכבים. גם צלילים קשים.|听、跟读、得星星，还有难发的音。
+Talk with me|Habla conmigo|Parle avec moi|Converse comigo|Parla con me|Μίλα μαζί μου|דברו איתי|和我聊天
+Short real conversations. Your turn to answer.|Conversaciones cortas y reales. Te toca responder.|De courtes conversations réelles. À toi de répondre.|Conversas curtas e reais. É a sua vez de responder.|Brevi conversazioni reali. Tocca a te rispondere.|Σύντομες αληθινές συζητήσεις. Σειρά σου να απαντήσεις.|שיחות קצרות ואמיתיות. תורכם לענות.|简短真实的对话，轮到你来回答。
+Phrases: Write it and Watch it|Frases: escríbelas y míralas|Phrases : écris-les et regarde-les|Frases: escreva e assista|Frasi: scrivile e guardale|Φράσεις: γράψε τες και δες τες|משפטים: כתיבה וצפייה|短语：写一写，看一看
+Real everyday expressions, written in a notebook or played like a short video.|Expresiones reales de todos los días, escritas en un cuaderno o como un video corto.|De vraies expressions du quotidien, écrites dans un cahier ou jouées comme une courte vidéo.|Expressões reais do dia a dia, escritas em um caderno ou mostradas como um vídeo curto.|Vere espressioni quotidiane, scritte su un quaderno o mostrate come un breve video.|Αληθινές καθημερινές εκφράσεις, γραμμένες σε τετράδιο ή σαν μικρό βίντεο.|ביטויים יומיומיים אמיתיים, כתובים במחברת או כמו סרטון קצר.|真实的日常表达，写在笔记本上，或像短视频一样播放。
+Tap 🎤 and speak: Poly listens and checks you. This uses your phone's speech service and needs internet.|Toca 🎤 y habla: Poly te escucha y te revisa. Usa el servicio de voz de tu teléfono y necesita internet.|Touche 🎤 et parle : Poly t'écoute et te corrige. Cela utilise le service vocal de ton téléphone et demande internet.|Toque em 🎤 e fale: a Poly ouve e confere. Isso usa o serviço de voz do telefone e precisa de internet.|Tocca 🎤 e parla: Poly ti ascolta e ti controlla. Usa il servizio vocale del telefono e serve internet.|Πάτησε 🎤 και μίλα: ο Πόλι ακούει και σε ελέγχει. Χρησιμοποιεί την υπηρεσία ομιλίας του κινητού και θέλει ίντερνετ.|הקישו על 🎤 ודברו: פולי מקשיב ובודק אתכם. זה משתמש בשירות הדיבור של הטלפון ודורש אינטרנט.|点 🎤 说话：Poly 会听并检查。它使用手机的语音服务，需要联网。
+This phone can't check your voice here, so speak out loud and tap "I said it". You can still record yourself and compare.|Este teléfono no puede revisar tu voz aquí: habla en voz alta y toca "Ya lo dije". También puedes grabarte y comparar.|Ce téléphone ne peut pas vérifier ta voix ici : parle à voix haute et touche « Je l'ai dit ». Tu peux aussi t'enregistrer et comparer.|Este telefone não consegue conferir a sua voz aqui: fale em voz alta e toque em "Já falei". Você também pode se gravar e comparar.|Questo telefono non può controllare la tua voce qui: parla ad alta voce e tocca "L'ho detto". Puoi anche registrarti e confrontare.|Αυτό το κινητό δεν μπορεί να ελέγξει τη φωνή σου εδώ: μίλα δυνατά και πάτησε «Το είπα». Μπορείς επίσης να ηχογραφηθείς και να συγκρίνεις.|הטלפון הזה לא יכול לבדוק את הקול שלכם כאן: דברו בקול והקישו על "אמרתי". אפשר גם להקליט ולהשוות.|这部手机在这里无法检查你的声音：请大声说出来，再点“我说了”。你也可以录音对比。
+Start with|Empieza con|Commence par|Comece com|Inizia con|Ξεκίνα με το|התחילו עם|先从
+: hear a word and tap its picture. Then|: oye una palabra y toca su dibujo. Luego|: entends un mot et touche son image. Ensuite|: ouça uma palavra e toque na imagem. Depois|: senti una parola e tocca la sua immagine. Poi|: άκουσε μια λέξη και πάτησε την εικόνα της. Μετά|: שמעו מילה והקישו על התמונה שלה. אחר כך|开始：听到单词就点图片。然后
+Say|Decir|Dire|Diga|Di'|Πες|אמרו|说
+what you see. Last,|lo que ves. Por último,|ce que tu vois. Enfin,|o que você vê. Por último,|quello che vedi. Infine,|τι βλέπεις. Τέλος,|מה שאתם רואים. לבסוף,|出你看到的。最后，
+Read|Leer|Lire|Leia|Leggi|Διάβασε|קראו|读
+the word.|la palabra.|le mot.|a palavra.|la parola.|τη λέξη.|את המילה.|出这个词。
+Picture lessons aren't ready for this language yet.|Las lecciones con dibujos aún no están listas para este idioma.|Les leçons en images ne sont pas encore prêtes pour cette langue.|As lições com imagens ainda não estão prontas para este idioma.|Le lezioni con immagini non sono ancora pronte per questa lingua.|Τα μαθήματα με εικόνες δεν είναι ακόμα έτοιμα για αυτή τη γλώσσα.|שיעורי התמונות עוד לא מוכנים לשפה הזו.|这种语言的图片课还没准备好。
+Hello!|¡Hola!|Bonjour !|Olá!|Ciao!|Γεια!|שלום!|你好！
+Family|Familia|Famille|Família|Famiglia|Οικογένεια|משפחה|家庭
+Going places|De un lado a otro|Se déplacer|Por aí|In giro|Βόλτες|יוצאים לדרך|出门
+Feelings|Sentimientos|Émotions|Sentimentos|Emozioni|Συναισθήματα|רגשות|感受
+Listen and tap|Escucha y toca|Écoute et touche|Ouça e toque|Ascolta e tocca|Άκουσε και πάτησε|האזינו והקישו|听一听，点一点
+Say what you see|Di lo que ves|Dis ce que tu vois|Diga o que você vê|Di' quello che vedi|Πες τι βλέπεις|אמרו מה אתם רואים|说出你看到的
+Read and tap|Lee y toca|Lis et touche|Leia e toque|Leggi e tocca|Διάβασε και πάτησε|קראו והקישו|读一读，点一点
+right|correctas|bonnes réponses|certas|giuste|σωστά|נכונות|答对
+Play again|Jugar otra vez|Rejouer|Jogar de novo|Gioca ancora|Παίξε ξανά|לשחק שוב|再玩一次
+More picture games|Más juegos con dibujos|Plus de jeux d'images|Mais jogos com imagens|Altri giochi con immagini|Κι άλλα παιχνίδια με εικόνες|עוד משחקי תמונות|更多图片游戏
+Listen and tap the picture|Escucha y toca el dibujo|Écoute et touche l'image|Ouça e toque na imagem|Ascolta e tocca l'immagine|Άκουσε και πάτησε την εικόνα|האזינו והקישו על התמונה|听一听，点图片
+Read and tap the picture|Lee y toca el dibujo|Lis et touche l'image|Leia e toque na imagem|Leggi e tocca l'immagine|Διάβασε και πάτησε την εικόνα|קראו והקישו על התמונה|读一读，点图片
+I said it ✓|Ya lo dije ✓|Je l'ai dit ✓|Já falei ✓|L'ho detto ✓|Το είπα ✓|אמרתי ✓|我说了 ✓
+Help|Ayuda|Aide|Ajuda|Aiuto|Βοήθεια|עזרה|帮助
+Almost! Listen and say it once more next time.|¡Casi! Escucha y dilo otra vez la próxima.|Presque ! Écoute et redis-le la prochaine fois.|Quase! Ouça e diga de novo na próxima.|Quasi! Ascolta e ridillo la prossima volta.|Σχεδόν! Άκουσε και πες το ξανά την επόμενη φορά.|כמעט! האזינו ואמרו שוב בפעם הבאה.|差一点！听一听，下次再说一遍。
+Poly didn't hear anything. Try again.|Poly no oyó nada. Inténtalo de nuevo.|Poly n'a rien entendu. Réessaie.|A Poly não ouviu nada. Tente de novo.|Poly non ha sentito niente. Riprova.|Ο Πόλι δεν άκουσε τίποτα. Ξαναπροσπάθησε.|פולי לא שמע כלום. נסו שוב.|Poly 什么也没听到，再试一次。
+Poly didn't hear anything. Tap the microphone and speak a little louder.|Poly no oyó nada. Toca el micrófono y habla un poco más fuerte.|Poly n'a rien entendu. Touche le micro et parle un peu plus fort.|A Poly não ouviu nada. Toque no microfone e fale um pouco mais alto.|Poly non ha sentito niente. Tocca il microfono e parla un po' più forte.|Ο Πόλι δεν άκουσε τίποτα. Πάτησε το μικρόφωνο και μίλα λίγο πιο δυνατά.|פולי לא שמע כלום. הקישו על המיקרופון ודברו קצת יותר חזק.|Poly 什么也没听到。点麦克风，大声一点说。
+The microphone is blocked here, so Poly will trust you: tap "I said it" after you speak.|El micrófono está bloqueado aquí, así que Poly confía en ti: toca "Ya lo dije" después de hablar.|Le micro est bloqué ici, alors Poly te fait confiance : touche « Je l'ai dit » après avoir parlé.|O microfone está bloqueado aqui, então a Poly confia em você: toque em "Já falei" depois de falar.|Il microfono è bloccato qui, quindi Poly si fida di te: tocca "L'ho detto" dopo aver parlato.|Το μικρόφωνο είναι μπλοκαρισμένο εδώ, οπότε ο Πόλι σε εμπιστεύεται: πάτησε «Το είπα» αφού μιλήσεις.|המיקרופון חסום כאן, אז פולי סומך עליכם: הקישו על "אמרתי" אחרי שדיברתם.|这里的麦克风被禁用了，Poly 相信你：说完后点“我说了”。
+Checking your voice needs internet. For now, tap "I said it" after you speak.|Para revisar tu voz hace falta internet. Por ahora, toca "Ya lo dije" después de hablar.|Vérifier ta voix demande internet. Pour l'instant, touche « Je l'ai dit » après avoir parlé.|Conferir a sua voz precisa de internet. Por enquanto, toque em "Já falei" depois de falar.|Per controllare la voce serve internet. Per ora, tocca "L'ho detto" dopo aver parlato.|Ο έλεγχος της φωνής θέλει ίντερνετ. Προς το παρόν, πάτησε «Το είπα» αφού μιλήσεις.|בדיקת הקול דורשת אינטרנט. בינתיים, הקישו על "אמרתי" אחרי שדיברתם.|检查声音需要联网。现在说完后点“我说了”。
+The microphone didn't work this time. Try again, or tap "I said it".|El micrófono no funcionó esta vez. Inténtalo de nuevo o toca "Ya lo dije".|Le micro n'a pas marché cette fois. Réessaie ou touche « Je l'ai dit ».|O microfone não funcionou desta vez. Tente de novo ou toque em "Já falei".|Il microfono non ha funzionato stavolta. Riprova o tocca "L'ho detto".|Το μικρόφωνο δεν λειτούργησε αυτή τη φορά. Ξαναπροσπάθησε ή πάτησε «Το είπα».|המיקרופון לא עבד הפעם. נסו שוב או הקישו על "אמרתי".|麦克风这次没反应。再试一次，或点“我说了”。
+Could not use the microphone. Allow it for this app in your phone settings.|No se pudo usar el micrófono. Permítelo para esta aplicación en los ajustes del teléfono.|Impossible d'utiliser le micro. Autorise-le pour cette application dans les réglages du téléphone.|Não foi possível usar o microfone. Permita-o para este aplicativo nos ajustes do telefone.|Impossibile usare il microfono. Consentilo per questa app nelle impostazioni del telefono.|Δεν ήταν δυνατή η χρήση του μικροφώνου. Επίτρεψέ το για την εφαρμογή στις ρυθμίσεις του κινητού.|לא ניתן להשתמש במיקרופון. אשרו אותו לאפליקציה בהגדרות הטלפון.|无法使用麦克风。请在手机设置中允许本应用使用。
+Listen to me, then say it. 🐢 makes me speak slowly. Get three stars on every word!|Escúchame y luego dilo. 🐢 me hace hablar despacio. ¡Gana tres estrellas en cada palabra!|Écoute-moi, puis dis-le. 🐢 me fait parler lentement. Gagne trois étoiles à chaque mot !|Me ouça e depois diga. 🐢 me faz falar devagar. Ganhe três estrelas em cada palavra!|Ascoltami, poi dillo. 🐢 mi fa parlare piano. Prendi tre stelle in ogni parola!|Άκουσέ με και μετά πες το. Με το 🐢 μιλάω αργά. Κέρδισε τρία αστέρια σε κάθε λέξη!|הקשיבו לי ואז אמרו את זה. 🐢 גורם לי לדבר לאט. זכו בשלושה כוכבים בכל מילה!|先听我说，再跟着说。🐢 让我慢慢说。每个词都拿三颗星！
+Words|Palabras|Mots|Palavras|Parole|Λέξεις|מילים|单词
+8 everyday words|8 palabras de todos los días|8 mots du quotidien|8 palavras do dia a dia|8 parole di tutti i giorni|8 καθημερινές λέξεις|8 מילים יומיומיות|8 个日常单词
+Phrases|Frases|Phrases|Frases|Frasi|Φράσεις|משפטים|短语
+8 short phrases you use every day|8 frases cortas que se usan a diario|8 phrases courtes de tous les jours|8 frases curtas do dia a dia|8 frasi brevi di tutti i giorni|8 σύντομες φράσεις για κάθε μέρα|8 משפטים קצרים לכל יום|8 句每天都用的短语
+Tricky sounds|Sonidos difíciles|Sons difficiles|Sons difíceis|Suoni difficili|Δύσκολοι ήχοι|צלילים קשים|难辨的音
+Not enough words for this yet.|Todavía no hay suficientes palabras para esto.|Pas encore assez de mots pour ça.|Ainda não há palavras suficientes para isso.|Non ci sono ancora abbastanza parole.|Δεν υπάρχουν ακόμα αρκετές λέξεις.|עוד אין מספיק מילים בשביל זה.|单词还不够。
+stars in this round|estrellas en esta ronda|étoiles dans cette manche|estrelas nesta rodada|stelle in questo giro|αστέρια σε αυτόν τον γύρο|כוכבים בסיבוב הזה|颗星(本轮)
+Another round|Otra ronda|Encore une manche|Outra rodada|Un altro giro|Άλλος ένας γύρος|סיבוב נוסף|再来一轮
+Back to phrases|Volver a las frases|Retour aux phrases|Voltar às frases|Torna alle frasi|Πίσω στις φράσεις|חזרה למשפטים|返回短语
+Back to Say it!|Volver a ¡Dilo!|Retour à Dis-le !|Voltar a Diga!|Torna a Dillo!|Πίσω στο Πες το!|חזרה לאמרו את זה!|返回“说出来”
+Which word did Poly say?|¿Qué palabra dijo Poly?|Quel mot Poly a-t-il dit ?|Que palavra a Poly disse?|Quale parola ha detto Poly?|Ποια λέξη είπε ο Πόλι;|איזו מילה פולי אמר?|Poly 说的是哪个词？
+Yes! It was|¡Sí! Era|Oui ! C'était|Sim! Era|Sì! Era|Ναι! Ήταν|כן! זה היה|对！是
+It was|Era|C'était|Era|Era|Ήταν|זה היה|是
+. Now say both words:|. Ahora di las dos palabras:|. Maintenant, dis les deux mots :|. Agora diga as duas palavras:|. Ora di' tutte e due le parole:|. Τώρα πες και τις δύο λέξεις:|. עכשיו אמרו את שתי המילים:|。现在两个词都说一遍：
+Listen, then say it|Escucha y luego dilo|Écoute, puis dis-le|Ouça e depois diga|Ascolta, poi dillo|Άκουσε και μετά πες το|האזינו ואז אמרו|先听，再说
+Perfect!|¡Perfecto!|Parfait !|Perfeito!|Perfetto!|Τέλεια!|מושלם!|完美！
+Almost! Try once more.|¡Casi! Inténtalo una vez más.|Presque ! Essaie encore une fois.|Quase! Tente mais uma vez.|Quasi! Prova ancora una volta.|Σχεδόν! Δοκίμασε άλλη μια φορά.|כמעט! נסו עוד פעם.|差一点！再试一次。
+Listen with 🐢 and try again.|Escucha con 🐢 e inténtalo de nuevo.|Écoute avec 🐢 et réessaie.|Ouça com 🐢 e tente de novo.|Ascolta con 🐢 e riprova.|Άκουσε με το 🐢 και ξαναπροσπάθησε.|האזינו עם 🐢 ונסו שוב.|用 🐢 听一听，再试一次。
+You|Tú|Toi|Você|Tu|Εσύ|אתם|你
+Same!|¡Igual!|Pareil !|Igual!|Uguale!|Ίδιο!|אותו דבר!|一样！
+Close|Parecido|Proche|Parecido|Simile|Κοντά|קרוב|接近
+The 4 tones|Los 4 tonos|Les 4 tons|Os 4 tons|I 4 toni|Οι 4 τόνοι|4 הטונים|四个声调
+The melody of Mandarin and how to read pinyin. Two minutes.|La melodía del mandarín y cómo leer el pinyin. Dos minutos.|La mélodie du mandarin et comment lire le pinyin. Deux minutes.|A melodia do mandarim e como ler o pinyin. Dois minutos.|La melodia del mandarino e come leggere il pinyin. Due minuti.|Η μελωδία των μανδαρινικών και πώς διαβάζεται το πινγίν. Δύο λεπτά.|המנגינה של המנדרינית ואיך קוראים פין-יין. שתי דקות.|普通话的旋律和拼音的读法，两分钟。
+In Mandarin the|En mandarín, la|En mandarin, la|Em mandarim, a|In mandarino la|Στα μανδαρινικά η|במנדרינית,|在普通话里，
+melody|melodía|mélodie|melodia|melodia|μελωδία|המנגינה|声调
+changes the meaning. Same sound "ma", five different words. Tap each one and copy my melody.|cambia el significado. El mismo sonido "ma", cinco palabras distintas. Toca cada una y copia mi melodía.|change le sens. Le même son « ma », cinq mots différents. Touche chacun et copie ma mélodie.|muda o significado. O mesmo som "ma", cinco palavras diferentes. Toque em cada uma e copie a minha melodia.|cambia il significato. Lo stesso suono "ma", cinque parole diverse. Tocca ognuna e copia la mia melodia.|αλλάζει τη σημασία. Ο ίδιος ήχος «ma», πέντε διαφορετικές λέξεις. Πάτησε την καθεμία και μιμήσου τη μελωδία μου.|משנה את הפירוש. אותו צליל "ma", חמש מילים שונות. הקישו על כל אחת וחקו את המנגינה שלי.|会改变意思。同样是“ma”，却是五个不同的词。逐个点一点，模仿我的声调。
+· mother|· mamá|· maman|· mãe|· mamma|· μαμά|· אמא|· 妈妈
+· hemp|· cáñamo|· chanvre|· cânhamo|· canapa|· κάνναβη|· קנבוס|· 麻
+· horse|· caballo|· cheval|· cavalo|· cavallo|· άλογο|· סוס|· 马
+· to scold|· regañar|· gronder|· repreender|· sgridare|· μαλώνω|· לנזוף|· 责骂
+· question word|· palabra de pregunta|· mot interrogatif|· palavra de pergunta|· parola interrogativa|· ερωτηματικό μόριο|· מילת שאלה|· 疑问词
+1st tone: high and flat, like holding a note|1.er tono: alto y parejo, como sostener una nota|1er ton : haut et plat, comme une note tenue|1º tom: alto e reto, como segurar uma nota|1º tono: alto e piatto, come una nota tenuta|1ος τόνος: ψηλός και επίπεδος, σαν κρατημένη νότα|טון 1: גבוה ושטוח, כמו להחזיק תו|第一声：高而平，像唱一个长音
+2nd tone: goes up, like asking "what?"|2.º tono: sube, como al preguntar "¿qué?"|2e ton : il monte, comme quand on demande « quoi ? »|2º tom: sobe, como ao perguntar "o quê?"|2º tono: sale, come quando chiedi "cosa?"|2ος τόνος: ανεβαίνει, σαν να ρωτάς «τι;»|טון 2: עולה, כמו כששואלים "מה?"|第二声：上升，像在问“什么？”
+3rd tone: low, dips, then rises a little|3.er tono: grave, baja y luego sube un poco|3e ton : bas, il descend puis remonte un peu|3º tom: grave, desce e depois sobe um pouco|3º tono: basso, scende e poi risale un po'|3ος τόνος: χαμηλός, κατεβαίνει και μετά ανεβαίνει λίγο|טון 3: נמוך, יורד ואז עולה קצת|第三声：低，先降后稍升
+4th tone: falls fast, like a firm "No!"|4.º tono: cae rápido, como un "¡No!" firme|4e ton : il tombe vite, comme un « Non ! » ferme|4º tom: cai rápido, como um "Não!" firme|4º tono: cade in fretta, come un "No!" deciso|4ος τόνος: πέφτει γρήγορα, σαν ένα κοφτό «Όχι!»|טון 4: יורד מהר, כמו "לא!" תקיף|第四声：快速下降，像坚决地说“不！”
+Light tone: short and soft|Tono ligero: corto y suave|Ton léger : court et doux|Tom leve: curto e suave|Tono leggero: breve e dolce|Ελαφρύς τόνος: σύντομος και απαλός|טון קל: קצר ורך|轻声：短而轻
+How to read pinyin|Cómo leer el pinyin|Comment lire le pinyin|Como ler o pinyin|Come leggere il pinyin|Πώς διαβάζεται το πινγίν|איך קוראים פין-יין|拼音怎么读
+Pinyin is Mandarin written with our letters. The mark over the vowel is the tone.|El pinyin es el mandarín escrito con nuestras letras. La marca sobre la vocal es el tono.|Le pinyin, c'est le mandarin écrit avec nos lettres. Le signe sur la voyelle est le ton.|O pinyin é o mandarim escrito com as nossas letras. O sinal sobre a vogal é o tom.|Il pinyin è il mandarino scritto con le nostre lettere. Il segno sulla vocale è il tono.|Το πινγίν είναι τα μανδαρινικά με λατινικά γράμματα. Το σημάδι πάνω από το φωνήεν είναι ο τόνος.|פין-יין הוא מנדרינית באותיות לטיניות. הסימן מעל התנועה הוא הטון.|拼音是用拉丁字母写的普通话，元音上的符号就是声调。
+≈ "ch" with a smile ·|≈ "ch" con una sonrisa ·|≈ « tch » en souriant ·|≈ "tch" sorrindo ·|≈ "c" di "ciao" sorridendo ·|≈ «τς» με χαμόγελο ·|≈ "צ'" בחיוך ·|≈ 英语“ch”，嘴角上扬 ·
+≈ "sh" with a smile ·|≈ "sh" (de "show") con una sonrisa ·|≈ « ch » en souriant|≈ "ch" de "chá" sorrindo|≈ "sc" di "sci" sorridendo|≈ «σς» παχύ, με χαμόγελο|≈ "ש" בחיוך|≈ 英语“sh”，嘴角上扬
+≈ "j" in jeep|≈ la "j" inglesa de "jeep"|≈ « dj » en souriant|≈ "dj" sorrindo|≈ "g" di "gita"|≈ «τζ» απαλό|≈ "ג'" בחיוך|≈ 英语 jeep 的“j”
+≈ "j" in job ·|≈ la "j" inglesa de "job" ·|≈ « dj », langue en arrière ·|≈ "dj", com a língua para trás ·|≈ "g" di "gioco", lingua indietro ·|≈ «τζ», με τη γλώσσα πίσω ·|≈ "ג'" עם הלשון לאחור ·|≈ 英语 job 的“j” ·
+≈ "ts" in cats ·|≈ "ts", con un soplo de aire ·|≈ « ts » avec un souffle ·|≈ "ts" com um sopro de ar ·|≈ "z" di "pizza", con un soffio ·|≈ «τσ» με αέρα ·|≈ "צ" עם נשיפה ·|≈ 英语 cats 的“ts” ·
+≈ "ds" in kids ·|≈ "ds", sin soplo ·|≈ « dz » ·|≈ "dz" ·|≈ "z" di "zero" ·|≈ «τζ» μπροστά, σαν «ντζ» ·|≈ "דז" ·|≈ 英语 kids 的“ds” ·
+= French "u"|= la "u" francesa|= le « u » français|= o "u" francês|= la "u" francese|= το γαλλικό «u»|= "u" צרפתית|= 法语的“u”
+Practise tricky sounds|Practicar sonidos difíciles|S'entraîner aux sons difficiles|Praticar sons difíceis|Esercitati con i suoni difficili|Εξάσκηση σε δύσκολους ήχους|תרגול צלילים קשים|练习难辨的音
+mā · mother|mā · mamá|mā · maman|mā · mãe|mā · mamma|mā · μαμά|mā · אמא|mā · 妈妈
+mǎ · horse|mǎ · caballo|mǎ · cheval|mǎ · cavalo|mǎ · cavallo|mǎ · άλογο|mǎ · סוס|mǎ · 马
+mǎi · to buy|mǎi · comprar|mǎi · acheter|mǎi · comprar|mǎi · comprare|mǎi · αγοράζω|mǎi · לקנות|mǎi · 买
+mài · to sell|mài · vender|mài · vendre|mài · vender|mài · vendere|mài · πουλάω|mài · למכור|mài · 卖
+tāng · soup|tāng · sopa|tāng · soupe|tāng · sopa|tāng · zuppa|tāng · σούπα|tāng · מרק|tāng · 汤
+táng · sugar|táng · azúcar|táng · sucre|táng · açúcar|táng · zucchero|táng · ζάχαρη|táng · סוכר|táng · 糖
+sì · four|sì · cuatro|sì · quatre|sì · quatro|sì · quattro|sì · τέσσερα|sì · ארבע|sì · 四
+shí · ten|shí · diez|shí · dix|shí · dez|shí · dieci|shí · δέκα|shí · עשר|shí · 十
+shuǐ · water|shuǐ · agua|shuǐ · eau|shuǐ · água|shuǐ · acqua|shuǐ · νερό|shuǐ · מים|shuǐ · 水
+shuì · to sleep|shuì · dormir|shuì · dormir|shuì · dormir|shuì · dormire|shuì · κοιμάμαι|shuì · לישון|shuì · 睡
+shū · book|shū · libro|shū · livre|shū · livro|shū · libro|shū · βιβλίο|shū · ספר|shū · 书
+shù · tree|shù · árbol|shù · arbre|shù · árvore|shù · albero|shù · δέντρο|shù · עץ|shù · 树
+yǎnjing · eyes|yǎnjing · ojos|yǎnjing · yeux|yǎnjing · olhos|yǎnjing · occhi|yǎnjing · μάτια|yǎnjing · עיניים|yǎnjing · 眼睛
+yǎnjìng · glasses|yǎnjìng · gafas|yǎnjìng · lunettes|yǎnjìng · óculos|yǎnjìng · occhiali|yǎnjìng · γυαλιά|yǎnjìng · משקפיים|yǎnjìng · 眼镜
+wèn · to ask|wèn · preguntar|wèn · demander|wèn · perguntar|wèn · chiedere|wèn · ρωτάω|wèn · לשאול|wèn · 问
+wěn · to kiss|wěn · besar|wěn · embrasser|wěn · beijar|wěn · baciare|wěn · φιλάω|wěn · לנשק|wěn · 吻
+My friends will talk to you. When you see|Mis amigos van a hablar contigo. Cuando veas|Mes amis vont te parler. Quand tu vois|Meus amigos vão falar com você. Quando aparecer|I miei amici parleranno con te. Quando vedi|Οι φίλοι μου θα σου μιλήσουν. Όταν δεις|החברים שלי ידברו איתכם. כשתראו|我的朋友会和你说话。看到
+Your turn|Te toca|À toi|Sua vez|Tocca a te|Σειρά σου|תורכם|轮到你
+, say the line out loud. ___ means: say your own word, like your name.|, di la frase en voz alta. ___ significa: di tu propia palabra, como tu nombre.|, dis la phrase à voix haute. ___ veut dire : mets ton propre mot, comme ton nom.|, diga a frase em voz alta. ___ significa: diga a sua própria palavra, como o seu nome.|, di' la frase ad alta voce. ___ significa: di' una parola tua, come il tuo nome.|, πες την πρόταση δυνατά. Το ___ σημαίνει: πες τη δική σου λέξη, όπως το όνομά σου.|, אמרו את המשפט בקול. ___ פירושו: אמרו מילה משלכם, למשל השם שלכם.|时，请大声说出这句话。___ 表示说你自己的词，比如你的名字。
+Conversations are ready for Spanish, English and Mandarin so far. Try the Tutor tab: ask it to role-play with you.|Por ahora hay conversaciones en español, inglés y mandarín. Prueba la pestaña Tutor: pídele que actúe una conversación contigo.|Pour l'instant, il y a des conversations en espagnol, anglais et mandarin. Essaie l'onglet Tuteur : demande-lui un jeu de rôle.|Por enquanto há conversas em espanhol, inglês e mandarim. Use a aba Tutor: peça para encenar uma conversa com você.|Per ora ci sono conversazioni in spagnolo, inglese e mandarino. Prova la scheda Tutor: chiedigli di recitare una conversazione con te.|Προς το παρόν υπάρχουν συζητήσεις στα ισπανικά, αγγλικά και μανδαρινικά. Δοκίμασε την καρτέλα Δάσκαλος: ζήτα του να παίξετε έναν διάλογο.|בינתיים יש שיחות בספרדית, אנגלית ומנדרינית. נסו את לשונית המורה: בקשו ממנו לשחק איתכם שיחה.|目前有西班牙语、英语和普通话的对话。试试“老师”页，让老师和你角色扮演。
+Conversations are ready for Spanish, English and Mandarin so far. In the online version, the Tutor can role-play with you in any language.|Por ahora hay conversaciones en español, inglés y mandarín. En la versión en línea, el Tutor puede conversar contigo en cualquier idioma.|Pour l'instant, il y a des conversations en espagnol, anglais et mandarin. Dans la version en ligne, le Tuteur peut jouer un rôle avec toi dans n'importe quelle langue.|Por enquanto há conversas em espanhol, inglês e mandarim. Na versão online, o Tutor pode conversar com você em qualquer idioma.|Per ora ci sono conversazioni in spagnolo, inglese e mandarino. Nella versione online il Tutor può conversare con te in qualsiasi lingua.|Προς το παρόν υπάρχουν συζητήσεις στα ισπανικά, αγγλικά και μανδαρινικά. Στην online έκδοση ο Δάσκαλος μπορεί να συνομιλήσει μαζί σου σε κάθε γλώσσα.|בינתיים יש שיחות בספרדית, אנגלית ומנדרינית. בגרסה המקוונת המורה יכול לשוחח איתכם בכל שפה.|目前有西班牙语、英语和普通话的对话。在线版的老师可以用任何语言和你角色扮演。
+Show the translation|Mostrar la traducción|Afficher la traduction|Mostrar a tradução|Mostra la traduzione|Δείξε τη μετάφραση|הצגת התרגום|显示翻译
+Nice to meet you|Mucho gusto|Enchanté|Prazer em conhecer|Piacere di conoscerti|Χάρηκα για τη γνωριμία|נעים להכיר|很高兴认识你
+At the café|En el café|Au café|No café|Al bar|Στην καφετέρια|בבית הקפה|在咖啡馆
+Where is the bathroom?|¿Dónde está el baño?|Où sont les toilettes ?|Onde fica o banheiro?|Dov'è il bagno?|Πού είναι η τουαλέτα;|איפה השירותים?|洗手间在哪里？
+At the market|En el mercado|Au marché|Na feira|Al mercato|Στην αγορά|בשוק|在市场
+At the airport|En el aeropuerto|À l'aéroport|No aeroporto|In aeroporto|Στο αεροδρόμιο|בשדה התעופה|在机场
+a friend from Bogotá|una amiga de Bogotá|une amie de Bogotá|uma amiga de Bogotá|un'amica di Bogotá|μια φίλη από την Μπογκοτά|חברה מבוגוטה|来自波哥大的朋友
+the barista|el barista|le barista|o barista|il barista|ο μπαρίστα|הבריסטה|咖啡师
+a neighbour|un vecino|un voisin|um vizinho|un vicino|ένας γείτονας|שכן|邻居
+the airline agent|el agente de la aerolínea|l'agent de la compagnie aérienne|o agente da companhia aérea|l'addetto della compagnia aerea|ο υπάλληλος της αεροπορικής|נציג חברת התעופה|航空公司职员
+the doctor|la doctora|la médecin|a médica|la dottoressa|η γιατρός|הרופאה|医生
+the fruit seller|la vendedora de frutas|la vendeuse de fruits|a vendedora de frutas|la fruttivendola|η μανάβισσα|מוכרת הפירות|水果摊主
+Your turn 🎤|Te toca 🎤|À toi 🎤|Sua vez 🎤|Tocca a te 🎤|Σειρά σου 🎤|תורכם 🎤|轮到你 🎤
+Conversation complete!|¡Conversación completa!|Conversation terminée !|Conversa completa!|Conversazione completata!|Η συζήτηση ολοκληρώθηκε!|השיחה הושלמה!|对话完成！
+Talk again|Hablar otra vez|Reparler|Conversar de novo|Parla di nuovo|Μίλα ξανά|לדבר שוב|再聊一次
+Keep talking with the tutor|Seguir hablando con el tutor|Continuer à parler avec le tuteur|Continuar conversando com o tutor|Continua a parlare con il tutor|Συνέχισε να μιλάς με τον δάσκαλο|להמשיך לדבר עם המורה|继续和老师聊
+More conversations|Más conversaciones|Plus de conversations|Mais conversas|Altre conversazioni|Περισσότερες συζητήσεις|עוד שיחות|更多对话
+Pick a pack.|Elige un paquete.|Choisis un lot.|Escolha um pacote.|Scegli un pacchetto.|Διάλεξε ένα πακέτο.|בחרו חבילה.|选一个主题包。
+: watch me write each phrase in my notebook, with its meaning underneath.|: mira cómo escribo cada frase en mi cuaderno, con su significado debajo.|: regarde-moi écrire chaque phrase dans mon cahier, avec son sens en dessous.|: veja como eu escrevo cada frase no meu caderno, com o significado embaixo.|: guardami scrivere ogni frase sul mio quaderno, con il significato sotto.|: δες με να γράφω κάθε φράση στο τετράδιό μου, με τη σημασία της από κάτω.|: צפו בי כותב כל משפט במחברת, עם הפירוש מתחת.|：看我把每个短语写在笔记本上，下面是意思。
+: one phrase at a time, like a short video. Then say them yourself and get stars!|: una frase a la vez, como un video corto. ¡Luego dilas tú y gana estrellas!|: une phrase à la fois, comme une courte vidéo. Ensuite, dis-les toi-même et gagne des étoiles !|: uma frase por vez, como um vídeo curto. Depois diga você e ganhe estrelas!|: una frase alla volta, come un breve video. Poi dille tu e guadagna stelle!|: μία φράση τη φορά, σαν μικρό βίντεο. Μετά πες τες εσύ και κέρδισε αστέρια!|: משפט אחד בכל פעם, כמו סרטון קצר. אחר כך אמרו אותם בעצמכם וזכו בכוכבים!|：一次一句，像短视频。然后自己说，赢星星！
+Phrase packs aren't ready for this language yet.|Los paquetes de frases aún no están listos para este idioma.|Les lots de phrases ne sont pas encore prêts pour cette langue.|Os pacotes de frases ainda não estão prontos para este idioma.|I pacchetti di frasi non sono ancora pronti per questa lingua.|Τα πακέτα φράσεων δεν είναι ακόμα έτοιμα για αυτή τη γλώσσα.|חבילות המשפטים עוד לא מוכנות לשפה הזו.|这种语言的短语包还没准备好。
+Not ready for this language yet.|Aún no está listo para este idioma.|Pas encore prêt pour cette langue.|Ainda não está pronto para este idioma.|Non ancora pronto per questa lingua.|Δεν είναι ακόμα έτοιμο για αυτή τη γλώσσα.|עוד לא מוכן לשפה הזו.|这种语言还没准备好。
+Street talk|Jerga de la calle|Langage de la rue|Gírias da rua|Slang di strada|Γλώσσα του δρόμου|סלנג רחוב|街头用语
+Everyday reactions|Reacciones de todos los días|Réactions du quotidien|Reações do dia a dia|Reazioni quotidiane|Καθημερινές αντιδράσεις|תגובות יומיומיות|日常反应
+How I feel|Cómo me siento|Comment je me sens|Como eu me sinto|Come mi sento|Πώς νιώθω|איך אני מרגיש/ה|我的感受
+Friends and plans|Amigos y planes|Amis et projets|Amigos e planos|Amici e programmi|Φίλοι και σχέδια|חברים ותוכניות|朋友与计划
+Write it|Escribir|Écrire|Escrever|Scrivi|Γράψε|כתיבה|写
+Watch it|Mirar|Regarder|Assistir|Guarda|Δες|צפייה|看
+Say them|Decirlas|Les dire|Dizer|Dille|Πες τες|אמירה|说
+Show all|Mostrar todo|Tout afficher|Mostrar tudo|Mostra tutto|Δείξε τα όλα|להציג הכול|全部显示
+Write it again|Escribir otra vez|Réécrire|Escrever de novo|Scrivi di nuovo|Γράψε ξανά|לכתוב שוב|再写一遍
+Now you! Say each phrase and I'll give you stars.|¡Ahora tú! Di cada frase y te doy estrellas.|À toi ! Dis chaque phrase et je te donne des étoiles.|Agora você! Diga cada frase e eu te dou estrelas.|Ora tu! Di' ogni frase e ti do le stelle.|Τώρα εσύ! Πες κάθε φράση και θα σου δώσω αστέρια.|עכשיו אתם! אמרו כל משפט ואתן לכם כוכבים.|轮到你了！说出每个短语，我给你星星。
+Watch again|Mirar otra vez|Revoir|Assistir de novo|Guarda di nuovo|Δες ξανά|לצפות שוב|再看一遍
+Daily goal|Meta diaria|Objectif du jour|Meta diária|Obiettivo giornaliero|Ημερήσιος στόχος|יעד יומי|每日目标
+Speaking speed|Velocidad de la voz|Vitesse de la voix|Velocidade da voz|Velocità della voce|Ταχύτητα ομιλίας|מהירות הדיבור|语速
+Use Claude’s voice instead of the phone’s|Usar la voz de Claude en lugar de la del teléfono|Utiliser la voix de Claude au lieu de celle du téléphone|Usar a voz do Claude em vez da voz do telefone|Usa la voce di Claude invece di quella del telefono|Χρήση της φωνής του Claude αντί του κινητού|שימוש בקול של Claude במקום של הטלפון|使用 Claude 的声音代替手机语音
+No voice installed on this phone|No hay voz instalada en este teléfono|Aucune voix installée sur ce téléphone|Nenhuma voz instalada neste telefone|Nessuna voce installata su questo telefono|Δεν υπάρχει εγκατεστημένη φωνή στο κινητό|אין קול מותקן בטלפון הזה|这部手机没有安装语音
+Automatic (best available)|Automática (la mejor disponible)|Automatique (la meilleure disponible)|Automática (a melhor disponível)|Automatica (la migliore disponibile)|Αυτόματα (η καλύτερη διαθέσιμη)|אוטומטי (הטוב ביותר הזמין)|自动(最佳可用)
+Missing a voice, or it sounds wrong? Install a better one.|¿Falta una voz o suena mal? Instala una mejor.|Il manque une voix ou elle sonne mal ? Installe-en une meilleure.|Falta uma voz ou ela soa mal? Instale uma melhor.|Manca una voce o suona male? Installane una migliore.|Λείπει φωνή ή ακούγεται άσχημα; Εγκατέστησε μια καλύτερη.|חסר קול או שהוא נשמע לא טוב? התקינו קול טוב יותר.|缺少语音或声音不对？安装一个更好的。
+Settings › Accessibility › Spoken Content › Voices › pick the language (for Spanish choose a Latin American voice, Colombia if listed) and download an Enhanced or Premium voice.|Ajustes › Accesibilidad › Contenido leído › Voces › elige el idioma (para español, una voz latinoamericana; Colombia si aparece) y descarga una voz Mejorada o Premium.|Réglages › Accessibilité › Contenu énoncé › Voix › choisis la langue et télécharge une voix Améliorée ou Premium.|Ajustes › Acessibilidade › Conteúdo Falado › Vozes › escolha o idioma e baixe uma voz Aprimorada ou Premium.|Impostazioni › Accessibilità › Contenuto letto ad alta voce › Voci › scegli la lingua e scarica una voce Migliorata o Premium.|Ρυθμίσεις › Προσβασιμότητα › Εκφώνηση περιεχομένου › Φωνές › διάλεξε τη γλώσσα και κατέβασε μια φωνή Enhanced ή Premium.|הגדרות › נגישות › תוכן מוקרא › קולות › בחרו שפה והורידו קול משופר או Premium.|设置 › 辅助功能 › 朗读内容 › 声音 › 选择语言，下载“增强”或“高级”声音。
+Settings › System › Languages › Text-to-speech output › Google › Install voice data › Español (Colombia or Estados Unidos). Then come back and choose it above.|Ajustes › Sistema › Idiomas › Salida de texto a voz › Google › Instalar datos de voz › Español (Colombia o Estados Unidos). Luego vuelve y elígela arriba.|Paramètres › Système › Langues › Synthèse vocale › Google › Installer les données vocales › choisis la langue. Reviens ensuite et sélectionne-la ci-dessus.|Configurações › Sistema › Idiomas › Conversão de texto em voz › Google › Instalar dados de voz › escolha o idioma. Depois volte e selecione acima.|Impostazioni › Sistema › Lingue › Output sintesi vocale › Google › Installa dati vocali › scegli la lingua. Poi torna e selezionala sopra.|Ρυθμίσεις › Σύστημα › Γλώσσες › Μετατροπή κειμένου σε ομιλία › Google › Εγκατάσταση δεδομένων φωνής › διάλεξε τη γλώσσα. Μετά γύρνα και επίλεξέ την παραπάνω.|הגדרות › מערכת › שפות › המרת טקסט לדיבור › Google › התקנת נתוני קול › בחרו שפה. אחר כך חזרו ובחרו אותו למעלה.|设置 › 系统 › 语言 › 文字转语音 › Google › 安装语音数据 › 选择语言。然后回来在上面选择。
+Hebrew, Greek and Mandarin voices|Voces de hebreo, griego y mandarín|Voix hébraïque, grecque et mandarin|Vozes de hebraico, grego e mandarim|Voci per ebraico, greco e mandarino|Φωνές για εβραϊκά, ελληνικά και μανδαρινικά|קולות לעברית, יוונית ומנדרינית|希伯来语、希腊语和普通话语音
+Settings › Accessibility › Spoken Content › Voices ›|Ajustes › Accesibilidad › Contenido leído › Voces ›|Réglages › Accessibilité › Contenu énoncé › Voix ›|Ajustes › Acessibilidade › Conteúdo Falado › Vozes ›|Impostazioni › Accessibilità › Contenuto letto ad alta voce › Voci ›|Ρυθμίσεις › Προσβασιμότητα › Εκφώνηση περιεχομένου › Φωνές ›|הגדרות › נגישות › תוכן מוקרא › קולות ›|设置 › 辅助功能 › 朗读内容 › 声音 ›
+Hebrew|Hebreo|Hébreu|Hebraico|Ebraico|Εβραϊκά|עברית|希伯来语
+› Carmit (Enhanced) ⬇, then go back ›|› Carmit (Mejorada) ⬇, luego vuelve ›|› Carmit ⬇, puis reviens ›|› Carmit ⬇, depois volte ›|› Carmit ⬇, poi torna indietro ›|› Carmit ⬇, μετά γύρνα πίσω ›|› Carmit ⬇, ואז חזרו ›|› Carmit ⬇,然后返回 ›
+Greek|Griego|Grec|Grego|Greco|Ελληνικά|יוונית|希腊语
+› Melina (Enhanced) ⬇, and|› Melina (Mejorada) ⬇, y|› Melina ⬇, et|› Melina ⬇ e|› Melina ⬇ e|› Melina ⬇, και|› Melina ⬇, וגם|› Melina ⬇,以及
+Chinese (China mainland)|Chino (China continental)|Chinois (Chine continentale)|Chinês (China continental)|Cinese (Cina continentale)|Κινεζικά (ηπειρωτική Κίνα)|סינית (סין היבשתית)|中文(中国大陆)
+› Tingting (Enhanced) ⬇.|› Tingting (Mejorada) ⬇.|› Tingting ⬇.|› Tingting ⬇.|› Tingting ⬇.|› Tingting ⬇.|› Tingting ⬇.|› 婷婷 (Tingting) ⬇。
+Settings › search “Text-to-speech” › Google (gear) › Install voice data ›|Ajustes › busca “Texto a voz” › Google (engranaje) › Instalar datos de voz ›|Paramètres › cherche « Synthèse vocale » › Google (engrenage) › Installer les données vocales ›|Configurações › busque “Conversão de texto em voz” › Google (engrenagem) › Instalar dados de voz ›|Impostazioni › cerca “Sintesi vocale” › Google (ingranaggio) › Installa dati vocali ›|Ρυθμίσεις › αναζήτησε «Μετατροπή κειμένου σε ομιλία» › Google (γρανάζι) › Εγκατάσταση δεδομένων φωνής ›|הגדרות › חפשו "המרת טקסט לדיבור" › Google (גלגל שיניים) › התקנת נתוני קול ›|设置 › 搜索“文字转语音” › Google(齿轮)› 安装语音数据 ›
+עברית (Hebrew)|עברית (hebreo)|עברית (hébreu)|עברית (hebraico)|עברית (ebraico)|עברית (εβραϊκά)|עברית|עברית(希伯来语)
+Ελληνικά (Greek)|Ελληνικά (griego)|Ελληνικά (grec)|Ελληνικά (grego)|Ελληνικά (greco)|Ελληνικά|Ελληνικά (יוונית)|Ελληνικά(希腊语)
+⬇ and|⬇ y|⬇ et|⬇ e|⬇ e|⬇ και|⬇ וגם|⬇ 和
+中文 / 普通话 (Chinese, China)|中文 / 普通话 (chino, China)|中文 / 普通话 (chinois, Chine)|中文 / 普通话 (chinês, China)|中文 / 普通话 (cinese, Cina)|中文 / 普通话 (κινεζικά, Κίνα)|中文 / 普通话 (סינית, סין)|中文 / 普通话(中国)
+⬇. Not Cantonese (粤语). Use Wi-Fi; each is a small download.|⬇. No elijas cantonés (粤语). Usa Wi-Fi; cada una es una descarga pequeña.|⬇. Pas le cantonais (粤语). Utilise le Wi-Fi ; chaque téléchargement est petit.|⬇. Não o cantonês (粤语). Use Wi-Fi; cada um é um download pequeno.|⬇. Non il cantonese (粤语). Usa il Wi-Fi; ogni download è piccolo.|⬇. Όχι καντονέζικα (粤语). Χρησιμοποίησε Wi-Fi· κάθε λήψη είναι μικρή.|⬇. לא קנטונזית (粤语). השתמשו ב-Wi-Fi; כל הורדה קטנה.|⬇。不要选粤语。请用 Wi-Fi,每个下载都很小。
+Then close and reopen Polyglot, and press the speaker to test.|Luego cierra y abre Polyglot, y toca el altavoz para probar.|Ensuite, ferme et rouvre Polyglot, puis touche le haut-parleur pour tester.|Depois feche e abra o Polyglot e toque no alto-falante para testar.|Poi chiudi e riapri Polyglot e tocca l'altoparlante per provare.|Μετά κλείσε και ξανάνοιξε το Polyglot και πάτησε το ηχείο για δοκιμή.|אחר כך סגרו ופתחו מחדש את Polyglot, והקישו על הרמקול לבדיקה.|然后关闭并重新打开 Polyglot,点喇叭测试。
+Install as an app|Instalar como aplicación|Installer comme application|Instalar como aplicativo|Installa come app|Εγκατάσταση ως εφαρμογή|התקנה כאפליקציה|安装为应用
+Install app|Instalar aplicación|Installer l'application|Instalar aplicativo|Installa app|Εγκατάσταση εφαρμογής|התקנת האפליקציה|安装应用
+Install|Instalar|Installer|Instalar|Installa|Εγκατάσταση|התקנה|安装
+Install Polyglot as an app|Instala Polyglot como aplicación|Installe Polyglot comme application|Instale o Polyglot como aplicativo|Installa Polyglot come app|Εγκατέστησε το Polyglot ως εφαρμογή|התקינו את Polyglot כאפליקציה|把 Polyglot 安装为应用
+One tap. It opens full screen and works offline.|Un toque. Se abre en pantalla completa y funciona sin internet.|Une touche. Plein écran, et marche hors ligne.|Um toque. Abre em tela cheia e funciona sem internet.|Un tocco. Si apre a schermo intero e funziona offline.|Ένα πάτημα. Ανοίγει σε πλήρη οθόνη και λειτουργεί χωρίς ίντερνετ.|הקשה אחת. נפתח במסך מלא ועובד בלי אינטרנט.|点一下即可，全屏打开，可离线使用。
+Safari: Share ↑ › Add to Home Screen|Safari: Compartir ↑ › Agregar a inicio|Safari : Partager ↑ › Sur l'écran d'accueil|Safari: Compartilhar ↑ › Adicionar à Tela de Início|Safari: Condividi ↑ › Aggiungi alla schermata Home|Safari: Κοινή χρήση ↑ › Προσθήκη στην οθόνη Αφετηρίας|Safari: שיתוף ↑ › הוספה למסך הבית|Safari:共享 ↑ › 添加到主屏幕
+Polyglot is installed. Open it from your Home Screen.|Polyglot está instalado. Ábrelo desde tu pantalla de inicio.|Polyglot est installé. Ouvre-le depuis l'écran d'accueil.|O Polyglot está instalado. Abra pela tela de início.|Polyglot è installato. Aprilo dalla schermata Home.|Το Polyglot εγκαταστάθηκε. Άνοιξέ το από την αρχική οθόνη.|Polyglot הותקן. פתחו אותו ממסך הבית.|Polyglot 已安装，请从主屏幕打开。
+✓ Polyglot is installed as an app on this phone.|✓ Polyglot está instalado como aplicación en este teléfono.|✓ Polyglot est installé comme application sur ce téléphone.|✓ O Polyglot está instalado como aplicativo neste telefone.|✓ Polyglot è installato come app su questo telefono.|✓ Το Polyglot είναι εγκατεστημένο ως εφαρμογή στο κινητό.|✓ Polyglot מותקן כאפליקציה בטלפון הזה.|✓ Polyglot 已作为应用安装在这部手机上。
+To install Polyglot as an app on your phone, open the offline app:|Para instalar Polyglot en tu teléfono, abre la aplicación sin conexión:|Pour installer Polyglot sur ton téléphone, ouvre l'application hors ligne :|Para instalar o Polyglot no telefone, abra o aplicativo offline:|Per installare Polyglot sul telefono, apri l'app offline:|Για να εγκαταστήσεις το Polyglot στο κινητό, άνοιξε την offline εφαρμογή:|כדי להתקין את Polyglot בטלפון, פתחו את האפליקציה הלא מקוונת:|要在手机上安装 Polyglot,请打开离线版：
+, then come back here to this menu.|y vuelve a este menú.|, puis reviens à ce menu.|, depois volte a este menu.|, poi torna a questo menu.|και μετά γύρνα σε αυτό το μενού.|, ואז חזרו לתפריט הזה.|，然后回到这个菜单。
+in|en|dans|no|in|στο|ב-|在
+, tap|, toca|, touche|, toque em|, tocca|, πάτησε|, הקישו על|中，点按
+Share|Compartir|Partager|Compartilhar|Condividi|Κοινή χρήση|שיתוף|共享
+(the square with an arrow ↑), scroll down, tap|(el cuadrado con la flecha ↑), baja y toca|(le carré avec une flèche ↑), descends, touche|(o quadrado com a seta ↑), role para baixo e toque em|(il quadrato con la freccia ↑), scorri in basso, tocca|(το τετράγωνο με το βέλος ↑), κατέβα κάτω, πάτησε|(הריבוע עם החץ ↑), גללו למטה והקישו על|(带箭头 ↑ 的方框),向下滑动，点按
+Add to Home Screen|Agregar a inicio|Sur l'écran d'accueil|Adicionar à Tela de Início|Aggiungi alla schermata Home|Προσθήκη στην οθόνη Αφετηρίας|הוספה למסך הבית|添加到主屏幕
+, then|, y luego|, puis|, depois|, poi|, μετά|, ואז|，然后
+Tap|Toca|Touche|Toque em|Tocca|Πάτησε|הקישו על|点按
+below.|abajo.|ci-dessous.|abaixo.|qui sotto.|παρακάτω.|למטה.|(在下方)。
+(top right) ›|(arriba a la derecha) ›|(en haut à droite) ›|(no canto superior direito) ›|(in alto a destra) ›|(πάνω δεξιά) ›|(למעלה מימין) ›|(右上角)›
+(or|(o|(ou|(ou|(o|(ή|(או|(或
+Add to Home screen|Agregar a la pantalla principal|Ajouter à l'écran d'accueil|Adicionar à tela inicial|Aggiungi a schermata Home|Προσθήκη στην αρχική οθόνη|הוספה למסך הבית|添加到主屏幕
+Move your progress|Pasa tu progreso|Transférer ta progression|Leve o seu progresso|Trasferisci i progressi|Μεταφορά προόδου|העברת ההתקדמות|转移进度
+Switch between the online and offline app, or between your iPhone and Android: copy the code on one, paste it on the other.|Cambia entre la versión en línea y la aplicación sin conexión, o entre tu iPhone y tu Android: copia el código en uno y pégalo en el otro.|Passe de la version en ligne à l'application hors ligne, ou de ton iPhone à ton Android : copie le code sur l'un, colle-le sur l'autre.|Troque entre a versão online e a offline, ou entre o iPhone e o Android: copie o código em um e cole no outro.|Passa dalla versione online a quella offline, o dall'iPhone all'Android: copia il codice su uno e incollalo sull'altro.|Άλλαξε ανάμεσα στην online και την offline εφαρμογή ή ανάμεσα σε iPhone και Android: αντίγραψε τον κωδικό στο ένα και επικόλλησέ τον στο άλλο.|עברו בין הגרסה המקוונת ללא מקוונת, או בין האייפון לאנדרואיד: העתיקו את הקוד באחד והדביקו בשני.|在在线版和离线版、或 iPhone 和 Android 之间切换：在一边复制代码，在另一边粘贴。
+Copy my progress code|Copiar mi código de progreso|Copier mon code de progression|Copiar meu código de progresso|Copia il mio codice dei progressi|Αντιγραφή του κωδικού προόδου|העתקת קוד ההתקדמות|复制我的进度代码
+Paste a progress code here|Pega aquí un código de progreso|Colle ici un code de progression|Cole aqui um código de progresso|Incolla qui un codice dei progressi|Επικόλλησε εδώ έναν κωδικό προόδου|הדביקו כאן קוד התקדמות|在此粘贴进度代码
+Restore from code|Restaurar con el código|Restaurer avec le code|Restaurar com o código|Ripristina dal codice|Επαναφορά από κωδικό|שחזור מהקוד|用代码恢复
+Copied. Open the other version, tap the gear, paste it and tap Restore.|Copiado. Abre la otra versión, toca el engranaje, pégalo y toca Restaurar.|Copié. Ouvre l'autre version, touche l'engrenage, colle-le et touche Restaurer.|Copiado. Abra a outra versão, toque na engrenagem, cole e toque em Restaurar.|Copiato. Apri l'altra versione, tocca l'ingranaggio, incollalo e tocca Ripristina.|Αντιγράφηκε. Άνοιξε την άλλη έκδοση, πάτησε το γρανάζι, επικόλλησέ τον και πάτησε Επαναφορά.|הועתק. פתחו את הגרסה השנייה, הקישו על גלגל השיניים, הדביקו והקישו על שחזור.|已复制。打开另一个版本，点齿轮，粘贴后点恢复。
+Select the code above and copy it.|Selecciona el código de arriba y cópialo.|Sélectionne le code ci-dessus et copie-le.|Selecione o código acima e copie.|Seleziona il codice qui sopra e copialo.|Επίλεξε τον παραπάνω κωδικό και αντίγραψέ τον.|סמנו את הקוד למעלה והעתיקו אותו.|选中上面的代码并复制。
+That code did not work. Copy it again from the other app.|Ese código no funcionó. Cópialo otra vez desde la otra aplicación.|Ce code n'a pas marché. Copie-le à nouveau depuis l'autre application.|Esse código não funcionou. Copie de novo no outro aplicativo.|Questo codice non ha funzionato. Copialo di nuovo dall'altra app.|Ο κωδικός δεν λειτούργησε. Αντίγραψέ τον ξανά από την άλλη εφαρμογή.|הקוד לא עבד. העתיקו אותו שוב מהאפליקציה השנייה.|代码无效，请从另一个应用重新复制。
+Offline app:|Aplicación sin conexión:|Application hors ligne :|Aplicativo offline:|App offline:|Εφαρμογή offline:|אפליקציה לא מקוונת:|离线应用：
+Online version with the AI tutor:|Versión en línea con el tutor de IA:|Version en ligne avec le tuteur IA :|Versão online com o tutor de IA:|Versione online con il tutor IA:|Online έκδοση με τον δάσκαλο AI:|גרסה מקוונת עם מורה AI:|带 AI 老师的在线版：
+open it|ábrela|ouvrir|abrir|aprila|άνοιξέ την|פתיחה|打开
+Privacy policy|Política de privacidad|Politique de confidentialité|Política de privacidade|Informativa sulla privacy|Πολιτική απορρήτου|מדיניות פרטיות|隐私政策
+"¡Hágale!" is pure Colombian: "let's do it, I'm in".|"¡Hágale!" es puro colombiano: "hagámoslo, cuenta conmigo".|"¡Hágale!" est purement colombien : « allons-y, j'en suis ».|"¡Hágale!" é puro colombiano: "vamos lá, tô dentro".|"¡Hágale!" è puro colombiano: "facciamolo, ci sto".|Το "¡Hágale!" είναι καθαρά κολομβιανό: «πάμε, είμαι μέσα».|"¡Hágale!" זה קולומביאני טהור: "יאללה, אני בפנים".|"¡Hágale!" 是地道的哥伦比亚说法：“来吧，我加入”。
+"No cap" is young people's English for "no lie, for real".|"No cap" es inglés de jóvenes: "sin mentiras, de verdad".|« No cap » est de l'anglais de jeunes : « sans mentir, pour de vrai ».|"No cap" é inglês de jovens: "sem mentira, de verdade".|"No cap" è inglese dei giovani: "senza bugie, davvero".|Το "No cap" είναι αγγλικά των νέων: «χωρίς ψέματα, αλήθεια».|"No cap" זו אנגלית של צעירים: "בלי שקרים, באמת".|"No cap" 是年轻人的英语，意思是“没骗你，真的”。
+In Colombia, "¡Listo!" means OK, done, deal. You will hear it all day.|En Colombia, "¡Listo!" quiere decir de acuerdo, hecho. Se oye todo el día.|En Colombie, "¡Listo!" veut dire d'accord, c'est fait. Tu l'entendras toute la journée.|Na Colômbia, "¡Listo!" quer dizer certo, feito. Você vai ouvir o dia todo.|In Colombia "¡Listo!" vuol dire ok, fatto. Lo sentirai tutto il giorno.|Στην Κολομβία το "¡Listo!" σημαίνει εντάξει, έγινε. Θα το ακούς όλη μέρα.|בקולומביה "¡Listo!" זה בסדר, סגור. תשמעו את זה כל היום.|在哥伦比亚，"¡Listo!" 意思是好的、成交，整天都能听到。
+Greek uses ; as its question mark.|El griego usa ; como signo de pregunta.|Le grec utilise ; comme point d'interrogation.|O grego usa ; como ponto de interrogação.|Il greco usa ; come punto interrogativo.|Τα ελληνικά έχουν το ; ως ερωτηματικό.|ביוונית הסימן ; הוא סימן שאלה.|希腊语用 ; 作问号。
+"Bacano" and "chévere" are the Colombian words for cool, awesome.|"Bacano" y "chévere" son las palabras colombianas para algo genial.|"Bacano" et "chévere" sont les mots colombiens pour dire génial.|"Bacano" e "chévere" são as palavras colombianas para legal.|"Bacano" e "chévere" sono le parole colombiane per dire fantastico.|Τα "bacano" και "chévere" είναι οι κολομβιανές λέξεις για το «τέλειο».|"Bacano" ו-"chévere" הן המילים הקולומביאניות למגניב.|"Bacano" 和 "chévere" 是哥伦比亚人说“很棒”的词。
+In Colombia, "¡Qué pena!" means "sorry, how embarrassing", not "what a pity".|En Colombia, "¡Qué pena!" quiere decir "perdón, qué vergüenza", no "qué lástima".|En Colombie, "¡Qué pena!" veut dire « pardon, c'est gênant », pas « quel dommage ».|Na Colômbia, "¡Qué pena!" quer dizer "desculpe, que vergonha", não "que pena".|In Colombia "¡Qué pena!" vuol dire "scusa, che imbarazzo", non "che peccato".|Στην Κολομβία το "¡Qué pena!" σημαίνει «συγγνώμη, τι ντροπή», όχι «τι κρίμα».|בקולומביה "¡Qué pena!" זה "סליחה, איזו מבוכה", לא "חבל".|在哥伦比亚，"¡Qué pena!" 是“抱歉，真不好意思”，不是“真可惜”。
+Colombians say "me da pena" for "I'm embarrassed". In Spain it is "me da vergüenza".|En Colombia se dice "me da pena". En España, "me da vergüenza".|Les Colombiens disent "me da pena" pour « j'ai honte ». En Espagne, c'est "me da vergüenza".|Os colombianos dizem "me da pena" para "tenho vergonha". Na Espanha é "me da vergüenza".|I colombiani dicono "me da pena" per "mi vergogno". In Spagna è "me da vergüenza".|Οι Κολομβιανοί λένε "me da pena" για το «ντρέπομαι». Στην Ισπανία είναι "me da vergüenza".|קולומביאנים אומרים "me da pena" במובן "אני נבוך". בספרד אומרים "me da vergüenza".|哥伦比亚人用 "me da pena" 表示“我不好意思”，西班牙说 "me da vergüenza"。
+"Estoy mamado" is Colombian slang: tired of it, fed up. Use it with friends, not at work.|"Estoy mamado" es jerga colombiana: cansado, harto. Úsala con amigos, no en el trabajo.|"Estoy mamado" est de l'argot colombien : fatigué, ras-le-bol. Entre amis, pas au travail.|"Estoy mamado" é gíria colombiana: cansado, de saco cheio. Use com amigos, não no trabalho.|"Estoy mamado" è slang colombiano: stanco, stufo. Con gli amici, non al lavoro.|Το "Estoy mamado" είναι κολομβιανή αργκό: κουράστηκα, βαρέθηκα. Με φίλους, όχι στη δουλειά.|"Estoy mamado" זה סלנג קולומביאני: עייף, נמאס לי. עם חברים, לא בעבודה.|"Estoy mamado" 是哥伦比亚俚语：累了，受够了。跟朋友说，别在工作时说。
+"¿Qué más?" is how Colombians say "what's up?" It does not mean "what else?" here.|"¿Qué más?" es el saludo colombiano, como "¿qué tal?". Aquí no significa "¿qué otra cosa?".|"¿Qué más?" est le « quoi de neuf ? » des Colombiens. Ici, ça ne veut pas dire « quoi d'autre ? ».|"¿Qué más?" é o "e aí?" dos colombianos. Aqui não significa "o que mais?".|"¿Qué más?" è il "come va?" dei colombiani. Qui non vuol dire "che altro?".|Το "¿Qué más?" είναι το «τι λέει;» των Κολομβιανών. Εδώ δεν σημαίνει «τι άλλο;».|"¿Qué más?" זה "מה קורה?" של הקולומביאנים. כאן זה לא "מה עוד?".|"¿Qué más?" 是哥伦比亚人的“最近怎么样？”，在这里不是“还有什么？”。
+"Parchar" is Colombian for hanging out with friends. A "parche" is your group of friends.|"Parchar" es, en Colombia, pasar el rato con amigos. El "parche" es tu grupo de amigos.|"Parchar", en Colombie, c'est traîner entre amis. Un "parche", c'est ta bande d'amis.|"Parchar" é, na Colômbia, sair com os amigos. O "parche" é a sua turma.|"Parchar" in Colombia vuol dire uscire con gli amici. Il "parche" è la tua compagnia.|Το "parchar" στην Κολομβία είναι να βγαίνεις με φίλους. Το "parche" είναι η παρέα σου.|"Parchar" בקולומביה זה לבלות עם חברים. "Parche" זו החבורה שלך.|"Parchar" 在哥伦比亚指和朋友一起玩，"parche" 是你的朋友圈子。
+Colombians add "pues" to everything: "¡Vamos pues!", "¡Hágale pues!"|En Colombia le ponen "pues" a todo: "¡Vamos pues!", "¡Hágale pues!"|Les Colombiens ajoutent "pues" partout : "¡Vamos pues!", "¡Hágale pues!"|Os colombianos põem "pues" em tudo: "¡Vamos pues!", "¡Hágale pues!"|I colombiani mettono "pues" dappertutto: "¡Vamos pues!", "¡Hágale pues!"|Οι Κολομβιανοί βάζουν "pues" παντού: "¡Vamos pues!", "¡Hágale pues!"|קולומביאנים מוסיפים "pues" לכל דבר: "¡Vamos pues!", "¡Hágale pues!"|哥伦比亚人什么都加 "pues":"¡Vamos pues!"、"¡Hágale pues!"
+八卦 (bāguà) means gossip.|八卦 (bāguà) significa chisme.|八卦 (bāguà) veut dire commérage.|八卦 (bāguà) significa fofoca.|八卦 (bāguà) vuol dire pettegolezzo.|八卦 (bāguà) σημαίνει κουτσομπολιό.|八卦 (bāguà) פירושו רכילות.|八卦 (bāguà) 就是闲话。
+Word for word: "count me as one".|Palabra por palabra: "cuéntame como uno".|Mot à mot : « compte-moi pour un ».|Palavra por palavra: "me conte como um".|Parola per parola: "contami come uno".|Λέξη προς λέξη: «μέτρα με κι εμένα».|מילה במילה: "ספור אותי כאחד".|字面意思：“把我算作一个”。
+Word for word: "really, I'm not tricking you".|Palabra por palabra: "de verdad, no te engaño".|Mot à mot : « vraiment, je ne te trompe pas ».|Palavra por palavra: "de verdade, não te engano".|Parola per parola: "davvero, non ti inganno".|Λέξη προς λέξη: «αλήθεια, δεν σε κοροϊδεύω».|מילה במילה: "באמת, אני לא מרמה אותך".|字面意思：“真的，没骗你”。
+Short and natural: "got it!"|Corto y natural: "¡entendido!"|Court et naturel : « compris ! »|Curto e natural: "entendi!"|Breve e naturale: "capito!"|Σύντομο και φυσικό: «κατάλαβα!»|קצר וטבעי: "הבנתי!"|简短自然：“明白了！”
+太…了 (tài … le) means "so …!" You will hear it all the time.|太…了 (tài … le) significa "¡qué…!" o "¡tan…!". Se oye todo el tiempo.|太…了 (tài … le) veut dire « trop… ! ». Tu l'entendras tout le temps.|太…了 (tài … le) significa "que…!" ou "tão…!". Você vai ouvir o tempo todo.|太…了 (tài … le) vuol dire "troppo…!". Lo sentirai sempre.|太…了 (tài … le) σημαίνει «πάρα πολύ…!». Θα το ακούς συνέχεια.|太…了 (tài … le) פירושו "כל כך…!". תשמעו את זה כל הזמן.|太…了 (tài … le) 表示程度很高，非常常用。
+Add 吗 (ma) at the end and any sentence becomes a yes/no question.|Pon 吗 (ma) al final y cualquier frase se vuelve una pregunta de sí o no.|Ajoute 吗 (ma) à la fin et toute phrase devient une question oui/non.|Ponha 吗 (ma) no final e qualquer frase vira uma pergunta de sim ou não.|Aggiungi 吗 (ma) alla fine e ogni frase diventa una domanda sì/no.|Βάλε 吗 (ma) στο τέλος και κάθε πρόταση γίνεται ερώτηση ναι/όχι.|הוסיפו 吗 (ma) בסוף וכל משפט הופך לשאלת כן/לא.|句尾加 吗 (ma),陈述句就变成是非问句。
+漂亮 (piàoliang) also means "beautiful".|漂亮 (piàoliang) también significa "hermoso".|漂亮 (piàoliang) veut aussi dire « beau ».|漂亮 (piàoliang) também significa "bonito".|漂亮 (piàoliang) vuol dire anche "bello".|漂亮 (piàoliang) σημαίνει και «όμορφος».|漂亮 (piàoliang) פירושו גם "יפה".|漂亮 (piàoliang) 也表示“美丽”。
+With friends it means "anything is fine". Said coldly, it can sound rude.|Con amigos significa "lo que sea está bien". Dicho con frialdad, puede sonar grosero.|Entre amis, cela veut dire « comme tu veux ». Dit froidement, c'est impoli.|Entre amigos significa "qualquer coisa serve". Dito com frieza, pode soar grosseiro.|Tra amici vuol dire "va bene tutto". Detto con freddezza può sembrare scortese.|Με φίλους σημαίνει «ό,τι να 'ναι, εντάξει». Αν ειπωθεί ψυχρά, ακούγεται αγενές.|עם חברים זה "מה שבא לכם". בטון קר זה יכול להישמע גס.|朋友之间表示“都可以”；语气冷淡时会显得没礼貌。
+死 (sǐ) means "to die". People use it to exaggerate, as in English.|死 (sǐ) significa "morir". Se usa para exagerar, igual que en español.|死 (sǐ) veut dire « mourir ». On l'utilise pour exagérer, comme en français.|死 (sǐ) significa "morrer". Usa-se para exagerar, como em português.|死 (sǐ) vuol dire "morire". Si usa per esagerare, come in italiano.|死 (sǐ) σημαίνει «πεθαίνω». Χρησιμοποιείται για υπερβολή, όπως στα ελληνικά.|死 (sǐ) פירושו "למות". משתמשים בזה להגזמה, כמו בעברית.|死 (sǐ) 在这里用来夸张。
+不好意思 (bù hǎoyìsi) on its own is also a light "sorry" or "excuse me".|不好意思 (bù hǎoyìsi) solo también es un "perdón" o "disculpe" suave.|不好意思 (bù hǎoyìsi) tout seul est aussi un « pardon » léger.|不好意思 (bù hǎoyìsi) sozinho também é um "desculpe" leve.|不好意思 (bù hǎoyìsi) da solo è anche uno "scusa" leggero.|Το 不好意思 (bù hǎoyìsi) μόνο του είναι και ένα ελαφρύ «συγγνώμη».|不好意思 (bù hǎoyìsi) לבד זה גם "סליחה" קליל.|不好意思 (bù hǎoyìsi) 单独用也是轻微的“抱歉”。
+Word for word: "how is it lately?"|Palabra por palabra: "¿cómo va todo últimamente?"|Mot à mot : « comment ça va ces temps-ci ? »|Palavra por palavra: "como vai ultimamente?"|Parola per parola: "come va ultimamente?"|Λέξη προς λέξη: «πώς πάει τελευταία;»|מילה במילה: "איך זה לאחרונה?"|字面意思：“这段时间怎么样？”
+玩 (wán) means "to play". Adults use it for going out too.|玩 (wán) significa "jugar". Los adultos también lo usan para salir.|玩 (wán) veut dire « jouer ». Les adultes l'utilisent aussi pour sortir.|玩 (wán) significa "brincar". Os adultos também usam para sair.|玩 (wán) vuol dire "giocare". Gli adulti lo usano anche per uscire.|玩 (wán) σημαίνει «παίζω». Οι ενήλικες το λένε και για έξοδο.|玩 (wán) פירושו "לשחק". מבוגרים משתמשים בזה גם ליציאה.|玩 (wán) 不只是“玩耍”，成年人外出也这么说。
+吧 (ba) at the end turns it into a suggestion: "let's…"|吧 (ba) al final lo convierte en una sugerencia: "vamos a…"|吧 (ba) à la fin en fait une suggestion : « allons… »|吧 (ba) no final vira uma sugestão: "vamos…"|吧 (ba) alla fine lo trasforma in un suggerimento: "andiamo…"|Το 吧 (ba) στο τέλος το κάνει πρόταση: «ας…»|吧 (ba) בסוף הופך את זה להצעה: "בואו…"|句尾的 吧 (ba) 表示建议。
+微信 (Wēixìn) is WeChat, the app almost everybody in China uses.|微信 (Wēixìn) es WeChat, la aplicación que usa casi todo el mundo en China.|微信 (Wēixìn), c'est WeChat, l'application que presque tout le monde utilise en Chine.|微信 (Wēixìn) é o WeChat, o aplicativo que quase todo mundo usa na China.|微信 (Wēixìn) è WeChat, l'app che quasi tutti usano in Cina.|Το 微信 (Wēixìn) είναι το WeChat, η εφαρμογή που έχουν σχεδόν όλοι στην Κίνα.|微信 (Wēixìn) זה WeChat, האפליקציה שכמעט כולם בסין משתמשים בה.|微信 (Wēixìn) 就是 WeChat,中国几乎人人都用。
+Colombians say "chao" for goodbye.|En Colombia se dice "chao" para despedirse.|Les Colombiens disent "chao" pour au revoir.|Os colombianos dizem "chao" para se despedir.|I colombiani dicono "chao" per salutare.|Οι Κολομβιανοί λένε "chao" για αντίο.|קולומביאנים אומרים "chao" לפרידה.|哥伦比亚人用 "chao" 道别。
+"¿Qué le provoca?" is the Colombian way to ask what you would like.|"¿Qué le provoca?" es la forma colombiana de preguntar qué quieres.|"¿Qué le provoca?" est la façon colombienne de demander ce que tu veux.|"¿Qué le provoca?" é o jeito colombiano de perguntar o que você quer.|"¿Qué le provoca?" è il modo colombiano di chiedere cosa desideri.|Το "¿Qué le provoca?" είναι ο κολομβιανός τρόπος να ρωτήσεις τι θέλει κάποιος.|"¿Qué le provoca?" זו הדרך הקולומביאנית לשאול מה תרצו.|"¿Qué le provoca?" 是哥伦比亚人问“您想要什么”的说法。
+In Colombia, "un tinto" is a small black coffee, not red wine.|En Colombia, "un tinto" es un café negro pequeño, no vino tinto.|En Colombie, "un tinto" est un petit café noir, pas du vin rouge.|Na Colômbia, "un tinto" é um cafezinho preto, não vinho tinto.|In Colombia "un tinto" è un piccolo caffè nero, non vino rosso.|Στην Κολομβία "un tinto" είναι ένας μικρός σκέτος καφές, όχι κόκκινο κρασί.|בקולומביה "un tinto" זה קפה שחור קטן, לא יין אדום.|在哥伦比亚，"un tinto" 是一小杯黑咖啡，不是红酒。
+Pandebono is a Colombian cheese bread.|El pandebono es un pan de queso colombiano.|Le pandebono est un pain au fromage colombien.|Pandebono é um pão de queijo colombiano.|Il pandebono è un pane al formaggio colombiano.|Το pandebono είναι κολομβιανό τυρόψωμο.|פנדבונו הוא לחם גבינה קולומביאני.|Pandebono 是哥伦比亚的奶酪面包。
+"Con gusto" is how Colombians say "you're welcome".|"Con gusto" es como se dice "de nada" en Colombia.|"Con gusto", c'est le « de rien » des Colombiens.|"Con gusto" é o "de nada" dos colombianos.|"Con gusto" è il "prego" dei colombiani.|Το "Con gusto" είναι το «παρακαλώ» των Κολομβιανών.|"Con gusto" זה "על לא דבר" בקולומביה.|"Con gusto" 是哥伦比亚人说的“不客气”。
+"¡A la orden!" means "at your service". You hear it in every Colombian shop.|"¡A la orden!" quiere decir "para servirle". Se oye en todas las tiendas de Colombia.|"¡A la orden!" veut dire « à votre service ». On l'entend dans tous les magasins colombiens.|"¡A la orden!" quer dizer "às ordens". Ouve-se em todas as lojas da Colômbia.|"¡A la orden!" vuol dire "al suo servizio". Lo senti in ogni negozio colombiano.|Το "¡A la orden!" σημαίνει «στις διαταγές σας». Ακούγεται σε κάθε μαγαζί της Κολομβίας.|"¡A la orden!" פירושו "לשירותך". שומעים את זה בכל חנות בקולומביה.|"¡A la orden!" 意思是“为您效劳”，哥伦比亚每家店都能听到。
+In Colombia, "me regala" means "can I have". You still pay!|En Colombia, "me regala" quiere decir "me da, por favor". ¡Igual hay que pagar!|En Colombie, "me regala" veut dire « je voudrais ». Il faut quand même payer !|Na Colômbia, "me regala" quer dizer "me vê, por favor". Mas tem que pagar!|In Colombia "me regala" vuol dire "vorrei". Si paga lo stesso!|Στην Κολομβία το "me regala" σημαίνει «μου δίνετε». Πληρώνεις κανονικά!|בקולומביה "me regala" זה "אפשר לקבל". עדיין משלמים!|在哥伦比亚，"me regala" 是“请给我”，还是要付钱的！
+"Pasabordo" is the Colombian word for boarding pass.|"Pasabordo" es la palabra colombiana para la tarjeta de embarque.|"Pasabordo" est le mot colombien pour carte d'embarquement.|"Pasabordo" é a palavra colombiana para cartão de embarque.|"Pasabordo" è la parola colombiana per carta d'imbarco.|"Pasabordo" είναι η κολομβιανή λέξη για την κάρτα επιβίβασης.|"Pasabordo" זו המילה הקולומביאנית לכרטיס עלייה למטוס.|"Pasabordo" 是哥伦比亚人说的登机牌。
+你呢?(nǐ ne?) sends the question back: "and you?"|你呢?(nǐ ne?) devuelve la pregunta: "¿y tú?"|你呢?(nǐ ne?) renvoie la question : « et toi ? »|你呢?(nǐ ne?) devolve a pergunta: "e você?"|你呢?(nǐ ne?) rimanda la domanda: "e tu?"|Το 你呢?(nǐ ne?) επιστρέφει την ερώτηση: «κι εσύ;»|你呢?(nǐ ne?) מחזיר את השאלה: "ואתה?"|你呢？(nǐ ne?) 把问题反问回去。
+您 (nín) is the polite "you", like "usted".|您 (nín) es la forma cortés, como "usted".|您 (nín) est le « vous » de politesse.|您 (nín) é a forma educada, como "o senhor / a senhora".|您 (nín) è il "Lei" di cortesia.|Το 您 (nín) είναι ο πληθυντικός ευγενείας.|您 (nín) זו צורת הפנייה המנומסת.|您 (nín) 是“你”的敬称。
+一杯 (yì bēi) means "one cup of".|一杯 (yì bēi) significa "una taza de".|一杯 (yì bēi) veut dire « une tasse de ».|一杯 (yì bēi) significa "uma xícara de".|一杯 (yì bēi) vuol dire "una tazza di".|一杯 (yì bēi) σημαίνει «ένα φλιτζάνι».|一杯 (yì bēi) פירושו "כוס של".|一杯 (yì bēi):数词加量词。
+不用了 (búyòng le) is the polite "no, thank you".|不用了 (búyòng le) es el "no, gracias" cortés.|不用了 (búyòng le) est le « non merci » poli.|不用了 (búyòng le) é o "não, obrigado" educado.|不用了 (búyòng le) è il "no, grazie" cortese.|Το 不用了 (búyòng le) είναι το ευγενικό «όχι, ευχαριστώ».|不用了 (búyòng le) זה "לא, תודה" מנומס.|不用了 (búyòng le) 是礼貌的拒绝。
+请问 (qǐngwèn) means "may I ask". Use it before any question to a stranger.|请问 (qǐngwèn) significa "disculpe, una pregunta". Úsalo antes de preguntarle algo a un desconocido.|请问 (qǐngwèn) veut dire « puis-je demander ». À dire avant toute question à un inconnu.|请问 (qǐngwèn) significa "posso perguntar". Use antes de perguntar algo a um desconhecido.|请问 (qǐngwèn) vuol dire "posso chiedere". Usalo prima di ogni domanda a uno sconosciuto.|请问 (qǐngwèn) σημαίνει «να ρωτήσω». Πες το πριν ρωτήσεις έναν άγνωστο.|请问 (qǐngwèn) פירושו "אפשר לשאול". אמרו את זה לפני כל שאלה לזר.|请问 (qǐngwèn) 用在向陌生人提问之前。
+怎么卖?(zěnme mài?) is what people ask at the market: "how do you sell it?"|怎么卖?(zěnme mài?) es lo que se pregunta en el mercado: "¿a cómo lo vende?"|怎么卖?(zěnme mài?) est ce qu'on demande au marché : « vous le vendez combien ? »|怎么卖?(zěnme mài?) é o que se pergunta na feira: "quanto está?"|怎么卖?(zěnme mài?) è quello che si chiede al mercato: "a quanto lo vende?"|怎么卖?(zěnme mài?) είναι αυτό που ρωτάς στην αγορά: «πόσο το δίνετε;»|怎么卖?(zěnme mài?) זה מה ששואלים בשוק: "בכמה זה?"|怎么卖？(zěnme mài?) 是在市场问价的说法。
+"Two of something" is 两 (liǎng), not 二 (èr).|"Dos de algo" se dice 两 (liǎng), no 二 (èr).|« Deux de quelque chose » se dit 两 (liǎng), pas 二 (èr).|"Dois de alguma coisa" é 两 (liǎng), não 二 (èr).|"Due di qualcosa" si dice 两 (liǎng), non 二 (èr).|«Δύο από κάτι» είναι 两 (liǎng), όχι 二 (èr).|"שניים ממשהו" זה 两 (liǎng), לא 二 (èr).|量词前用 两 (liǎng),不用 二 (èr)。
+慢走 (màn zǒu) is word for word "walk slowly". Shopkeepers say it for "take care".|慢走 (màn zǒu) es, palabra por palabra, "camine despacio". Los vendedores lo dicen como "que le vaya bien".|慢走 (màn zǒu), mot à mot « marchez lentement », est l'au revoir des commerçants.|慢走 (màn zǒu) é, palavra por palavra, "ande devagar". Os vendedores dizem como "vá com cuidado".|慢走 (màn zǒu) è, parola per parola, "cammini piano". I negozianti lo dicono come "stia bene".|慢走 (màn zǒu), λέξη προς λέξη «περπάτα αργά». Οι μαγαζάτορες το λένε σαν «να προσέχετε».|慢走 (màn zǒu), מילה במילה "לכו לאט". מוכרים אומרים את זה במקום "כל טוב".|慢走 (màn zǒu) 是店家送客时的客气话。
+Chinese often answers by repeating the verb: 要吗?(do you want?) → 要 (yes).|En chino se responde a menudo repitiendo el verbo: 要吗?(¿quiere?) → 要 (sí).|En chinois, on répond souvent en répétant le verbe : 要吗?(tu veux ?) → 要 (oui).|Em chinês, muitas vezes se responde repetindo o verbo: 要吗?(quer?) → 要 (sim).|In cinese spesso si risponde ripetendo il verbo: 要吗?(vuoi?) → 要 (sì).|Στα κινεζικά συχνά απαντάς επαναλαμβάνοντας το ρήμα: 要吗?(θέλεις;) → 要 (ναι).|בסינית עונים הרבה פעמים בחזרה על הפועל: 要吗?(רוצה?) → 要 (כן).|中文常用重复动词来回答：要吗？→ 要。
+Doctors ask "where are you uncomfortable?"|Los médicos preguntan "¿dónde se siente mal?"|Les médecins demandent « où êtes-vous mal à l'aise ? »|Os médicos perguntam "onde o senhor se sente mal?"|I medici chiedono "dove non si sente bene?"|Οι γιατροί ρωτούν «πού νιώθετε άσχημα;»|רופאים שואלים "איפה לא נוח לך?"|医生看病时常这样问。
+In Chinese you "eat" medicine: 吃药 (chī yào).|En chino la medicina se "come": 吃药 (chī yào).|En chinois, on « mange » les médicaments : 吃药 (chī yào).|Em chinês, remédio se "come": 吃药 (chī yào).|In cinese le medicine si "mangiano": 吃药 (chī yào).|Στα κινεζικά τα φάρμακα τα «τρως»: 吃药 (chī yào).|בסינית "אוכלים" תרופות: 吃药 (chī yào).|中文说“吃药” (chī yào)。
+Try once more, or tap "I said it".|Inténtalo una vez más o toca "Ya lo dije".|Réessaie, ou touche « Je l'ai dit ».|Tente mais uma vez ou toque em "Já falei".|Riprova o tocca "L'ho detto".|Δοκίμασε ξανά ή πάτησε «Το είπα».|נסו שוב, או הקישו על "אמרתי".|再试一次，或点“我说了”。
+· Very good!|· ¡Muy bien!|· Très bien !|· Muito bem!|· Molto bene!|· Πολύ καλά!|· טוב מאוד!|· 很好！
+· Excellent!|· ¡Excelente!|· Excellent !|· Excelente!|· Eccellente!|· Εξαιρετικά!|· מצוין!|· 非常棒！
+· Awesome!|· ¡Genial!|· Génial !|· Que legal!|· Fantastico!|· Τέλειο!|· אדיר!|· 太棒了！
+· Awesome! (Colombia)|· ¡Genial! (Colombia)|· Génial ! (Colombie)|· Que legal! (Colômbia)|· Fantastico! (Colombia)|· Τέλειο! (Κολομβία)|· אדיר! (קולומביה)|· 太棒了！（哥伦比亚）
+· Well done!|· ¡Bien hecho!|· Bien joué !|· Parabéns!|· Ben fatto!|· Μπράβο!|· כל הכבוד!|· 做得好！
+· Great!|· ¡Muy bien!|· Super !|· Ótimo!|· Ottimo!|· Υπέροχα!|· נהדר!|· 真好！
+· Perfect!|· ¡Perfecto!|· Parfait !|· Perfeito!|· Perfetto!|· Τέλεια!|· מושלם!|· 完美！
+· Impressive!|· ¡Impresionante!|· Impressionnant !|· Impressionante!|· Impressionante!|· Εντυπωσιακό!|· מרשים!|· 真厉害！
+`.trim().split('\n').map(l=>{const[k,...v]=l.split('|');return[k,v]}));
+// texts with a number or a name inside: {1} as it is, {1t} translated too, {1l} a language name, a¦b = one¦many
+const UIR=[
+  [/^(\d+) days?$/,`{1} día¦{1} días|{1} jour¦{1} jours|{1} dia¦{1} dias|{1} giorno¦{1} giorni|{1} μέρα¦{1} μέρες|יום {1}¦{1} ימים|{1} 天`],
+  [/^(\d+) left$/,`Quedan {1}|Reste {1}|Faltam {1}|Restano {1}|Μένουν {1}|נותרו {1}|还剩 {1}`],
+  [/^(\d+) of (\d+)$/,`{1} de {2}|{1} sur {2}|{1} de {2}|{1} di {2}|{1} από {2}|{1} מתוך {2}|{1} / {2}`],
+  [/^(.+) · extra practice$/,`{1t} · práctica extra|{1t} · pratique en plus|{1t} · prática extra|{1t} · pratica extra|{1t} · επιπλέον εξάσκηση|{1t} · תרגול נוסף|{1t} · 额外练习`],
+  [/^Learn (\d+) cards$/,`Aprende {1} tarjetas|Apprends {1} cartes|Aprenda {1} cartões|Impara {1} schede|Μάθε {1} κάρτες|ללמוד {1} כרטיסיות|学 {1} 张卡片`],
+  [/^You went through (\d+) cards\. .+$/,`Repasaste {1} tarjetas. Las palabras vuelven cuando toca repasarlas, así que bastan unos minutos al día.|Tu as vu {1} cartes. Les mots reviennent au bon moment : quelques minutes par jour suffisent.|Você passou por {1} cartões. As palavras voltam na hora certa, então bastam alguns minutos por dia.|Hai visto {1} schede. Le parole tornano al momento giusto: bastano pochi minuti al giorno.|Είδες {1} κάρτες. Οι λέξεις επιστρέφουν όταν πρέπει, οπότε λίγα λεπτά τη μέρα αρκούν.|עברתם על {1} כרטיסיות. המילים חוזרות בזמן הנכון, אז כמה דקות ביום מספיקות.|你看了 {1} 张卡片。单词会在该复习时再出现，每天几分钟就够了。`],
+  [/^(\d+) due · (\S+) known$/,`{1} por repasar · {2} aprendidas|{1} à revoir · {2} appris|{1} para revisar · {2} aprendidas|{1} da ripassare · {2} imparate|{1} για επανάληψη · {2} γνωστές|{1} לחזרה · {2} ידועות|待复习 {1} · 已掌握 {2}`],
+  [/^No lessons for (.+) yet$/,`Aún no hay lecciones de {1l}|Pas encore de leçons : {1l}|Ainda não há lições de {1l}|Ancora nessuna lezione: {1l}|Δεν υπάρχουν ακόμα μαθήματα: {1l}|אין עדיין שיעורים: {1l}|还没有课程：{1l}`],
+  [/^Questions from your (.+) lessons: .+$/,`Preguntas de tus lecciones de {1l}: lee, traduce y escucha.|Questions de tes leçons ({1l}) : lis, traduis et écoute.|Perguntas das suas lições de {1l}: leia, traduza e ouça.|Domande dalle tue lezioni ({1l}): leggi, traduci e ascolta.|Ερωτήσεις από τα μαθήματά σου ({1l}): διάβασε, μετάφρασε και άκουσε.|שאלות מהשיעורים שלכם ({1l}): קריאה, תרגום והאזנה.|来自你的{1l}课程的题目：读、译、听。`],
+  [/^Question (\d+) of (\d+)$/,`Pregunta {1} de {2}|Question {1} sur {2}|Pergunta {1} de {2}|Domanda {1} di {2}|Ερώτηση {1} από {2}|שאלה {1} מתוך {2}|第 {1} 题，共 {2} 题`],
+  [/^(\d+) correct$/,`{1} correcta¦{1} correctas|{1} juste¦{1} justes|{1} certa¦{1} certas|{1} giusta¦{1} giuste|{1} σωστή¦{1} σωστές|{1} נכונות|答对 {1}`],
+  [/^How do you say this in (.+)\?$/,`¿Cómo se dice esto en {1l}?|Comment dit-on ça ? ({1l})|Como se diz isto em {1l}?|Come si dice? ({1l})|Πώς το λέμε; ({1l})|איך אומרים את זה? ({1l})|这个用{1l}怎么说？`],
+  [/^(.+) idioms$/,`Modismos: {1l}|Expressions : {1l}|Expressões: {1l}|Modi di dire: {1l}|Ιδιωτισμοί: {1l}|ניבים: {1l}|习语：{1l}`],
+  [/^No idioms for (.+) yet\. .+$/,`Aún no hay modismos de {1l}. Pídeselos al tutor abajo.|Pas encore d'expressions ({1l}). Demande au tuteur ci-dessous.|Ainda não há expressões de {1l}. Peça ao tutor abaixo.|Ancora nessun modo di dire ({1l}). Chiedi al tutor qui sotto.|Δεν υπάρχουν ακόμα ιδιωτισμοί ({1l}). Ζήτα από τον δάσκαλο παρακάτω.|אין עדיין ניבים ({1l}). בקשו מהמורה למטה.|还没有{1l}习语。请在下面问老师。`],
+  [/^Literally: (.+)$/,`Literalmente: {1}|Mot à mot : {1}|Literalmente: {1}|Letteralmente: {1}|Κυριολεκτικά: {1}|מילולית: {1}|字面意思：{1}`],
+  [/^I'll help you learn (.+) the way children do: .+$/,`Te ayudo a aprender {1l} como aprenden los niños: primero escuchas, luego repites y después hablas.|Je t'aide à apprendre comme les enfants ({1l}) : d'abord écouter, puis répéter, puis parler.|Vou te ajudar a aprender {1l} como as crianças: primeiro ouvir, depois repetir, depois falar.|Ti aiuto a imparare come i bambini ({1l}): prima ascolti, poi ripeti, poi parli.|Θα σε βοηθήσω να μάθεις όπως τα παιδιά ({1l}): πρώτα ακούς, μετά επαναλαμβάνεις, μετά μιλάς.|אעזור לכם ללמוד כמו ילדים ({1l}): קודם מקשיבים, אחר כך חוזרים, ואז מדברים.|我会帮你像孩子一样学{1l}：先听，再跟读，然后开口说。`],
+  [/^(\d+) words$/,`{1} palabras|{1} mots|{1} palavras|{1} parole|{1} λέξεις|{1} מילים|{1} 个词`],
+  [/^(\d+) phrases!$/,`¡{1} frases!|{1} phrases !|{1} frases!|{1} frasi!|{1} φράσεις!|{1} משפטים!|{1} 个短语！`],
+  [/^Picture (\d+)$/,`Dibujo {1}|Image {1}|Imagem {1}|Immagine {1}|Εικόνα {1}|תמונה {1}|图片 {1}`],
+  [/^Poly heard: (“.*”) ?(.*)$/,`Poly oyó: {1} {2t}|Poly a entendu : {1} {2t}|A Poly ouviu: {1} {2t}|Poly ha sentito: {1} {2t}|Ο Πόλι άκουσε: {1} {2t}|פולי שמע: {1} {2t}|Poly 听到：{1} {2t}`],
+  [/^Words that sound almost the same, like (.+)$/,`Palabras que suenan casi igual, como {1}|Des mots presque pareils, comme {1}|Palavras que soam quase iguais, como {1}|Parole che suonano quasi uguali, come {1}|Λέξεις που ακούγονται σχεδόν ίδιες, όπως {1}|מילים שנשמעות כמעט אותו דבר, כמו {1}|听起来几乎一样的词，例如 {1}`],
+  [/^with (.+?), (.+) · (\d+) lines$/,`con {1}, {2t} · {3} líneas|avec {1}, {2t} · {3} répliques|com {1}, {2t} · {3} falas|con {1}, {2t} · {3} battute|με {1}, {2t} · {3} ατάκες|עם {1}, {2t} · {3} שורות|{1}({2t})· {3} 句`],
+  [/^(.+): (Listen and tap|Say what you see|Read and tap)$/,`{1t}: {2t}|{1t} : {2t}|{1t}: {2t}|{1t}: {2t}|{1t}: {2t}|{1t}: {2t}|{1t}：{2t}`],
+  [/^(\d+) cards a day$/,`{1} tarjetas al día|{1} cartes par jour|{1} cartões por dia|{1} schede al giorno|{1} κάρτες τη μέρα|{1} כרטיסיות ביום|每天 {1} 张卡片`],
+  [/^Voice for (.+)$/,`Voz para {1l}|Voix : {1l}|Voz para {1l}|Voce: {1l}|Φωνή: {1l}|קול: {1l}|语音：{1l}`],
+  [/^(.+): installed ✓$/,`{1l}: instalada ✓|{1l} : installée ✓|{1l}: instalada ✓|{1l}: installata ✓|{1l}: εγκατεστημένη ✓|{1l}: מותקן ✓|{1l}：已安装 ✓`],
+  [/^(.+): not installed yet$/,`{1l}: aún no instalada|{1l} : pas encore installée|{1l}: ainda não instalada|{1l}: non ancora installata|{1l}: δεν έχει εγκατασταθεί|{1l}: עוד לא מותקן|{1l}：尚未安装`],
+  [/^Test (.+) voice$/,`Probar la voz: {1l}|Tester la voix : {1l}|Testar a voz: {1l}|Prova la voce: {1l}|Δοκιμή φωνής: {1l}|בדיקת הקול: {1l}|测试语音：{1l}`],
+  [/^Listen to (.+)$/,`Escuchar {1}|Écouter {1}|Ouvir {1}|Ascolta {1}|Άκουσε {1}|האזנה: {1}|听 {1}`],
+  [/^This phone has no (.+) voice installed yet\. .+$/,`Este teléfono aún no tiene voz de {1l}. Toca el engranaje de arriba para ver cómo instalarla.|Ce téléphone n'a pas encore de voix ({1l}). Touche l'engrenage en haut pour voir comment l'ajouter.|Este telefone ainda não tem voz de {1l}. Toque na engrenagem no alto para ver como instalar.|Questo telefono non ha ancora una voce ({1l}). Tocca l'ingranaggio in alto per vedere come aggiungerla.|Το κινητό δεν έχει ακόμα φωνή ({1l}). Πάτησε το γρανάζι πάνω για να δεις πώς να προσθέσεις μία.|אין עדיין קול בטלפון הזה ({1l}). הקישו על גלגל השיניים למעלה כדי לראות איך מוסיפים.|这部手机还没有{1l}语音。点上方的齿轮查看如何安装。`],
+  [/^Added (\d+) idioms\.$/,`Se agregaron {1} modismos.|{1} expressions ajoutées.|{1} expressões adicionadas.|Aggiunti {1} modi di dire.|Προστέθηκαν {1} ιδιωτισμοί.|נוספו {1} ניבים.|已添加 {1} 个习语。`],
+  [/^Added "(.+)" with (\d+) words to your lessons\.$/,`Se agregó "{1}" con {2} palabras a tus lecciones.|« {1} » ajoutée à tes leçons, avec {2} mots.|"{1}" foi adicionada às suas lições, com {2} palavras.|"{1}" aggiunta alle tue lezioni, con {2} parole.|Το «{1}» προστέθηκε στα μαθήματά σου, με {2} λέξεις.|"{1}" נוסף לשיעורים שלכם, עם {2} מילים.|已把“{1}”({2} 个词)加入你的课程。`],
+  [/^Restored\. (\d+) cards updated\.$/,`Restaurado. {1} tarjetas actualizadas.|Restauré. {1} cartes mises à jour.|Restaurado. {1} cartões atualizados.|Ripristinato. {1} schede aggiornate.|Έγινε επαναφορά. Ενημερώθηκαν {1} κάρτες.|שוחזר. {1} כרטיסיות עודכנו.|已恢复，更新了 {1} 张卡片。`]
+];
+let uiLang='en',uiNames=null;
+function langNames(){
+  const id=uiLang,man={es:'mandarín',fr:'mandarin',pt:'mandarim',it:'mandarino',el:'μανδαρινικά',he:'מנדרינית',zh:'普通话'};
+  let dn=null;try{dn=new Intl.DisplayNames([id],{type:'language'})}catch(e){}
+  const m={};for(const l of LANGS){const n=l[0]==='zh'?man[id]:(dn?.of(l[0])||l[2]);m[l[1]+' ('+l[2]+')']=n;m[l[2]]=n;m[l[1]]=n;m[l[2].replace(/ \(.*/,'')]=n}
+  return m;
+}
+const uiName=s=>(uiNames||(uiNames=langNames()))[s]||s;
+function trUI(s){
+  if(uiLang==='en')return null;
+  const k=s.trim().replace(/\s+/g,' ');if(!k||!/[A-Za-z]/.test(k))return null;
+  const r=trKey(k);return r&&r!==k?s.match(/^\s*/)[0]+r+s.match(/\s*$/)[0]:null;
+}
+function trKey(k){
+  const L=UIL.indexOf(uiLang),hit=UIT.get(k);if(hit)return hit[L];
+  let m=k.match(/^(\S+) \((Greek|Hebrew|Mandarin)\)$/);if(m){const n=uiName(m[2]);return n.toLowerCase()===m[1].toLowerCase()?m[1]:`${m[1]} (${n})`}
+  m=k.match(/^\((.+)\)(\. Now say both words:)$/);if(m)return`(${trKey(m[1])||m[1]})${trKey(m[2])}`;
+  // an emoji or arrow in front
+  m=k.match(/^([^\p{L}\p{N}"“(¡¿_,.:=≈·›]+ )(.+)$/u);if(m){const r=trKey(m[2]);if(r)return m[1]+r}
+  for(const[re,t]of UIR){m=k.match(re);if(!m)continue;
+    let[a,b]=t.split('|')[L].split('¦');if(b&&m[1]!=='1')a=b;
+    return a.replace(/\{(\d)([tl]?)\}/g,(_,i,o)=>o==='l'?uiName(m[i]):o==='t'?(trKey(m[i])||m[i]):m[i]).trim();
+  }
+  m=k.match(/^(.*?)\bEnglish: (.*)$/);if(m)return m[1]+trKey('English')+': '+m[2];
+  return null;
+}
+const UIATT=['aria-label','placeholder'],uiOrig=new Map();
+// lesson names and the "English:" hints inside dir="auto" are still interface
+const uiSkip=e=>{const c=e.closest('[dir=auto],[lang]:not(html),.tr,.tpin,.wl,.chat,.en>:not(.lbl),script,style,textarea');return!!c&&!e.closest('.oen,.lbl')&&!(c.tagName==='B'&&c.closest('.topic'))};
+function uiNode(n){
+  if(n.nodeType===3){const p=n.parentElement;if(!p||uiSkip(p)||p.classList.contains('en'))return;const r=trUI(n.nodeValue);if(r!=null){uiOrig.set(n,{en:n.nodeValue,to:r});n.nodeValue=r}return}
+  if(n.nodeType!==1)return;
+  for(const a of UIATT){const v=n.getAttribute(a);if(v){const r=trUI(v);if(r!=null){let o=uiOrig.get(n);if(!o)uiOrig.set(n,o={at:{}});o.at[a]={en:v,to:r};n.setAttribute(a,r)}}}
+  for(const c of n.childNodes)uiNode(c);
+}
+const uiObs=new MutationObserver(rs=>{
+  for(const r of rs){if(r.type==='childList')r.addedNodes.forEach(n=>n.isConnected&&uiNode(n));else if(r.target.isConnected)uiNode(r.target)}
+  uiObs.takeRecords(); // our own changes
+  if(uiOrig.size>1500)for(const n of uiOrig.keys())if(!n.isConnected)uiOrig.delete(n);
+});
+function setUI(){
+  const to=UIL.includes(S.base)?S.base:'en';if(to===uiLang)return;
+  uiObs.disconnect();
+  for(const[n,o]of uiOrig){if(o.at){for(const a in o.at)if(n.getAttribute(a)===o.at[a].to)n.setAttribute(a,o.at[a].en)}else if(n.nodeValue===o.to)n.nodeValue=o.en}
+  uiOrig.clear();uiLang=to;uiNames=null;
+  document.documentElement.lang=to;document.documentElement.dir=to==='he'?'rtl':'ltr';
+  if(to!=='en'){uiNode(document.body);uiObs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:UIATT})}
+}
+
 function renderAll(restart){
+  setUI();
   renderPickers();renderStats();renderRoutine();
   if(restart||!ses){if(sources().length)startSession('mix');else{ses=null;renderStage()}}
   renderTopics();
