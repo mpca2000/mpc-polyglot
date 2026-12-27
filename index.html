@@ -150,6 +150,10 @@ h3{font-size:19px}
 .job{display:flex;align-items:center;gap:6px;min-height:52px;padding:6px 7px;border-radius:14px;border:2px solid var(--line);background:var(--soft);line-height:1.2;text-align:start}
 .job b{font-size:13.5px;min-width:0;overflow-wrap:break-word}.job .je{font-size:22px;line-height:1.1}.job[aria-pressed=true]{border-color:var(--acc);background:var(--card)}
 #stage{scroll-margin-top:12px}
+.ftwho{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ftwho button{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font-weight:600;font-size:14px}.ftwho .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:32px}
+.ftwho button[aria-pressed=true],.ftsc button[aria-pressed=true]{border-color:var(--acc);background:var(--card)}
+.ftfix{border-inline-start:4px solid var(--ok);background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0 12px}.ftfix mark{background:var(--ok);color:#fff;border-radius:6px;padding:0 4px}
+.av.think{animation:pulse 1s infinite}@media(prefers-reduced-motion:reduce){.av.think{animation:none}}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .step{display:grid;justify-items:center;gap:4px;text-align:center;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--soft);line-height:1.2}
 .step b{font-size:14px}
@@ -1004,7 +1008,7 @@ function sources(){
 const job=()=>JOBS.find(j=>j.id===S.job)||null;
 const pickSrc=(src,ids)=>ids.map(id=>src.find(s=>s.key===id)).filter(Boolean);
 /* lessons for the chosen job; without a job, everything */
-function jobSources(){const src=sources(),j=job();if(!j)return src;const a=pickSrc(src,j.les);if(a.length)return a;const g=pickSrc(src,j.gen);return g.length?g:src}
+function jobSources(){const src=sources(),j=job();if(!j)return src;const fx=src.filter(s=>s.key==='fix-'+tg());const a=pickSrc(src,j.les);if(a.length)return[...a,...fx];const g=pickSrc(src,j.gen);return g.length?[...g,...fx]:src}
 const prog=()=>P[tg()]||(P[tg()]={});
 const known=items=>items.filter(i=>(prog()[i.id]?.b||0)>=2).length;
 
@@ -1028,7 +1032,7 @@ function merge(docs){
     if(!d||!d.k)continue;
     if(d.k==='settings'){if((d.updated||0)>(S.updated||0)){const{k,...r}=d;Object.assign(S,r);changed=true}}
     else if(d.k.startsWith('prog-')){const p=P[d.lang]||(P[d.lang]={});for(const[id,c]of Object.entries(d.cards||{}))if(!p[id]||(c.t||0)>(p[id].t||0)){p[id]=c;changed=true}}
-    else if(d.k.startsWith('deck-')){const{k,...r}=d;if(!D[r.id]){D[r.id]=r;changed=true}}
+    else if(d.k.startsWith('deck-')){const{k,...r}=d;if(!D[r.id]||(r.updated||0)>(D[r.id].updated||0)){D[r.id]=r;changed=true}}
   }
   return changed;
 }
@@ -1082,7 +1086,7 @@ async function say(text,lid,o={}){
   if(!o.pitch&&!o.slow&&(S.recs||[]).includes(key)){try{const b=await aget(key);if(b){playBlob(b);return}}catch(e){}}
   const v=pickVoice(lid);
   if(tts&&(S.claudeVoice||!v)){
-    const to={rate:o.slow?.6:S.rate||.9};if(L.tts)to.language=L.tts;
+    const to={rate:Math.max(.7,o.slow?.6:S.rate||.9)};if(L.tts)to.language=L.tts;
     tts.speak(text,to).catch(e=>{if(e?.code==='not_granted'){tts=null;if(v)say(text,lid)}});return;
   }
   if(!SYN||!v){if(o.quiet)return;toast(`This phone has no ${L.en} voice installed yet. Tap the gear at the top to see how to add one.`);return}
@@ -1733,6 +1737,8 @@ function renderSpeak(){
   if(SP.v==='splay')return renderSayPlay(el);
   if(SP.v==='talk')return renderTalkHub(el);
   if(SP.v==='tplay')return renderTalkPlay(el);
+  if(SP.v==='free')return renderFreeHub(el);
+  if(SP.v==='fplay')return renderFreePlay(el);
   if(SP.v==='write')return renderWriteHub(el);
   if(SP.v==='wplay')return renderWritePlay(el);
   if(SP.v==='vplay')return renderWatchPlay(el);
@@ -1740,6 +1746,7 @@ function renderSpeak(){
   el.innerHTML=`${polySays(`<b>Hi! I'm Poly.</b> I'll help you learn ${esc(lbl(L))} the way children do: first listen, then repeat, then talk.`)}
   <div class="list" style="margin-top:16px">
     ${job()&&talkLangs()?`<button class="topic hub" id="hubJob"><span class="hico">${job().e}</span><span><b>Practice a conversation at work</b><span class="small mut">${TALK.find(s=>s.id===job().talk).t}</span></span></button>`:''}
+    <button class="topic hub" data-go="free"><span class="hico">🎙️</span><span><b>Free talk</b><span class="small mut">Talk about anything and get corrected as you go.</span></span></button>
     <button class="topic hub" data-go="kids"><span class="hico">🧒</span><span><b>Like a kid</b><span class="small mut">Pictures and sounds. No reading needed. Start here.</span></span></button>
     ${tg()==='zh'?'<button class="topic hub" data-go="tones"><span class="hico">🎵</span><span><b>The 4 tones</b><span class="small mut">The melody of Mandarin and how to read pinyin. Two minutes.</span></span></button>':''}
     <button class="topic hub" data-go="say"><span class="hico">🎯</span><span><b>Say it!</b><span class="small mut">Listen, repeat, get stars. Tricky sounds too.</span></span></button>
@@ -1908,6 +1915,140 @@ function renderSayPlay(el){
   const sm=$('#sMine');if(sm)sm.onclick=()=>SP.mine&&playBlob(SP.mine);
   el.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{const nS=+b.dataset.rate;g.res={...g.res,w:{n:nS,heard:''}};g.best=Math.max(g.best||0,nS);g.state='ask';if(nS===3)praise();renderSpeak()});
   const nx=$('#sNext');if(nx)nx.onclick=()=>{if(g.m!=='pairs')g.stars+=g.best||0;else g.stars+=Object.values(g.res||{}).reduce((a,x)=>a+(x.n===3?1:0),0);g.i++;g.state='ask';g.res=null;g.best=0;g.mine=null;renderSpeak();const nq=g.qs[g.i];if(nq&&g.m==='pairs')say(nq.pair[nq.pick],tg(),)};
+}
+
+/* ---- Free talk: a real conversation with Claude playing one of the characters (online version only) ---- */
+const FTWHO=['poly','sofia','mateo','jorge','carmen','ana'];
+// j = job it belongs to; p = what the tutor is told (English)
+const FTSC=[
+  {id:'chat',e:'💬',t:'Just chat',p:'A friendly everyday chat. Ask about the student\'s day, family, work and tastes.'},
+  {id:'med',j:'med',e:'🏥',t:'I work at the hospital',p:'The student is hospital staff. You play a patient who has just arrived. Let the student ask the questions.'},
+  {id:'air',j:'air',e:'✈️',t:'I work at the airport',p:'The student is airport staff. You play a traveler with ordinary questions and small problems (bags, gate, delay).'},
+  {id:'int',j:'int',e:'🌐',t:'I am the interpreter',p:'The student is an interpreter. You play a professional (doctor, clerk or lawyer) who says short sentences and needs the interpreter\'s help.'},
+  {id:'job',e:'💼',t:'Job interview',p:'You interview the student for a job. Ask one simple interview question at a time.'},
+  {id:'eat',e:'🍽️',t:'At the restaurant',p:'You are the waiter. The student is the customer.'},
+  {id:'phone',e:'📞',t:'A phone call',p:'The student phones an office to make an appointment. You answer the phone.'},
+  {id:'shop',e:'🛍️',t:'Shopping',p:'You work in a shop. The student wants to buy something.'}
+];
+const FTLV={a:'absolute beginner: very short, simple sentences (up to 8 words), present tense, common words',b:'intermediate: natural short sentences, common tenses',c:'advanced: natural native speech, idioms welcome'};
+const ftSet=()=>S.ft||(S.ft={who:'poly',sc:'',lv:'a',own:''});
+function renderFreeHub(el){
+  const f=ftSet(),j=job(),list=[...FTSC].sort((a,b)=>(b.j===j?.id&&!!j)-(a.j===j?.id&&!!j)),cur=FTSC.find(x=>x.id===f.sc)||list[0];
+  el.innerHTML=`<div class="row" style="margin-bottom:12px">${backBtn('hub')}<span class="sp"></span><h2 style="margin:0">🎙️ Free talk</h2></div>
+  ${polySays('Talk about anything. I answer out loud, show you the right way to say it, and keep your mistakes as cards to practice.')}
+  ${!ONLINE?`<div class="card" style="margin-top:14px"><p style="margin-top:0">Free talk uses Claude, so it only works in the online version, with a Claude account.</p><a class="btn pri wide" style="text-align:center" href="${ONLINE_URL}">Open the online version</a></div>`:`
+  <h3 style="margin:18px 0 8px">Who do you want to talk to?</h3>
+  <div class="ftwho">${FTWHO.map(w=>{const c=CHARS[w];return`<button data-w="${w}" aria-pressed="${f.who===w}"><span class="av" style="background:${c.color}22">${c.emoji}</span><span>${esc(c.name)}</span></button>`}).join('')}</div>
+  <h3 style="margin:18px 0 8px">What about?</h3>
+  <div class="qchips ftsc">${list.map(s=>`<button data-sc="${s.id}" aria-pressed="${!f.own&&cur.id===s.id}">${s.e} ${s.t}</button>`).join('')}</div>
+  <input id="ftOwn" maxlength="200" placeholder="Or write your own situation" value="${esc(f.own)}">
+  <label class="fld">My level<select id="ftLv"><option value="a">Beginner</option><option value="b">Intermediate</option><option value="c">Advanced</option></select></label>
+  <button class="btn pri wide" id="ftGo" ${sample?'':'disabled'}>${sample?'Start talking':'The tutor is starting…'}</button>`}`;
+  wireBack(el);if(!ONLINE)return;
+  $('#ftLv').value=f.lv;const keep=()=>{S.updated=Date.now();mark('settings')};
+  el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{f.who=b.dataset.w;keep();renderFreeHub(el)});
+  el.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{f.sc=b.dataset.sc;f.own='';keep();renderFreeHub(el)});
+  $('#ftOwn').onchange=e=>{f.own=e.target.value.trim();keep();el.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',!f.own&&b.dataset.sc===cur.id))};
+  $('#ftLv').onchange=e=>{f.lv=e.target.value;keep()};
+  $('#ftGo').onclick=()=>{f.own=$('#ftOwn').value.trim();SP={v:'fplay',who:f.who,sc:f.own?{e:'✨',t:f.own,p:f.own,own:true}:cur,lv:f.lv,log:[],fixes:[],draft:''};renderSpeak();window.scrollTo(0,0);ftAsk('')};
+}
+function ftPrompt(g){
+  const{b,t}=names(),c=CHARS[g.who],s=scr();
+  const talk=g.log.slice(-16).map(m=>(m.me?'STUDENT: ':'YOU: ')+m.t).join('\n');
+  return `You are ${c.name}, a warm language partner having a SPOKEN conversation in ${t} with a student who speaks ${b}.
+Situation: ${g.sc.own?JSON.stringify(g.sc.p):g.sc.p}
+Student level: ${FTLV[g.lv]}.${tg()==='es'?' Use Colombian Spanish and polite "usted" at work.':''}${tg()==='zh'?' Use simplified characters and pinyin with tone marks.':''}
+Rules: stay in the situation. Answer what the student said, then ask ONE easy question so the talk goes on. One or two sentences, only in ${t}, no emoji, no markdown. If the student writes in ${b} or is lost, help kindly and give the ${t} sentence in "fix".
+The student's words come from speech recognition: ignore capital letters, punctuation and accents. Correct only real mistakes of grammar or word choice, one per turn, the most important. If the sentence is right, "fix" is null.
+Conversation so far:
+${talk||'(nothing yet: greet the student and open the conversation)'}
+
+Reply with JSON only: {"say":"your answer in ${t}","tr":"${s?'its romanization':''}","b":"its meaning in ${b}","en":"${s?'its meaning in English':''}","fix":null or {"t":"the student's last sentence, corrected, in ${t}","tr":"${s?'romanization':''}","b":"its meaning in ${b}","en":"its meaning in English","why":"one short, kind explanation in ${b}"},"idea":{"t":"one short sentence the student could say next, in ${t}","tr":"${s?'romanization':''}","b":"its meaning in ${b}"}}`;
+}
+const ftStr=x=>typeof x==='string'?x.trim().slice(0,600):'';
+const ftObj=o=>o&&typeof o==='object'&&ftStr(o.t)?{t:ftStr(o.t),tr:ftStr(o.tr),b:ftStr(o.b),en:ftStr(o.en),why:ftStr(o.why)}:null;
+async function ftAsk(text){
+  const g=SP;if(!sample||g.busy)return;
+  text=text.trim().slice(0,500);if(text)g.log.push({me:true,t:text});
+  g.busy=true;g.err='';g.draft='';g.idea=null;g.rep=null;renderSpeak();ftDown();
+  try{
+    const v=await sample.json(ftPrompt(g),{modelTier:'default',cache:false});
+    if(SP!==g)return;
+    if(!ftStr(v?.say))throw{};
+    const fix=text?ftObj(v.fix):null;
+    if(fix&&fold(fix.t)!==fold(text)){g.log[g.log.length-1].fix=fix;if(!g.fixes.some(f=>fold(f.t)===fold(fix.t)))g.fixes.push(fix)}else if(text)g.log[g.log.length-1].ok=true;
+    g.log.push({t:ftStr(v.say),tr:ftStr(v.tr),b:ftStr(v.b),en:ftStr(v.en)});g.idea=ftObj(v.idea);
+    if(text)activity(fix?4:6);
+    say(ftStr(v.say),tg(),{pitch:CHARS[g.who].pitch});
+  }catch(e){if(SP!==g)return;if(text){g.log.pop();g.draft=text}g.err=errText(e)}
+  g.busy=false;renderSpeak();ftDown();
+}
+function ftDown(){setTimeout(()=>{const t=$('#ftEnd');if(t)t.scrollIntoView({behavior:'smooth',block:'end'})},60)}
+/* listening: the browser's recognition in the target language, or Claude's dictation where that is missing */
+let dict=null,dg=null;
+function dictSet(d){dict=d;if(!d)return;
+  d.onPartial(({text})=>{if(dg){dg.live=text;dg.part(dg.txt+' '+text);dg.wait()}});
+  d.onFinal(({text})=>{if(dg){dg.txt+=' '+text;dg.live='';dg.part(dg.txt);dg.wait()}});
+  d.onState(({state})=>{if(state==='idle'&&dg&&dg.on)dg.end();else if(state==='listening'&&dg)dg.on=true})}
+function dictOnce(part){return new Promise((res,rej)=>{
+  let t=0;const s=dg={txt:'',live:'',on:false,part,wait(){clearTimeout(t);t=setTimeout(()=>s.stop(),2200)},async stop(){clearTimeout(t);try{await dict.stop()}catch(e){}s.end()},end(){if(dg!==s)return;clearTimeout(t);dg=null;res((s.txt+' '+s.live).trim())}};
+  dict.start().then(()=>{t=setTimeout(()=>s.stop(),12000)}).catch(e=>{if(dg===s)dg=null;if(e?.code==='not_granted')dict=null;rej(e?.code||'error')});
+})}
+const ftEars=()=>canHear()||!!dict;
+async function ftHear(part){if(canHear()){const a=await listenOnce(tg());return a[0]||''}return dictOnce(part)}
+function ftStop(){if(srOn)srOn.stop();else if(dg)dg.stop()}
+function ftSave(g){
+  const id='fix-'+tg(),d=D[id]||(D[id]={id,lang:tg(),base:bs(),kind:'words',title:'My corrections',items:[],created:Date.now()});let n=0;
+  for(const f of g.fixes)if(!d.items.some(x=>fold(x.t)===fold(f.t))){d.items.push({t:f.t,tr:f.tr,b:f.b||f.en,en:f.en,ex:'',exb:f.why});n++}
+  if(n){d.updated=Date.now();mark('deck-'+id)}renderTopics();return d;
+}
+/* shows what changed: words of b that are not in a (longest common part), marked */
+function ftDiff(a,b){
+  const cut=s=>HAN.test(s)?[...s]:s.split(/(\s+)/).filter(Boolean),key=x=>foldL(x),A=cut(a).filter(x=>key(x)),B=cut(b),m=A.length,n=B.length;
+  const L=Array.from({length:m+1},()=>new Uint16Array(n+1));
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--)L[i][j]=key(B[j])&&key(A[i])===key(B[j])?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0,h='';
+  while(j<n){if(!key(B[j])){h+=esc(B[j++]);continue}
+    if(i<m&&key(A[i])===key(B[j])){h+=esc(B[j++]);i++}
+    else if(i<m&&L[i+1][j]>=L[i][j+1])i++;
+    else h+=`<mark>${esc(B[j++])}</mark>`}
+  return h;
+}
+function renderFreePlay(el){
+  const g=SP,c=CHARS[g.who],hide=S.talkHide,sp=(t,cls='')=>`<button class="spk sm" data-say="${esc(t)}" data-p="${c.pitch}" aria-label="Listen">${SPK}</button><button class="spk sm" data-say="${esc(t)}" data-slow="1" aria-label="Hear it slowly" style="background:var(--soft)">🐢</button>`;
+  const mean=m=>`${m.tr?`<div class="small tpin">${esc(m.tr)}</div>`:''}${hide?'':`<small dir="auto">${esc(m.b)}</small>${scr()&&m.en&&m.en!==m.b?`<small><span class="lbl">English</span> <span dir="auto">${esc(m.en)}</span></small>`:''}`}`;
+  const line=m=>`<div class="chatline${m.me?' me':''}"><div class="av" style="background:${m.me?'var(--acc)':c.color}22">${m.me?'🙂':c.emoji}</div><div class="bub"><div dir="auto">${esc(m.t)} ${m.me?'':sp(m.t)}</div>${m.me?(m.ok?'<small>✅ Well said</small>':''):mean(m)}</div></div>
+    ${m.fix?`<div class="ftfix"><div class="lbl">Better like this</div><div class="row" style="flex-wrap:nowrap"><b dir="auto" style="flex:1">${ftDiff(m.t,m.fix.t)}</b>${sp(m.fix.t)}</div>${m.fix.tr?`<div class="small tpin">${esc(m.fix.tr)}</div>`:''}${scr()&&m.fix.en?`<div class="small"><span class="lbl">English</span> <span dir="auto">${esc(m.fix.en)}</span></div>`:''}<div class="small mut" dir="auto">${esc(m.fix.why)}</div></div>`:''}`;
+  if(g.done){
+    el.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:64px">🎉</div><h2 style="margin:6px 0">Good conversation!</h2><p class="mut">${g.log.filter(m=>m.me).length} answers · ${g.fixes.length} corrections</p>
+      ${g.fixes.length?`<p>I saved your corrections as cards. You will see them in your daily practice.</p><div style="text-align:start">${g.fixes.map(f=>`<div class="ftfix"><div class="row" style="flex-wrap:nowrap"><b dir="auto" style="flex:1">${esc(f.t)}</b>${sp(f.t)}</div>${f.tr?`<div class="small tpin">${esc(f.tr)}</div>`:''}<div class="small mut" dir="auto">${esc(f.b)}</div></div>`).join('')}</div><button class="btn pri wide" id="ftCards">Practice my corrections</button>`:'<p>No mistakes to fix this time.</p>'}
+      <button class="btn wide" data-back="free" style="margin-top:10px">Talk again</button></div>`;
+    wireBack(el);const b=$('#ftCards');if(b)b.onclick=()=>{SP={v:'hub'};go('learn');startSession('fix-'+tg());$('#stage').scrollIntoView({block:'start'})};return;
+  }
+  const last=[...g.log].reverse().find(m=>m.me),fix=last?.fix,on=!!(srOn||dg);
+  el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="btn" id="ftEndB">Finish</button><span class="sp"></span><span class="lbl">${g.sc.e} ${g.sc.own?`<span dir="auto">${esc(g.sc.t)}</span>`:g.sc.t}</span></div>
+  <div class="card stage talk"><div class="poly" style="margin-bottom:8px"><div class="av${g.busy?' think':''}" style="background:${c.color}22;width:72px;height:72px;font-size:44px">${c.emoji}</div><div><b>${esc(c.name)}</b><div class="small mut">${g.busy?'Thinking…':on?'Listening…':'Your turn'}</div></div></div>
+  ${g.log.map(line).join('')}
+  ${g.err?`<p role="alert">${g.err}</p>${g.log.length?'':'<button class="btn pri" id="ftRe">Try again</button>'}`:''}
+  ${g.log.length&&!g.busy?`<div class="turn">
+    ${fix&&canHear()?`<div class="row" style="margin-bottom:10px"><button class="btn" id="ftRep">🎯 Say the correct sentence</button>${g.rep?`<span>${starStr(g.rep.n)}</span><span class="small mut">Poly heard: “${esc(g.rep.heard)}”</span>`:''}</div>`:''}
+    <div style="display:grid;gap:12px;justify-items:center">${ftEars()?`<button class="mic${on?' on':''}" id="ftMic" aria-label="${on?'Stop':'Speak'}">${on?'👂':'🎤'}</button>`:''}
+      <form id="ftForm" style="width:100%;display:flex;gap:8px;min-width:0"><input id="ftIn" autocomplete="off" maxlength="500" dir="auto" style="flex:1;min-width:0" placeholder="${ftEars()?'Speak or write':'Write, or use the microphone on your keyboard'}" value="${esc(g.draft)}"><button class="btn pri" aria-label="Send">➤</button></form></div>
+    ${g.idea?(g.showIdea?`<div class="small" style="margin-top:10px">💡 <b dir="auto">${esc(g.idea.t)}</b> ${sp(g.idea.t)}${g.idea.tr?`<div class="tpin">${esc(g.idea.tr)}</div>`:''}<div class="mut" dir="auto">${esc(g.idea.b)}</div></div>`:'<button class="link" id="ftIdea" style="margin-top:8px">💡 I don\'t know what to say</button>'):''}</div>`:''}
+  <label class="chk"><input type="checkbox" id="ftTr" ${hide?'':'checked'}> Show the translation</label><div id="ftEnd"></div></div>`;
+  $('#ftEndB').onclick=()=>{ftStop();try{SYN?.cancel();tts?.stop?.()}catch(e){}if(!g.log.some(m=>m.me)){SP={v:'free'};renderSpeak();return}g.done=true;if(g.fixes.length)ftSave(g);renderSpeak();window.scrollTo(0,0)};
+  $('#ftTr').onchange=e=>{S.talkHide=!e.target.checked;saveLocal();g.draft=$('#ftIn')?.value||'';renderSpeak()};
+  const re=$('#ftRe');if(re)re.onclick=()=>ftAsk('');
+  const id=$('#ftIdea');if(id)id.onclick=()=>{g.showIdea=true;g.draft=$('#ftIn').value;renderSpeak();ftDown()};
+  const fm=$('#ftForm');if(fm)fm.onsubmit=e=>{e.preventDefault();const t=$('#ftIn').value;if(t.trim()){g.showIdea=false;ftAsk(t)}};
+  const mic=$('#ftMic');if(mic)mic.onclick=async()=>{
+    if(srOn||dg){ftStop();return}
+    try{tts?.stop?.()}catch(e){}
+    const p=ftHear(t=>{const i=$('#ftIn');if(i)i.value=t.trim()});mic.classList.add('on');mic.textContent='👂';
+    try{const t=await p;if(SP!==g)return;if(!t){toast('Poly didn\'t hear anything. Try again.');renderSpeak();return}g.showIdea=false;ftAsk(t)}
+    catch(e){if(SP!==g)return;if(e==='not-allowed'||e==='service-not-allowed'){srOff=true;toast(dict?'Tap the microphone once more.':'The microphone is blocked here. Write, or use the microphone on your keyboard.')}else if(e==='no-speech'||e==='aborted')toast('Poly didn\'t hear anything. Try again.');else{if(e==='network')srOff=true;toast('The microphone is not available right now. You can write instead.')}renderSpeak()}
+  };
+  const rp=$('#ftRep');if(rp)rp.onclick=async()=>{if(srOn)return;rp.textContent='👂';try{const r=await hear(fix.t,tg());if(SP!==g)return;if(r.heard)g.rep={n:starsOf(r.score),heard:r.heard};else toast('Poly didn\'t hear anything. Try again.')}catch(e){toast('The microphone is not available right now. You can write instead.')}g.draft=$('#ftIn')?.value||'';renderSpeak()};
 }
 
 /* ---- Talk with me ---- */
@@ -2639,9 +2780,46 @@ Airport: you are the agent|Aeropuerto: tú atiendes al viajero|Aéroport : c'est
 Translation: you are the interpreter|Traducción: tú eres intérprete|Traduction : c'est toi l'interprète|Tradução: você é intérprete|Traduzione: l'interprete sei tu|Μετάφραση: εσύ είσαι διερμηνέας|תרגום: אתם המתורגמנים|翻译：你是口译员
 a patient|una paciente|une patiente|uma paciente|una paziente|μια ασθενής|מטופלת|一位病人
 a traveler|un viajero|un voyageur|um viajante|un viaggiatore|ένας ταξιδιώτης|נוסע|一位旅客
+Free talk|Charla libre|Discussion libre|Conversa livre|Conversazione libera|Ελεύθερη συζήτηση|שיחה חופשית|自由对话
+Talk about anything and get corrected as you go.|Habla de lo que quieras y te corrige al momento.|Parle de tout et sois corrigé au fur et à mesure.|Fale do que quiser e receba correções na hora.|Parla di quello che vuoi e ricevi correzioni subito.|Μίλα για ό,τι θέλεις και διορθώσου επί τόπου.|דברו על כל נושא וקבלו תיקונים תוך כדי.|随便聊，边说边纠正。
+Talk about anything. I answer out loud, show you the right way to say it, and keep your mistakes as cards to practice.|Habla de lo que quieras. Te contesto en voz alta, te muestro cómo se dice bien y guardo tus errores como tarjetas para practicar.|Parle de ce que tu veux. Je réponds à voix haute, je te montre la bonne façon de le dire et je garde tes erreurs en cartes à réviser.|Fale do que quiser. Eu respondo em voz alta, mostro o jeito certo de dizer e guardo os seus erros em cartões para praticar.|Parla di quello che vuoi. Ti rispondo a voce, ti mostro come si dice bene e salvo i tuoi errori in schede da ripassare.|Μίλα για ό,τι θέλεις. Απαντώ δυνατά, σου δείχνω το σωστό και κρατάω τα λάθη σου ως κάρτες για εξάσκηση.|דברו על כל נושא. אני עונה בקול, מראה איך אומרים נכון ושומר את הטעויות ככרטיסיות לתרגול.|想聊什么都行。我会出声回答，告诉你正确的说法，并把你的错误存成卡片来练习。
+Free talk uses Claude, so it only works in the online version, with a Claude account.|La charla libre usa Claude, por eso solo funciona en la versión en línea, con una cuenta de Claude.|La discussion libre utilise Claude : elle ne marche que dans la version en ligne, avec un compte Claude.|A conversa livre usa o Claude, por isso só funciona na versão online, com uma conta Claude.|La conversazione libera usa Claude: funziona solo nella versione online, con un account Claude.|Η ελεύθερη συζήτηση χρησιμοποιεί το Claude, γι' αυτό λειτουργεί μόνο στην online έκδοση, με λογαριασμό Claude.|השיחה החופשית משתמשת ב-Claude, ולכן היא פועלת רק בגרסה המקוונת, עם חשבון Claude.|自由对话使用 Claude，所以只能在在线版中使用，并需要 Claude 账号。
+Who do you want to talk to?|¿Con quién quieres hablar?|Avec qui veux-tu parler ?|Com quem você quer falar?|Con chi vuoi parlare?|Με ποιον θέλεις να μιλήσεις;|עם מי תרצו לדבר?|你想跟谁聊？
+What about?|¿Sobre qué?|De quoi ?|Sobre o quê?|Di cosa?|Για ποιο θέμα;|על מה?|聊什么？
+Just chat|Solo charlar|Juste discuter|Só conversar|Due chiacchiere|Απλή κουβέντα|סתם לפטפט|随便聊聊
+I work at the hospital|Trabajo en el hospital|Je travaille à l'hôpital|Trabalho no hospital|Lavoro in ospedale|Δουλεύω στο νοσοκομείο|עבודה בבית חולים|我在医院工作
+I work at the airport|Trabajo en el aeropuerto|Je travaille à l'aéroport|Trabalho no aeroporto|Lavoro in aeroporto|Δουλεύω στο αεροδρόμιο|עבודה בשדה התעופה|我在机场工作
+I am the interpreter|Soy intérprete|Je suis interprète|Sou intérprete|Sono l'interprete|Είμαι διερμηνέας|תפקיד המתורגמן|我是口译员
+Job interview|Entrevista de trabajo|Entretien d'embauche|Entrevista de emprego|Colloquio di lavoro|Συνέντευξη για δουλειά|ראיון עבודה|求职面试
+A phone call|Una llamada|Un appel|Uma ligação|Una telefonata|Ένα τηλεφώνημα|שיחת טלפון|打电话
+Or write your own situation|O escribe tu propia situación|Ou écris ta propre situation|Ou escreva a sua própria situação|Oppure scrivi la tua situazione|Ή γράψε τη δική σου περίσταση|או כתבו מצב משלכם|或者写你自己的情景
+My level|Mi nivel|Mon niveau|Meu nível|Il mio livello|Το επίπεδό μου|הרמה שלי|我的水平
+Beginner|Principiante|Débutant|Iniciante|Principiante|Αρχάριο|מתחילים|初级
+Intermediate|Intermedio|Intermédiaire|Intermediário|Intermedio|Μεσαίο|בינוני|中级
+Advanced|Avanzado|Avancé|Avançado|Avanzato|Προχωρημένο|מתקדמים|高级
+Start talking|Empezar a hablar|Commencer à parler|Começar a falar|Inizia a parlare|Ξεκίνα να μιλάς|להתחיל לדבר|开始聊
+Well said|Bien dicho|Bien dit|Muito bem|Ben detto|Σωστά|נאמר היטב|说得好
+Better like this|Mejor así|Plutôt comme ça|Melhor assim|Meglio così|Καλύτερα έτσι|עדיף כך|这样说更好
+Good conversation!|¡Buena conversación!|Belle conversation !|Boa conversa!|Bella conversazione!|Ωραία συζήτηση!|שיחה טובה!|聊得真好！
+I saved your corrections as cards. You will see them in your daily practice.|Guardé tus correcciones como tarjetas. Las verás en tu práctica diaria.|J'ai gardé tes corrections en cartes. Tu les verras dans ta pratique du jour.|Guardei as suas correções em cartões. Você vai vê-las na prática diária.|Ho salvato le tue correzioni in schede. Le vedrai nella pratica quotidiana.|Κράτησα τις διορθώσεις σου ως κάρτες. Θα τις δεις στην καθημερινή εξάσκηση.|שמרתי את התיקונים ככרטיסיות. תראו אותם בתרגול היומי.|我把纠正的句子存成了卡片，会出现在每日练习里。
+Practice my corrections|Practicar mis correcciones|Réviser mes corrections|Praticar as minhas correções|Ripassa le mie correzioni|Εξάσκηση στις διορθώσεις μου|לתרגל את התיקונים שלי|练习我的纠正
+My corrections|Mis correcciones|Mes corrections|Minhas correções|Le mie correzioni|Οι διορθώσεις μου|התיקונים שלי|我的纠正
+No mistakes to fix this time.|Esta vez no hubo errores que corregir.|Aucune erreur à corriger cette fois.|Desta vez não houve erros para corrigir.|Questa volta nessun errore da correggere.|Αυτή τη φορά δεν υπήρχαν λάθη.|הפעם לא היו טעויות לתקן.|这次没有需要纠正的错误。
+Finish|Terminar|Terminer|Terminar|Fine|Τέλος|סיום|结束
+Thinking…|Pensando…|Je réfléchis…|Pensando…|Sto pensando…|Σκέφτομαι…|חושב…|思考中…
+Listening…|Escuchando…|J'écoute…|Ouvindo…|Ti ascolto…|Ακούω…|מקשיב…|正在听…
+Say the correct sentence|Di la frase correcta|Dis la phrase corrigée|Diga a frase correta|Di' la frase corretta|Πες τη σωστή πρόταση|אמרו את המשפט הנכון|说正确的句子
+Speak or write|Habla o escribe|Parle ou écris|Fale ou escreva|Parla o scrivi|Μίλα ή γράψε|דברו או כתבו|说或写
+Write, or use the microphone on your keyboard|Escribe, o usa el micrófono de tu teclado|Écris, ou utilise le micro de ton clavier|Escreva ou use o microfone do teclado|Scrivi, o usa il microfono della tastiera|Γράψε ή χρησιμοποίησε το μικρόφωνο του πληκτρολογίου|כתבו, או השתמשו במיקרופון של המקלדת|输入文字，或用键盘上的麦克风
+I don't know what to say|No sé qué decir|Je ne sais pas quoi dire|Não sei o que dizer|Non so cosa dire|Δεν ξέρω τι να πω|לא יודעים מה להגיד?|我不知道说什么
+Tap the microphone once more.|Toca el micrófono otra vez.|Touche encore une fois le micro.|Toque no microfone mais uma vez.|Tocca ancora una volta il microfono.|Πάτησε ξανά το μικρόφωνο.|הקישו שוב על המיקרופון.|请再点一次麦克风。
+The microphone is blocked here. Write, or use the microphone on your keyboard.|El micrófono está bloqueado aquí. Escribe, o usa el micrófono de tu teclado.|Le micro est bloqué ici. Écris, ou utilise le micro de ton clavier.|O microfone está bloqueado aqui. Escreva ou use o microfone do teclado.|Qui il microfono è bloccato. Scrivi, o usa il microfono della tastiera.|Το μικρόφωνο είναι μπλοκαρισμένο εδώ. Γράψε ή χρησιμοποίησε το μικρόφωνο του πληκτρολογίου.|המיקרופון חסום כאן. כתבו, או השתמשו במיקרופון של המקלדת.|这里无法使用麦克风。请输入文字，或用键盘上的麦克风。
+The microphone is not available right now. You can write instead.|El micrófono no está disponible ahora. Puedes escribir.|Le micro n'est pas disponible. Tu peux écrire.|O microfone não está disponível agora. Você pode escrever.|Il microfono non è disponibile ora. Puoi scrivere.|Το μικρόφωνο δεν είναι διαθέσιμο τώρα. Μπορείς να γράψεις.|המיקרופון לא זמין כרגע. אפשר לכתוב.|麦克风现在不可用，你可以打字。
+Try again|Intentar de nuevo|Réessayer|Tentar de novo|Riprova|Δοκίμασε ξανά|לנסות שוב|再试一次
 `.trim().split('\n').map(l=>{const[k,...v]=l.split('|');return[k,v]}));
 // texts with a number or a name inside: {1} as it is, {1t} translated too, {1l} a language name, a¦b = one¦many
 const UIR=[
+  [/^(\d+) answers · (\d+) corrections$/,`{1} respuestas · {2} correcciones|{1} réponses · {2} corrections|{1} respostas · {2} correções|{1} risposte · {2} correzioni|{1} απαντήσεις · {2} διορθώσεις|{1} תשובות · {2} תיקונים|{1} 次回答 · {2} 处纠正`],
   [/^(\d+) days?$/,`{1} día¦{1} días|{1} jour¦{1} jours|{1} dia¦{1} dias|{1} giorno¦{1} giorni|{1} μέρα¦{1} μέρες|יום {1}¦{1} ימים|{1} 天`],
   [/^(\d+) left$/,`Quedan {1}|Reste {1}|Faltam {1}|Restano {1}|Μένουν {1}|נותרו {1}|还剩 {1}`],
   [/^(\d+) of (\d+)$/,`{1} de {2}|{1} sur {2}|{1} de {2}|{1} di {2}|{1} από {2}|{1} מתוך {2}|{1} / {2}`],
@@ -2731,12 +2909,13 @@ function renderAll(restart){
   if(restart||!ses){if(sources().length)startSession('mix');else{ses=null;renderStage()}}
   renderTopics();
   if(S.tab==='idioms')renderIdioms();if(S.tab==='quiz')renderQuiz();if(S.tab==='tutor')renderTutor();
-  if(typeof SP!=='undefined'){wStop();if(SP.v==='tones'&&tg()!=='zh')SP={v:'hub'};SP={v:SP.back||({kplay:'kids',splay:'say',tplay:'talk',wplay:'write',vplay:'write'})[SP.v]||SP.v};if(S.tab==='speak')renderSpeak()}
+  if(typeof SP!=='undefined'){wStop();if(SP.v==='tones'&&tg()!=='zh')SP={v:'hub'};SP={v:SP.back||({kplay:'kids',fplay:'free',splay:'say',tplay:'talk',wplay:'write',vplay:'write'})[SP.v]||SP.v};if(S.tab==='speak')renderSpeak()}
 }
 renderAll(true);go(S.tab||'learn');
 if(window.claude?.use){
   window.claude.use('tts').then(t=>{tts=t;renderStage()}).catch(()=>{});
-  window.claude.use('sample').then(s=>{sample=s;if(S.tab==='tutor')renderTutor();if(S.tab==='idioms')renderIdioms()}).catch(()=>{});
+  window.claude.use('sample').then(s=>{sample=s;if(S.tab==='speak'&&SP.v==='free')renderSpeak();if(S.tab==='tutor')renderTutor();if(S.tab==='idioms')renderIdioms()}).catch(()=>{});
+  window.claude.use('dictation').then(d=>{dictSet(d);if(S.tab==='speak'&&SP.v==='fplay'&&!SP.busy){SP.draft=$('#ftIn')?.value||'';renderSpeak()}}).catch(()=>{});
   initSync();
 }else{
   $('#sync').textContent='Saved on this phone · works offline';renderInstallBar();
