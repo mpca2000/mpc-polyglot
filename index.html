@@ -981,7 +981,7 @@ const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 const ONLINE=!!window.claude?.use;
 const ONLINE_URL='https://claude.ai/artifact/BXwDw73JP6TgDyDgSKyD3D',OFFLINE_URL='https://mpca2000.github.io/mpc-polyglot/';
 // Free talk server for the public app. Empty = not open yet: Free talk then only points to the online version.
-const TALK_API=location.hostname==='localhost'?'http://localhost:8787':'';
+const TALK_API=location.hostname==='localhost'?'http://localhost:8787':'https://ampbsri.org/polyglot';
 let S={base:'en',target:'es',custom:[],xp:0,streak:0,lastDay:0,updated:0,tab:'learn',goal:10,rate:.9,voice:{},claudeVoice:false,recs:[],day:null};
 let P={},D={};
 try{const j=JSON.parse(localStorage.getItem('polyglot:v1')||'null');if(j){Object.assign(S,j.S||{});P=j.P||{};D=j.D||{}}
