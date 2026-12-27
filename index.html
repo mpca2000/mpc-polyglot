@@ -980,6 +980,8 @@ const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 
 const ONLINE=!!window.claude?.use;
 const ONLINE_URL='https://claude.ai/artifact/BXwDw73JP6TgDyDgSKyD3D',OFFLINE_URL='https://mpca2000.github.io/mpc-polyglot/';
+// Free talk server for the public app. Empty = not open yet: Free talk then only points to the online version.
+const TALK_API=location.hostname==='localhost'?'http://localhost:8787':'';
 let S={base:'en',target:'es',custom:[],xp:0,streak:0,lastDay:0,updated:0,tab:'learn',goal:10,rate:.9,voice:{},claudeVoice:false,recs:[],day:null};
 let P={},D={};
 try{const j=JSON.parse(localStorage.getItem('polyglot:v1')||'null');if(j){Object.assign(S,j.S||{});P=j.P||{};D=j.D||{}}
@@ -1497,7 +1499,7 @@ function renderChat(){
   $('#chat').innerHTML=chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}" dir="auto">${esc(m.show??m.content)}</div>`).join('');
 }
 const names=()=>({b:lang(bs()).en,t:lang(tg()).en});
-function errText(e){return e?.code==='rate_limited'?'The tutor is busy. Wait a minute and try again.':e?.code==='not_granted'?'The tutor was turned off for this app.':'Something went wrong. Please try again.'}
+function errText(e){return FTERR[e?.code]||(e?.code==='rate_limited'?'The tutor is busy. Wait a minute and try again.':e?.code==='not_granted'?'The tutor was turned off for this app.':'Something went wrong. Please try again.')}
 async function generate(kind,topic,n){
   if(!sample||busy)return;const{b,t}=names();busy=true;renderTutor();
   const msgEl=kind==='idioms'?$('#idMsg'):$('#genMsg');msgEl.textContent='Your tutor is writing the lesson…';
@@ -1931,26 +1933,56 @@ const FTSC=[
   {id:'shop',e:'🛍️',t:'Shopping',p:'You work in a shop. The student wants to buy something.'}
 ];
 const FTLV={a:'absolute beginner: very short, simple sentences (up to 8 words), present tense, common words',b:'intermediate: natural short sentences, common tenses',c:'advanced: natural native speech, idioms welcome'};
+/* public app: our own small server answers, with an invitation code; the code stays on this phone, outside the progress code */
+const FT_PUB=!ONLINE&&!!TALK_API;
+let ftPass=null;try{ftPass=JSON.parse(localStorage.getItem('polyglot:talk'))}catch(e){}
+const ftKeep=v=>{ftPass=v;try{v?localStorage.setItem('polyglot:talk',JSON.stringify(v)):localStorage.removeItem('polyglot:talk')}catch(e){}};
+const FTERR={bad_code:'That code does not work. Check it and try again.',day_chats:'You finished today\'s conversations. Come back tomorrow!',chat_full:'This conversation is complete. Tap Finish to see your corrections.',day_budget:'Free talk is resting until tomorrow. Everything else in the app works.',not_ready:'Free talk is not available right now. Try again later.',refused:'I can\'t answer that. Let\'s talk about something else.',offline:'You need internet for free talk.'};
+async function ftPost(path,v){
+  let r,d;
+  try{r=await fetch(TALK_API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(v),signal:AbortSignal.timeout?.(70000)});d=await r.json()}
+  catch(e){throw{code:navigator.onLine===false?'offline':'not_ready'}}
+  if(!r.ok)throw{code:d?.error||'try_again'};return d;
+}
+function ftGate(el){
+  el.insertAdjacentHTML('beforeend',`<form class="card" id="ftGate" style="margin-top:14px"><p style="margin-top:0">Free talk is in a small trial. To enter you need an invitation code.</p>
+  <label class="fld">Invitation code<input id="ftCode" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="POLY-XXXX-XXXX" required></label>
+  <p class="small">You will talk to an AI, not a person. Your words go as text to our server and to Claude, by Anthropic, to get the answer. We do not keep the conversation. Do not share private information or real patients' details.</p>
+  <p class="small"><a href="privacy.html" target="_blank" rel="noopener">Privacy policy</a></p>
+  <label class="chk"><input type="checkbox" id="ftAdult" required> I am 18 or older</label>
+  <button class="btn pri wide">Enter</button><p id="ftGateMsg" role="alert"></p></form>`);
+  $('#ftGate').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button'),code=$('#ftCode').value.trim().toUpperCase();if(!code||!$('#ftAdult').checked)return;b.disabled=true;$('#ftGateMsg').textContent='';
+    try{const d=await ftPost('/check',{code});ftKeep({code,adult:true,left:d.left});if(SP.v==='free')renderSpeak()}catch(x){const m=$('#ftGateMsg');if(m)m.textContent=errText(x);b.disabled=false}};
+}
+async function ftReport(t){
+  const q='Report this answer? Only this sentence is sent to us.';if(!confirm(trUI(q)||q))return;
+  try{await ftPost('/report',{code:ftPass?.code,t:tg(),said:t});toast('Thank you. We will review it.')}catch(e){toast(errText(e))}
+}
 const ftSet=()=>S.ft||(S.ft={who:'poly',sc:'',lv:'a',own:''});
 function renderFreeHub(el){
   const f=ftSet(),j=job(),list=[...FTSC].sort((a,b)=>(b.j===j?.id&&!!j)-(a.j===j?.id&&!!j)),cur=FTSC.find(x=>x.id===f.sc)||list[0];
   el.innerHTML=`<div class="row" style="margin-bottom:12px">${backBtn('hub')}<span class="sp"></span><h2 style="margin:0">🎙️ Free talk</h2></div>
   ${polySays('Talk about anything. I answer out loud, show you the right way to say it, and keep your mistakes as cards to practice.')}
-  ${!ONLINE?`<div class="card" style="margin-top:14px"><p style="margin-top:0">Free talk uses Claude, so it only works in the online version, with a Claude account.</p><a class="btn pri wide" style="text-align:center" href="${ONLINE_URL}">Open the online version</a></div>`:`
+  ${FT_PUB&&!ftPass?'':!ONLINE&&!FT_PUB?`<div class="card" style="margin-top:14px"><p style="margin-top:0">Free talk uses Claude, so it only works in the online version, with a Claude account.</p><a class="btn pri wide" style="text-align:center" href="${ONLINE_URL}">Open the online version</a></div>`:`
   <h3 style="margin:18px 0 8px">Who do you want to talk to?</h3>
   <div class="ftwho">${FTWHO.map(w=>{const c=CHARS[w];return`<button data-w="${w}" aria-pressed="${f.who===w}"><span class="av" style="background:${c.color}22">${c.emoji}</span><span>${esc(c.name)}</span></button>`}).join('')}</div>
   <h3 style="margin:18px 0 8px">What about?</h3>
   <div class="qchips ftsc">${list.map(s=>`<button data-sc="${s.id}" aria-pressed="${!f.own&&cur.id===s.id}">${s.e} ${s.t}</button>`).join('')}</div>
   <input id="ftOwn" maxlength="200" placeholder="Or write your own situation" value="${esc(f.own)}">
   <label class="fld">My level<select id="ftLv"><option value="a">Beginner</option><option value="b">Intermediate</option><option value="c">Advanced</option></select></label>
-  <button class="btn pri wide" id="ftGo" ${sample?'':'disabled'}>${sample?'Start talking':'The tutor is starting…'}</button>`}`;
-  wireBack(el);if(!ONLINE)return;
+  <button class="btn pri wide" id="ftGo" ${sample||FT_PUB?'':'disabled'}>${sample||FT_PUB?'Start talking':'The tutor is starting…'}</button>
+  ${FT_PUB?`<div class="row" style="margin-top:8px"><span class="small mut" id="ftLeft"></span><span class="sp"></span><button class="link" id="ftOut">Use another code</button></div>`:''}`}`;
+  wireBack(el);if(FT_PUB&&!ftPass){ftGate(el);return}if(!ONLINE&&!FT_PUB)return;
+  if(FT_PUB){
+    $('#ftOut').onclick=()=>{ftKeep(null);renderSpeak()};
+    ftPost('/check',{code:ftPass.code}).then(d=>{const n=$('#ftLeft');if(n)n.textContent=d.left===1?'1 conversation left today':d.left+' conversations left today'}).catch(e=>{if(e.code==='bad_code'){ftKeep(null);if(SP.v==='free'){renderSpeak();const m=$('#ftGateMsg');if(m)m.textContent=errText(e)}}});
+  }
   $('#ftLv').value=f.lv;const keep=()=>{S.updated=Date.now();mark('settings')};
   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{f.who=b.dataset.w;keep();renderFreeHub(el)});
   el.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{f.sc=b.dataset.sc;f.own='';keep();renderFreeHub(el)});
   $('#ftOwn').onchange=e=>{f.own=e.target.value.trim();keep();el.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed',!f.own&&b.dataset.sc===cur.id))};
   $('#ftLv').onchange=e=>{f.lv=e.target.value;keep()};
-  $('#ftGo').onclick=()=>{f.own=$('#ftOwn').value.trim();SP={v:'fplay',who:f.who,sc:f.own?{e:'✨',t:f.own,p:f.own,own:true}:cur,lv:f.lv,log:[],fixes:[],draft:''};renderSpeak();window.scrollTo(0,0);ftAsk('')};
+  $('#ftGo').onclick=()=>{f.own=$('#ftOwn').value.trim();SP={v:'fplay',who:f.who,sc:f.own?{e:'✨',t:f.own,p:f.own,own:true}:cur,lv:f.lv,log:[],fixes:[],draft:'',chat:Math.random().toString(36).slice(2,10)+'-'+Date.now().toString(36)};renderSpeak();window.scrollTo(0,0);ftAsk('')};
 }
 function ftPrompt(g){
   const{b,t}=names(),c=CHARS[g.who],s=scr();
@@ -1968,11 +2000,11 @@ Reply with JSON only: {"say":"your answer in ${t}","tr":"${s?'its romanization':
 const ftStr=x=>typeof x==='string'?x.trim().slice(0,600):'';
 const ftObj=o=>o&&typeof o==='object'&&ftStr(o.t)?{t:ftStr(o.t),tr:ftStr(o.tr),b:ftStr(o.b),en:ftStr(o.en),why:ftStr(o.why)}:null;
 async function ftAsk(text){
-  const g=SP;if(!sample||g.busy)return;
+  const g=SP;if(!(sample||FT_PUB)||g.busy)return;
   text=text.trim().slice(0,500);if(text)g.log.push({me:true,t:text});
   g.busy=true;g.err='';g.draft='';g.idea=null;g.rep=null;renderSpeak();ftDown();
   try{
-    const v=await sample.json(ftPrompt(g),{modelTier:'default',cache:false});
+    const v=FT_PUB?await ftPost('/talk',{code:ftPass?.code,adult:ftPass?.adult,chat:g.chat,t:tg(),b:bs(),who:g.who,sc:g.sc.id,own:g.sc.own?g.sc.p:'',lv:g.lv,log:g.log.slice(-16).map(m=>({me:!!m.me,t:m.t}))}):await sample.json(ftPrompt(g),{modelTier:'default',cache:false});
     if(SP!==g)return;
     if(!ftStr(v?.say))throw{};
     const fix=text?ftObj(v.fix):null;
@@ -2017,7 +2049,7 @@ function ftDiff(a,b){
 function renderFreePlay(el){
   const g=SP,c=CHARS[g.who],hide=S.talkHide,sp=(t,cls='')=>`<button class="spk sm" data-say="${esc(t)}" data-p="${c.pitch}" aria-label="Listen">${SPK}</button><button class="spk sm" data-say="${esc(t)}" data-slow="1" aria-label="Hear it slowly" style="background:var(--soft)">🐢</button>`;
   const mean=m=>`${m.tr?`<div class="small tpin">${esc(m.tr)}</div>`:''}${hide?'':`<small dir="auto">${esc(m.b)}</small>${scr()&&m.en&&m.en!==m.b?`<small><span class="lbl">English</span> <span dir="auto">${esc(m.en)}</span></small>`:''}`}`;
-  const line=m=>`<div class="chatline${m.me?' me':''}"><div class="av" style="background:${m.me?'var(--acc)':c.color}22">${m.me?'🙂':c.emoji}</div><div class="bub"><div dir="auto">${esc(m.t)} ${m.me?'':sp(m.t)}</div>${m.me?(m.ok?'<small>✅ Well said</small>':''):mean(m)}</div></div>
+  const line=m=>`<div class="chatline${m.me?' me':''}"><div class="av" style="background:${m.me?'var(--acc)':c.color}22">${m.me?'🙂':c.emoji}</div><div class="bub"><div dir="auto">${esc(m.t)} ${m.me?'':sp(m.t)}${FT_PUB&&!m.me?` <button class="spk sm" data-rp="${esc(m.t)}" aria-label="Report this answer" title="Report this answer" style="background:var(--soft)">🚩</button>`:''}</div>${m.me?(m.ok?'<small>✅ Well said</small>':''):mean(m)}</div></div>
     ${m.fix?`<div class="ftfix"><div class="lbl">Better like this</div><div class="row" style="flex-wrap:nowrap"><b dir="auto" style="flex:1">${ftDiff(m.t,m.fix.t)}</b>${sp(m.fix.t)}</div>${m.fix.tr?`<div class="small tpin">${esc(m.fix.tr)}</div>`:''}${scr()&&m.fix.en?`<div class="small"><span class="lbl">English</span> <span dir="auto">${esc(m.fix.en)}</span></div>`:''}<div class="small mut" dir="auto">${esc(m.fix.why)}</div></div>`:''}`;
   if(g.done){
     el.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:64px">🎉</div><h2 style="margin:6px 0">Good conversation!</h2><p class="mut">${g.log.filter(m=>m.me).length} answers · ${g.fixes.length} corrections</p>
@@ -2037,6 +2069,7 @@ function renderFreePlay(el){
     ${g.idea?(g.showIdea?`<div class="small" style="margin-top:10px">💡 <b dir="auto">${esc(g.idea.t)}</b> ${sp(g.idea.t)}${g.idea.tr?`<div class="tpin">${esc(g.idea.tr)}</div>`:''}<div class="mut" dir="auto">${esc(g.idea.b)}</div></div>`:'<button class="link" id="ftIdea" style="margin-top:8px">💡 I don\'t know what to say</button>'):''}</div>`:''}
   <label class="chk"><input type="checkbox" id="ftTr" ${hide?'':'checked'}> Show the translation</label><div id="ftEnd"></div></div>`;
   $('#ftEndB').onclick=()=>{ftStop();try{SYN?.cancel();tts?.stop?.()}catch(e){}if(!g.log.some(m=>m.me)){SP={v:'free'};renderSpeak();return}g.done=true;if(g.fixes.length)ftSave(g);renderSpeak();window.scrollTo(0,0)};
+  el.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>ftReport(b.dataset.rp));
   $('#ftTr').onchange=e=>{S.talkHide=!e.target.checked;saveLocal();g.draft=$('#ftIn')?.value||'';renderSpeak()};
   const re=$('#ftRe');if(re)re.onclick=()=>ftAsk('');
   const id=$('#ftIdea');if(id)id.onclick=()=>{g.showIdea=true;g.draft=$('#ftIn').value;renderSpeak();ftDown()};
@@ -2816,9 +2849,26 @@ Tap the microphone once more.|Toca el micrófono otra vez.|Touche encore une foi
 The microphone is blocked here. Write, or use the microphone on your keyboard.|El micrófono está bloqueado aquí. Escribe, o usa el micrófono de tu teclado.|Le micro est bloqué ici. Écris, ou utilise le micro de ton clavier.|O microfone está bloqueado aqui. Escreva ou use o microfone do teclado.|Qui il microfono è bloccato. Scrivi, o usa il microfono della tastiera.|Το μικρόφωνο είναι μπλοκαρισμένο εδώ. Γράψε ή χρησιμοποίησε το μικρόφωνο του πληκτρολογίου.|המיקרופון חסום כאן. כתבו, או השתמשו במיקרופון של המקלדת.|这里无法使用麦克风。请输入文字，或用键盘上的麦克风。
 The microphone is not available right now. You can write instead.|El micrófono no está disponible ahora. Puedes escribir.|Le micro n'est pas disponible. Tu peux écrire.|O microfone não está disponível agora. Você pode escrever.|Il microfono non è disponibile ora. Puoi scrivere.|Το μικρόφωνο δεν είναι διαθέσιμο τώρα. Μπορείς να γράψεις.|המיקרופון לא זמין כרגע. אפשר לכתוב.|麦克风现在不可用，你可以打字。
 Try again|Intentar de nuevo|Réessayer|Tentar de novo|Riprova|Δοκίμασε ξανά|לנסות שוב|再试一次
+Free talk is in a small trial. To enter you need an invitation code.|La charla libre está en una prueba pequeña. Para entrar necesitas un código de invitación.|La discussion libre est en petit test. Pour entrer, il te faut un code d'invitation.|A conversa livre está em um pequeno teste. Para entrar, você precisa de um código de convite.|La conversazione libera è in una piccola prova. Per entrare serve un codice d'invito.|Η ελεύθερη συζήτηση είναι σε μικρή δοκιμή. Για να μπεις χρειάζεσαι κωδικό πρόσκλησης.|השיחה החופשית נמצאת בניסיון קטן. כדי להיכנס צריך קוד הזמנה.|自由对话正在小范围试用。需要邀请码才能进入。
+Invitation code|Código de invitación|Code d'invitation|Código de convite|Codice d'invito|Κωδικός πρόσκλησης|קוד הזמנה|邀请码
+You will talk to an AI, not a person. Your words go as text to our server and to Claude, by Anthropic, to get the answer. We do not keep the conversation. Do not share private information or real patients' details.|Vas a hablar con una IA, no con una persona. Tus palabras van como texto a nuestro servidor y a Claude, de Anthropic, para obtener la respuesta. No guardamos la conversación. No compartas información privada ni datos de pacientes reales.|Tu vas parler à une IA, pas à une personne. Tes mots sont envoyés sous forme de texte à notre serveur et à Claude, d'Anthropic, pour obtenir la réponse. Nous ne gardons pas la conversation. Ne partage pas d'informations privées ni de données de vrais patients.|Você vai falar com uma IA, não com uma pessoa. As suas palavras vão como texto para o nosso servidor e para o Claude, da Anthropic, para obter a resposta. Não guardamos a conversa. Não compartilhe informações privadas nem dados de pacientes reais.|Parlerai con un'IA, non con una persona. Le tue parole vanno come testo al nostro server e a Claude, di Anthropic, per avere la risposta. Non conserviamo la conversazione. Non condividere informazioni private né dati di pazienti reali.|Θα μιλήσεις με τεχνητή νοημοσύνη, όχι με άνθρωπο. Τα λόγια σου στέλνονται ως κείμενο στον διακομιστή μας και στο Claude της Anthropic για να έρθει η απάντηση. Δεν κρατάμε τη συζήτηση. Μη δίνεις προσωπικές πληροφορίες ή στοιχεία πραγματικών ασθενών.|השיחה היא עם בינה מלאכותית, לא עם אדם. המילים שלך נשלחות כטקסט לשרת שלנו ול-Claude של Anthropic כדי לקבל תשובה. איננו שומרים את השיחה. אין לשתף מידע פרטי או פרטים של מטופלים אמיתיים.|你将与人工智能对话，不是真人。你说的话会以文字形式发送到我们的服务器和 Anthropic 的 Claude，以获得回答。我们不保存对话。请不要分享私人信息或真实患者的资料。
+I am 18 or older|Tengo 18 años o más|J'ai 18 ans ou plus|Tenho 18 anos ou mais|Ho 18 anni o più|Είμαι 18 ετών ή μεγαλύτερος|גילי 18 ומעלה|我已年满 18 岁
+Enter|Entrar|Entrer|Entrar|Entra|Είσοδος|כניסה|进入
+Use another code|Usar otro código|Utiliser un autre code|Usar outro código|Usa un altro codice|Χρήση άλλου κωδικού|שימוש בקוד אחר|使用其他邀请码
+That code does not work. Check it and try again.|Ese código no funciona. Revísalo e inténtalo de nuevo.|Ce code ne marche pas. Vérifie-le et réessaie.|Esse código não funciona. Confira e tente de novo.|Questo codice non funziona. Controllalo e riprova.|Ο κωδικός δεν λειτουργεί. Έλεγξέ τον και δοκίμασε ξανά.|הקוד לא עובד. כדאי לבדוק אותו ולנסות שוב.|这个邀请码无效。请检查后再试。
+You finished today's conversations. Come back tomorrow!|Terminaste las charlas de hoy. ¡Vuelve mañana!|Tu as fini les discussions du jour. Reviens demain !|Você terminou as conversas de hoje. Volte amanhã!|Hai finito le conversazioni di oggi. Torna domani!|Τελείωσες τις συζητήσεις για σήμερα. Έλα πάλι αύριο!|סיימת את השיחות להיום. נתראה מחר!|今天的对话已用完。明天再来吧！
+This conversation is complete. Tap Finish to see your corrections.|Esta charla está completa. Toca Terminar para ver tus correcciones.|Cette discussion est complète. Touche Terminer pour voir tes corrections.|Esta conversa está completa. Toque em Terminar para ver as suas correções.|Questa conversazione è completa. Tocca Fine per vedere le correzioni.|Η συζήτηση ολοκληρώθηκε. Πάτα Τέλος για να δεις τις διορθώσεις σου.|השיחה הושלמה. לחיצה על סיום תציג את התיקונים.|本次对话已完成。点击“结束”查看你的更正。
+Free talk is resting until tomorrow. Everything else in the app works.|La charla libre descansa hasta mañana. Todo lo demás en la app funciona.|La discussion libre se repose jusqu'à demain. Tout le reste de l'appli fonctionne.|A conversa livre descansa até amanhã. Todo o resto do app funciona.|La conversazione libera riposa fino a domani. Tutto il resto dell'app funziona.|Η ελεύθερη συζήτηση ξεκουράζεται μέχρι αύριο. Όλα τα άλλα στην εφαρμογή λειτουργούν.|השיחה החופשית נחה עד מחר. כל השאר באפליקציה עובד.|自由对话休息到明天。应用的其他功能都可以使用。
+Free talk is not available right now. Try again later.|La charla libre no está disponible ahora. Inténtalo más tarde.|La discussion libre n'est pas disponible pour le moment. Réessaie plus tard.|A conversa livre não está disponível agora. Tente mais tarde.|La conversazione libera non è disponibile ora. Riprova più tardi.|Η ελεύθερη συζήτηση δεν είναι διαθέσιμη τώρα. Δοκίμασε αργότερα.|השיחה החופשית לא זמינה כרגע. אפשר לנסות מאוחר יותר.|自由对话暂时不可用。请稍后再试。
+I can't answer that. Let's talk about something else.|No puedo responder eso. Hablemos de otra cosa.|Je ne peux pas répondre à ça. Parlons d'autre chose.|Não posso responder isso. Vamos falar de outra coisa.|Non posso rispondere a questo. Parliamo d'altro.|Δεν μπορώ να απαντήσω σε αυτό. Ας μιλήσουμε για κάτι άλλο.|אי אפשר לענות על זה. בואו נדבר על משהו אחר.|这个我不能回答。我们聊点别的吧。
+You need internet for free talk.|Necesitas internet para la charla libre.|Il faut internet pour la discussion libre.|Você precisa de internet para a conversa livre.|Serve internet per la conversazione libera.|Χρειάζεσαι internet για την ελεύθερη συζήτηση.|צריך אינטרנט לשיחה החופשית.|自由对话需要联网。
+Report this answer|Reportar esta respuesta|Signaler cette réponse|Denunciar esta resposta|Segnala questa risposta|Αναφορά αυτής της απάντησης|דיווח על התשובה|举报这个回答
+Report this answer? Only this sentence is sent to us.|¿Reportar esta respuesta? Solo nos llega esta frase.|Signaler cette réponse ? Seule cette phrase nous est envoyée.|Denunciar esta resposta? Só esta frase é enviada para nós.|Segnalare questa risposta? Ci arriva solo questa frase.|Αναφορά αυτής της απάντησης; Στέλνεται σε εμάς μόνο αυτή η φράση.|לדווח על התשובה? רק המשפט הזה נשלח אלינו.|举报这个回答？只会把这一句发送给我们。
+Thank you. We will review it.|Gracias. Lo revisaremos.|Merci. Nous allons vérifier.|Obrigado. Vamos analisar.|Grazie. Lo controlleremo.|Ευχαριστούμε. Θα το ελέγξουμε.|תודה. נבדוק את זה.|谢谢。我们会查看。
 `.trim().split('\n').map(l=>{const[k,...v]=l.split('|');return[k,v]}));
 // texts with a number or a name inside: {1} as it is, {1t} translated too, {1l} a language name, a¦b = one¦many
 const UIR=[
+  [/^(\d+) conversations? left today$/,`Hoy te queda {1} charla¦Hoy te quedan {1} charlas|Encore {1} discussion aujourd'hui¦Encore {1} discussions aujourd'hui|Resta {1} conversa hoje¦Restam {1} conversas hoje|Oggi resta {1} conversazione¦Oggi restano {1} conversazioni|Απομένει {1} συζήτηση σήμερα¦Απομένουν {1} συζητήσεις σήμερα|נותרה שיחה {1} להיום¦נותרו {1} שיחות להיום|今天还剩 {1} 次对话`],
   [/^(\d+) answers · (\d+) corrections$/,`{1} respuestas · {2} correcciones|{1} réponses · {2} corrections|{1} respostas · {2} correções|{1} risposte · {2} correzioni|{1} απαντήσεις · {2} διορθώσεις|{1} תשובות · {2} תיקונים|{1} 次回答 · {2} 处纠正`],
   [/^(\d+) days?$/,`{1} día¦{1} días|{1} jour¦{1} jours|{1} dia¦{1} dias|{1} giorno¦{1} giorni|{1} μέρα¦{1} μέρες|יום {1}¦{1} ימים|{1} 天`],
   [/^(\d+) left$/,`Quedan {1}|Reste {1}|Faltam {1}|Restano {1}|Μένουν {1}|נותרו {1}|还剩 {1}`],
